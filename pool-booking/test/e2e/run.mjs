@@ -44,6 +44,54 @@ function jpegSize(buf) {
   return null;
 }
 
+// Website funnel: service page -> estimate form -> thank-you page.
+async function runFunnel(browser, deviceName, slug, email, withHeic) {
+  const ctx = await browser.newContext({ ...devices[deviceName] });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('console', (m) => { if (m.type() === 'error' && !/facebook|ERR_|net::/.test(m.text())) errors.push(m.text()); });
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.route(/facebook\.(net|com)/, (r) => r.fulfill({ status: 200, body: '' }));
+  await page.goto(`http://localhost:${PORT}/${slug}/?utm_source=google&utm_campaign=${slug}`);
+  const tag = `${deviceName.replace(/\W+/g, '-')}-${slug}`;
+  await page.screenshot({ path: path.join(shots, `${tag}-1-service.png`) });
+  if ((await page.evaluate(() => window.fbq.queue.map((a) => a[1]))).includes('Lead')) throw new Error('Lead on page view');
+  await page.click('.hero a[href$="/estimate/"]');
+  await page.waitForURL(`**/${slug}/estimate/`);
+  // Answer each question step: first option of each.
+  for (;;) {
+    const step = page.locator('.step.on');
+    const type = await step.getAttribute('data-type');
+    if (type === 'choice') { await step.locator('.opt').first().click(); await page.waitForTimeout(250); continue; }
+    if (type === 'multi') { await step.locator('.opt').nth(0).click(); await step.locator('.opt').nth(1).click(); await step.locator('[data-next]').click(); continue; }
+    if (type === 'zip') { await page.fill('#zip', '32771'); await step.locator('[data-next]').click(); await page.waitForSelector('[data-type=photos].on, [data-type=contact].on'); continue; }
+    if (type === 'photos') {
+      if (withHeic) {
+        await page.setInputFiles('[data-file]', [fx('pool-1.heic'), fx('pool-3.jpg')]);
+        await page.waitForFunction(() => document.querySelector('.step.on [data-next]').textContent === 'Next', null, { timeout: 60000 });
+        await page.screenshot({ path: path.join(shots, `${tag}-2-photos.png`) });
+      }
+      await step.locator('[data-next]').click();
+      continue;
+    }
+    break;
+  }
+  await page.fill('#name', 'Funnel Tester'); await page.fill('#phone', '3215550123');
+  await page.fill('#email', email); await page.fill('#address', '5 Elm St, Sanford');
+  await page.screenshot({ path: path.join(shots, `${tag}-3-contact.png`) });
+  await page.click('[data-submit]');
+  await page.waitForURL(`**/${slug}/thank-you/`);
+  await page.waitForFunction(() => window.fbq.queue.some((a) => a[1] === 'Lead'));
+  const leadId = await page.evaluate(() => window.fbq.queue.find((a) => a[1] === 'Lead')[3].eventID);
+  await page.reload();
+  const leads = await page.evaluate(() => window.fbq.queue.filter((a) => a[1] === 'Lead').length);
+  if (leads !== 0) throw new Error('Lead fired again on thank-you reload');
+  await page.screenshot({ path: path.join(shots, `${tag}-4-thanks.png`) });
+  if (errors.length) throw new Error('console errors: ' + errors.join(' | '));
+  await ctx.close();
+  return leadId;
+}
+
 async function runFlow(browser, deviceName, email) {
   const ctx = await browser.newContext({ ...devices[deviceName] });
   const page = await ctx.newPage();
@@ -53,7 +101,7 @@ async function runFlow(browser, deviceName, email) {
   // The sandbox has no route to Facebook; serve nothing so fbq stays a queue we can inspect.
   await page.route(/facebook\.(net|com)/, (r) => r.fulfill({ status: 200, body: '' }));
 
-  await page.goto(`http://localhost:${PORT}/?utm_source=facebook&utm_campaign=e2e&fbclid=CLICK1`);
+  await page.goto(`http://localhost:${PORT}/pool-resurfacing-special/?utm_source=facebook&utm_campaign=e2e&fbclid=CLICK1`);
   await page.screenshot({ path: path.join(shots, `${deviceName.replace(/\W+/g, '-')}-1-hero.png`) });
   const queued = () => page.evaluate(() => window.fbq.queue.map((a) => a[1]));
   const before = await queued();
@@ -105,7 +153,7 @@ async function runFlow(browser, deviceName, email) {
 const server = await startServer();
 let failed = false;
 try {
-  await db.query('truncate bookings, leads, settings cascade');
+  await db.query('truncate bookings, leads, settings, inquiries cascade');
   const browser = await chromium.launch();
   for (const [device, email] of [['iPhone 13', 'iphone@example.com'], ['Pixel 7', 'android@example.com']]) {
     const ids = await runFlow(browser, device, email);
@@ -120,16 +168,33 @@ try {
     if (leadId !== lead.meta.leadEventId) throw new Error('Pixel and CAPI Lead ids differ');
     console.log(`PASS ${device}: photos ${JSON.stringify(sizes)}, pixel events ${ids.map((x) => x[0]).join(', ')}`);
   }
+  const SERVICES = ['pool-renovation', 'demolition', 'selective-demolition', 'concrete'];
+  for (const [i, slug] of SERVICES.entries()) {
+    const device = i % 2 ? 'Pixel 7' : 'iPhone 13';
+    const email = `${slug}@example.com`;
+    const leadId = await runFunnel(browser, device, slug, email, slug === 'pool-renovation');
+    const row = (await db.query('select * from inquiries where email = $1', [email])).rows[0];
+    if (!row) throw new Error('inquiry not stored for ' + slug);
+    if (row.meta.leadEventId !== leadId) throw new Error('Pixel and CAPI Lead ids differ for ' + slug);
+    if (row.utm.utm_campaign !== slug) throw new Error('UTM not stored for ' + slug);
+    if (slug === 'pool-renovation') {
+      const sz = row.photos.map((k) => jpegSize(fs.readFileSync(path.join(upload, k))));
+      if (sz.length !== 2 || !sz.every((x) => x && Math.max(x.w, x.h) <= 1600)) throw new Error('funnel photos: ' + JSON.stringify(sz));
+    }
+    console.log(`PASS funnel ${slug} on ${device}: inquiry stored, Lead ${leadId}`);
+  }
   // Admin page loads and logs in.
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await ctx.newPage();
   await page.goto(`http://localhost:${PORT}/admin`);
   await page.fill('#pw', 'e2e'); await page.click('#loginForm button');
-  await page.waitForSelector('#m-2027-01');
+  await page.waitForSelector('#m-2027-01', { state: 'attached' });
   await page.screenshot({ path: path.join(shots, 'admin-calendars.png'), fullPage: true });
+  await page.waitForSelector('#inqs .lead');
+  await page.screenshot({ path: path.join(shots, 'admin-inquiries.png') });
   await page.click('header [data-tab=leads]');
-  await page.waitForSelector('.lead img');
-  await page.waitForFunction(() => [...document.querySelectorAll('.lead img')].every((i) => i.complete && i.naturalWidth > 0));
+  await page.waitForSelector('#leads .lead img');
+  await page.waitForFunction(() => [...document.querySelectorAll('#leads .lead img, #inqs .lead img')].every((i) => i.complete && i.naturalWidth > 0));
   await page.screenshot({ path: path.join(shots, 'admin-leads.png') });
   console.log('PASS admin: login, calendars, leads with photos');
   await browser.close();

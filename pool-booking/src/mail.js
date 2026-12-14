@@ -3,6 +3,7 @@
 import { SITE } from '../config/site.js';
 import { monthLabel } from './calendar.js';
 import { bookingIcs, googleCalendarUrl } from './ics.js';
+import { inquiryRows, serviceNames } from './inquiries.js';
 import { CONDITION_LABELS, OPTION_LABELS, STATUS_LABELS, escapeHtml as h, prettyDate } from './util.js';
 
 export function createMailer(env = process.env, { fetchImpl = fetch, log = console } = {}) {
@@ -127,6 +128,27 @@ export const templates = {
       attachments: [
         { filename: 'pool-resurfacing.ics', content: Buffer.from(bookingIcs({ id: booking.id, date: booking.slot_date, address: lead.address })).toString('base64') },
       ],
+    };
+  },
+  ownerInquiry(inq, photoLinks, adminUrl) {
+    const rows = inquiryRows(inq);
+    const tag = inq.in_service_area ? 'NEW ESTIMATE REQUEST' : 'OUT OF AREA REQUEST';
+    return {
+      subject: `${tag}: ${serviceNames[inq.service] || inq.service}, ${inq.name}, ${inq.zip}`,
+      text: `${rows.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\nPhotos:\n${photoLinks.join('\n') || 'none'}\n\nAdmin: ${adminUrl}`,
+      html: wrap(`<h2>${h(tag)}</h2>${table(rows)}<h3>Photos</h3><p>${photoLinks.length ? photoLinks
+        .map((u, i) => `<a href="${h(u)}">Photo ${i + 1}</a>`).join(' | ') : 'None'}</p><p><a href="${h(adminUrl)}">Open in admin</a></p>`),
+    };
+  },
+  customerInquiry(inq) {
+    const first = inq.name.split(' ')[0];
+    const svc = (serviceNames[inq.service] || 'project').toLowerCase();
+    const area = inq.in_service_area ? '' : ' Your ZIP code is outside our usual service area, and we still review every request.';
+    return {
+      subject: 'We received your estimate request',
+      text: `Hi ${first},\n\nWe received your ${svc} request.${area} We contact you ${SITE.callbackWindow} by ${inq.contact_pref}.\n\nNeed us sooner: call ${SITE.phoneDisplay}.\n\n${SITE.businessName}`,
+      html: wrap(`<p>Hi ${h(first)},</p><p>We received your ${h(svc)} request.${h(area)} We contact you ${h(SITE.callbackWindow)} by ${h(inq.contact_pref)}.</p>
+<p>Need us sooner: call <a href="tel:${h(SITE.phoneE164)}">${h(SITE.phoneDisplay)}</a>.</p>`),
     };
   },
   customerReminder(lead, booking) {

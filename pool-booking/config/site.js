@@ -5,6 +5,11 @@ export const SITE = {
   businessName: 'Revive Services of Central Florida',
   phoneDisplay: '321-304-0312',
   phoneE164: '+13213040312',
+  email: 'reviveservices23@gmail.com',
+  domain: 'reviveservicesflorida.com',
+  url: 'https://reviveservicesflorida.com', // canonical site address; PUBLIC_URL overrides it
+  hours: 'Monday to Saturday, 7:00 AM to 6:00 PM', // PLACEHOLDER: confirm your hours
+  experience: 'More than 20 years in pool and construction work', // PLACEHOLDER: confirm wording
   license: '[NUMBER]', // PLACEHOLDER: your contractor license number
   timezone: 'America/New_York',
   // Shown in emails and on the confirmation screen.

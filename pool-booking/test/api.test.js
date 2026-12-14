@@ -37,7 +37,7 @@ const login = async () => {
 };
 
 test('landing page renders availability, pixel id and no leftover template tokens', async () => {
-  const res = await ctx.app.inject('/');
+  const res = await ctx.app.inject('/pool-resurfacing-special/');
   assert.equal(res.statusCode, 200);
   assert.ok(!res.payload.includes('{{'), 'all tokens replaced');
   assert.match(res.payload, /3 dates open in January/); // Jan 1 blocked by default

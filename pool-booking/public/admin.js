@@ -27,14 +27,19 @@
     b.addEventListener('click', function () {
       $$('header [data-tab]').forEach(function (x) { x.classList.toggle('on', x === b); });
       $('#tab-cal').hidden = b.dataset.tab !== 'cal';
+      $('#tab-inq').hidden = b.dataset.tab !== 'inq';
       $('#tab-leads').hidden = b.dataset.tab !== 'leads';
     });
   });
 
   function boot() {
-    return Promise.all([api('GET', '/api/admin/months'), api('GET', '/api/admin/leads')]).then(function (r) {
-      data.months = r[0].months; data.today = r[0].today; data.leads = r[1].leads;
-      showApp(); renderCalendars(); renderLeads();
+    return Promise.all([api('GET', '/api/admin/months'), api('GET', '/api/admin/leads'), api('GET', '/api/admin/inquiries')]).then(function (r) {
+      data.months = r[0].months; data.today = r[0].today; data.leads = r[1].leads; data.inq = r[2];
+      showApp(); renderCalendars(); renderLeads(); renderInquiries();
+      if (location.hash.indexOf('#inq-') === 0) {
+        var ie = document.getElementById(location.hash.slice(1));
+        if (ie) { ie.classList.add('hl'); ie.scrollIntoView(); }
+      }
       if (location.hash.indexOf('#lead-') === 0) {
         $('header [data-tab=leads]').click();
         var el = document.getElementById(location.hash.slice(1));
@@ -192,6 +197,45 @@
         api('POST', '/api/admin/leads/' + l.id + '/notes', { notes: t }).then(function () { l.admin_notes = t; msg.className = 'msg ok'; msg.textContent = 'Notes saved.'; })
           .catch(function (e) { msg.className = 'msg err'; msg.textContent = e.message; });
       });
+      root.appendChild(el);
+    });
+  }
+
+  // ---------------- Website inquiries ----------------
+  var filtersReady = false;
+  function renderInquiries() {
+    var d = data.inq;
+    if (!filtersReady) {
+      Object.keys(d.services).forEach(function (k) { $('#iservice').insertAdjacentHTML('beforeend', '<option value="' + esc(k) + '">' + esc(d.services[k]) + '</option>'); });
+      d.statuses.forEach(function (k) { $('#istatus').insertAdjacentHTML('beforeend', '<option value="' + k + '">' + k[0].toUpperCase() + k.slice(1) + '</option>'); });
+      ['#iservice', '#istatus'].forEach(function (s) { $(s).addEventListener('change', renderInquiries); });
+      $('#isearch').addEventListener('input', renderInquiries);
+      filtersReady = true;
+    }
+    var fs = $('#iservice').value, st = $('#istatus').value, q = $('#isearch').value.trim().toLowerCase();
+    var list = d.inquiries.filter(function (i) {
+      return (!fs || i.service === fs) && (!st || i.status === st) &&
+        (!q || [i.name, i.phone, i.email, i.zip, i.address].join(' ').toLowerCase().indexOf(q) > -1);
+    });
+    $('#inqCount').textContent = list.length + ' of ' + d.inquiries.length;
+    var root = $('#inqs'); root.innerHTML = '';
+    list.forEach(function (i) {
+      var el = document.createElement('div'); el.className = 'lead'; el.id = 'inq-' + i.id;
+      el.innerHTML = '<h3>' + esc(i.name) + ' <span class="muted">' + esc(new Date(i.created_at).toLocaleString()) + '</span></h3>' +
+        '<span class="pill ' + i.status + '">' + esc(i.status) + '</span> <span class="pill">' + esc(d.services[i.service] || i.service) + '</span>' +
+        (i.in_service_area ? '' : ' <span class="pill out">Outside service area</span>') +
+        '<p><a href="tel:' + esc(i.phone) + '">' + esc(i.phone) + '</a> | <a href="mailto:' + esc(i.email) + '">' + esc(i.email) + '</a> | prefers ' + esc(i.contact_pref) + '</p>' +
+        '<div class="thumbs">' + i.photoUrls.map(function (u, k) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + esc(u) + '" alt="Photo ' + (k + 1) + '"></a>'; }).join('') + '</div>' +
+        '<table>' + i.rows.map(function (r) { return '<tr><th>' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table>' +
+        '<div class="row" style="margin-top:10px"><div><label>Status</label><select data-status>' + d.statuses.map(function (s) { return '<option' + (s === i.status ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div></div>' +
+        '<label style="margin-top:10px">Notes</label><textarea data-notes rows="2" style="width:100%">' + esc(i.admin_notes) + '</textarea><p class="msg" data-msg></p>';
+      var msg = $('[data-msg]', el);
+      function save(body, text) {
+        api('POST', '/api/admin/inquiries/' + i.id, body).then(function (r) { i.status = r.status; i.admin_notes = r.admin_notes; msg.className = 'msg ok'; msg.textContent = text; })
+          .catch(function (e) { msg.className = 'msg err'; msg.textContent = e.message; });
+      }
+      $('[data-status]', el).addEventListener('change', function () { save({ status: this.value }, 'Status saved.'); });
+      $('[data-notes]', el).addEventListener('change', function () { save({ notes: this.value }, 'Notes saved.'); });
       root.appendChild(el);
     });
   }

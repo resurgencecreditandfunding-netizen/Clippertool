@@ -15,6 +15,8 @@ import { PHOTO_KEY } from './storage.js';
 import { templates, answerRows } from './mail.js';
 import { fbcFromClick } from './meta.js';
 import { bookingIcs, googleCalendarUrl } from './ics.js';
+import { buildSite } from './site/index.js';
+import { validateInquiry, inquiryRows, INQUIRY_STATUSES, serviceNames } from './inquiries.js';
 import {
   CONDITION_LABELS, OPTION_LABELS, STATUS_LABELS, escapeHtml, hmac, prettyDate, randomToken, safeEqual, todayIn,
 } from './util.js';
@@ -25,6 +27,14 @@ const zipData = JSON.parse(fs.readFileSync(path.join(here, '..', 'config', 'serv
 
 const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'landing_url', 'referrer'];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+// One CSV cell. Values that start like a formula get a leading quote so
+// spreadsheets do not run them.
+export function csvCell(v) {
+  let s = v === null || v === undefined ? '' : v instanceof Date ? v.toISOString() : String(v);
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
 
 export function lookupZip(zip) {
   const hit = zipData.zips[zip];
@@ -69,9 +79,10 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
   const leadLimit = limiter(10, 10 * 60 * 1000);
   const bookLimit = limiter(20, 10 * 60 * 1000);
 
-  const signPhoto = (key, ttlSec) => {
+  // Signed photo link. Emails and CSV need absolute links; admin uses relative ones.
+  const signPhoto = (key, ttlSec, absolute = true) => {
     const exp = Math.floor(Date.now() / 1000) + ttlSec;
-    return `${publicUrl}/p/${key}?e=${exp}&s=${hmac(secret, `${key}|${exp}`)}`;
+    return `${absolute ? publicUrl : ''}/p/${key}?e=${exp}&s=${hmac(secret, `${key}|${exp}`)}`;
   };
 
   app.addContentTypeParser(['image/jpeg'], { parseAs: 'buffer' }, (req, body, done) => done(null, body));
@@ -119,6 +130,8 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
       .replaceAll('{{LICENSE}}', escapeHtml(SITE.license))
       .replaceAll('{{BUSINESS}}', escapeHtml(SITE.businessName))
       .replaceAll('{{PIXEL_ID}}', escapeHtml(env.META_PIXEL_ID || ''))
+      .replaceAll('{{SITE_URL}}', escapeHtml(publicUrl))
+      .replaceAll('{{CANONICAL}}', escapeHtml(`${publicUrl}/pool-resurfacing-special/`))
       .replaceAll('{{AVAIL_JSON}}', JSON.stringify(avail).replace(/</g, '\\u003c'));
     for (const a of avail) html = html.replaceAll(`{{AVAIL:${a.month}}}`, escapeHtml(line(a)));
     pageCache = { at: Date.now(), html };
@@ -126,7 +139,31 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
   }
   const invalidatePage = () => { pageCache.at = 0; };
 
-  app.get('/', async (req, reply) => reply.type('text/html; charset=utf-8').header('cache-control', 'no-cache').send(await renderPage()));
+  // The ad landing page for the resurfacing offer.
+  app.get('/pool-resurfacing-special/', async (req, reply) => reply.type('text/html; charset=utf-8').header('cache-control', 'no-cache').send(await renderPage()));
+
+  // ---------- Website ----------
+  const site = buildSite({ url: publicUrl, pixelId: env.META_PIXEL_ID || '' });
+  const html = (reply, body, code = 200) => reply.code(code).type('text/html; charset=utf-8').header('cache-control', 'public, max-age=300').send(body);
+  for (const [p, page] of site.pages) app.get(p, (req, reply) => html(reply, page.html));
+  app.get('/sitemap.xml', (req, reply) => reply.type('application/xml').header('cache-control', 'public, max-age=3600').send(site.sitemap));
+  app.get('/robots.txt', (req, reply) => reply.type('text/plain').header('cache-control', 'public, max-age=3600').send(site.robots));
+
+  // www and trailing-slash redirects keep one URL per page for search engines.
+  const canonicalHost = (env.CANONICAL_HOST || '').toLowerCase();
+  app.addHook('onRequest', async (req, reply) => {
+    if (canonicalHost && req.hostname?.toLowerCase() === `www.${canonicalHost}`) {
+      return reply.redirect(`https://${canonicalHost}${req.url}`, 301);
+    }
+  });
+  app.setNotFoundHandler((req, reply) => {
+    const [pathname, query = ''] = req.url.split('?');
+    if (req.method === 'GET' && !pathname.endsWith('/') && (site.pages.has(pathname + '/') || pathname === '/pool-resurfacing-special')) {
+      return reply.redirect(pathname + '/' + (query ? '?' + query : ''), 301);
+    }
+    if (pathname.startsWith('/api/')) return reply.code(404).send({ error: 'not_found' });
+    return reply.code(404).type('text/html; charset=utf-8').send(site.notFound);
+  });
   app.get('/healthz', async () => ({ ok: true }));
 
   await app.register(fastifyStatic, {
@@ -286,6 +323,39 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
       .send(bookingIcs({ id: rows[0].id, date: rows[0].slot_date, address: rows[0].address }));
   });
 
+  app.post('/api/inquiries', async (req, reply) => {
+    const b = req.body || {};
+    if (b.company) return { id: null, eventId: null }; // honeypot
+    if (!leadLimit(req.ip)) return reply.code(429).send({ error: 'rate_limited', message: 'Too many requests. Wait a few minutes or call us.' });
+    const v = validateInquiry(b);
+    if (v.errs.length) return reply.code(400).send({ error: 'invalid', fields: v.errs, message: 'Check the highlighted answers.' });
+    const zip = lookupZip(b.zip);
+    const utm = {};
+    for (const k of UTM_KEYS) if (typeof b.utm?.[k] === 'string' && b.utm[k]) utm[k] = b.utm[k].slice(0, 300);
+    const m = reqMeta(req, b);
+    const id = crypto.randomUUID();
+    const eventId = `lead.${id}`;
+    const { rows } = await db.query(
+      `insert into inquiries (id, service, answers, zip, county, in_service_area, photos, name, phone, email, address, message, contact_pref, utm, meta)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) returning *`,
+      [id, b.service, JSON.stringify(v.answers), b.zip, zip.county, zip.inArea, JSON.stringify(v.photos), b.name.trim(), b.phone.trim(),
+        b.email.trim().toLowerCase(), String(b.address || '').trim(), String(b.message || '').trim(), v.contactPref, JSON.stringify(utm),
+        JSON.stringify({ ip: m.ip, ua: m.ua, fbp: m.fbp, fbc: m.fbc, leadEventId: eventId, page: m.sourceUrl })],
+    );
+    const inq = rows[0];
+    const links = inq.photos.map((k) => signPhoto(k, 60 * 24 * 3600));
+    await Promise.allSettled([
+      mailer.send({ to: env.OWNER_EMAIL, ...templates.ownerInquiry(inq, links, `${publicUrl}/admin#inq-${inq.id}`) }),
+      mailer.send({ to: inq.email, ...templates.customerInquiry(inq) }),
+      meta.send({
+        eventName: 'Lead', eventId, sourceUrl: m.sourceUrl,
+        user: { email: inq.email, phone: inq.phone, name: inq.name, zip: inq.zip, ip: m.ip, ua: m.ua, fbp: m.fbp, fbc: m.fbc, externalId: inq.id },
+        customData: { content_name: serviceNames[inq.service], content_category: inq.service },
+      }),
+    ]);
+    return { id: inq.id, eventId };
+  });
+
   // Browser-reported page view, mirrored to the Conversions API. Only ViewContent
   // is accepted here: Lead and Schedule are sent by the server on real submissions.
   app.post('/api/track', async (req, reply) => {
@@ -399,7 +469,7 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
           ...r,
           token: undefined,
           answers: answerRows(r),
-          photoUrls: r.photos.map((k) => signPhoto(k, 24 * 3600)),
+          photoUrls: r.photos.map((k) => signPhoto(k, 24 * 3600, false)),
           statusLabel: r.booking_status ? STATUS_LABELS[r.booking_status] : null,
         })),
       };
@@ -433,15 +503,43 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
       return { booking };
     });
 
+    admin.get('/api/admin/inquiries', async () => {
+      const { rows } = await db.query('select * from inquiries order by created_at desc');
+      return {
+        statuses: INQUIRY_STATUSES,
+        services: serviceNames,
+        inquiries: rows.map((r) => ({ ...r, rows: inquiryRows(r), photoUrls: r.photos.map((k) => signPhoto(k, 24 * 3600, false)) })),
+      };
+    });
+
+    admin.post('/api/admin/inquiries/:id', async (req, reply) => {
+      const { status, notes } = req.body || {};
+      if (status !== undefined && !INQUIRY_STATUSES.includes(status)) return reply.code(400).send({ error: 'bad_status' });
+      const { rows } = await db.query(
+        `update inquiries set status = coalesce($2, status), admin_notes = coalesce($3, admin_notes) where id = $1 returning id, status, admin_notes`,
+        [req.params.id, status ?? null, notes === undefined ? null : String(notes).slice(0, 5000)],
+      );
+      if (!rows[0]) return reply.code(404).send({ error: 'not_found' });
+      return rows[0];
+    });
+
+    admin.get('/api/admin/inquiries.csv', async (req, reply) => {
+      const { rows } = await db.query('select * from inquiries order by created_at desc');
+      const lines = [['created_at', 'service', 'status', 'answers', ...['name', 'phone', 'email', 'address', 'zip', 'county', 'in_service_area', 'contact_pref', 'message'], ...UTM_KEYS, 'photo_links', 'admin_notes'].join(',')];
+      for (const r of rows) {
+        const answers = inquiryRows(r).slice(1).filter(([k]) => !['ZIP', 'Name', 'Phone', 'Email', 'Address', 'Contact by', 'Message', 'UTM'].includes(k)).map(([k, v]) => `${k}: ${v}`).join(' | ');
+        const rec = { ...r, ...r.utm, service: serviceNames[r.service] || r.service, answers, photo_links: r.photos.map((k) => signPhoto(k, 30 * 24 * 3600)).join(' ') };
+        lines.push([rec.created_at, rec.service, rec.status, rec.answers, rec.name, rec.phone, rec.email, rec.address, rec.zip, rec.county, rec.in_service_area, rec.contact_pref, rec.message,
+          ...UTM_KEYS.map((k) => rec[k]), rec.photo_links, rec.admin_notes].map(csvCell).join(','));
+      }
+      return reply.type('text/csv; charset=utf-8').header('content-disposition', `attachment; filename="inquiries-${today()}.csv"`).send(lines.join('\r\n'));
+    });
+
     admin.get('/api/admin/export.csv', async (req, reply) => {
       const { rows } = await db.query(leadsQuery);
       const cols = ['created_at', 'name', 'phone', 'email', 'address', 'zip', 'county', 'in_service_area', 'month', 'option', 'condition',
         'pool_length', 'pool_width', 'pool_size_unknown', 'wants_estimate', 'slot_date', 'booking_status', ...UTM_KEYS, 'photo_links', 'admin_notes'];
-      const cell = (v) => {
-        let s = v === null || v === undefined ? '' : v instanceof Date ? v.toISOString() : String(v);
-        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // stop spreadsheet formula injection
-        return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-      };
+      const cell = csvCell;
       const lines = [cols.join(',')];
       for (const r of rows) {
         const rec = { ...r, ...r.utm, photo_links: r.photos.map((k) => signPhoto(k, 30 * 24 * 3600)).join(' ') };

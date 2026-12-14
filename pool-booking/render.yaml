@@ -27,13 +27,15 @@ services:
       - key: ADMIN_PASSWORD
         sync: false
       - key: PUBLIC_URL
-        sync: false
+        value: https://reviveservicesflorida.com
+      - key: CANONICAL_HOST
+        value: reviveservicesflorida.com
       - key: RESEND_API_KEY
         sync: false
       - key: MAIL_FROM
         sync: false
       - key: OWNER_EMAIL
-        sync: false
+        value: reviveservices23@gmail.com
       - key: REPLY_TO
         sync: false
       - key: R2_ACCOUNT_ID

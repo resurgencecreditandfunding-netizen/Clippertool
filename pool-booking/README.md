@@ -1,6 +1,45 @@
-# Revive Services: quartz resurfacing landing page and booking system
+# Revive Services of Central Florida: website, estimate funnels and booking system
 
-One page, one job: a visitor from the Facebook ad answers 8 short questions, uploads 3 to 5 pool photos, and reserves a start date in January, February or March 2027.
+This app runs all of **reviveservicesflorida.com**:
+
+- **The business website.** Home, four service pages, six county pages, about, contact and privacy. Every page is built for search: unique titles and descriptions, structured data, a sitemap and fast mobile loading.
+- **A 3-page estimate funnel per service:** service page, then estimate form, then thank-you page. Pool Renovation, Total Demolition, Selective Demolition and Concrete each have their own.
+- **The quartz resurfacing special** at `/pool-resurfacing-special/`. This is the Facebook ad landing page. Visitors answer 8 short questions, upload 3 to 5 pool photos and reserve a start date in January, February or March 2027.
+
+Every lead lands in one admin page and one database, and triggers one email alert.
+
+## Website map
+
+| Page | URL | Indexed |
+|---|---|---|
+| Home | `/` | yes |
+| Service pages | `/pool-renovation/`, `/demolition/`, `/selective-demolition/`, `/concrete/` | yes |
+| Estimate forms (funnel step 2) | `/<service>/estimate/` | no (noindex) |
+| Thank-you pages (funnel step 3) | `/<service>/thank-you/` | no (noindex) |
+| Service areas | `/service-areas/` and `/service-areas/<county>-county/` for 6 counties | yes |
+| About, Contact, Privacy | `/about/`, `/contact/`, `/privacy/` | yes |
+| Resurfacing special (ad landing page) | `/pool-resurfacing-special/` | yes |
+| Sitemap, robots | `/sitemap.xml`, `/robots.txt` | |
+
+**How each funnel works.** The service page answers search questions and pushes to "Get a free estimate." The estimate page has no menu, so there is nothing to click away to. It asks one question per screen, easiest first: the service questions, then ZIP, then optional photos (HEIC works), then contact details. After a submission is stored, the visitor lands on the thank-you page. That page fires the Meta **Lead** event once, with the same event ID the server sends through the Conversions API. A refresh does not fire it again.
+
+**Where to edit the website.**
+- Service copy, FAQs and form questions: `config/services.js`. The server checks answers against this same file, so changing an option there is the whole change.
+- County notes: `config/areas.js`. City lists come from the ZIP file.
+- Home, about, contact, privacy layouts and the shared design: `src/site/render.js`. Colors are at the top of `CSS`: black `#0b0b0b`, white, forest green `#1f5c35`.
+- Phone, email, hours, license, experience line: `config/site.js`.
+- Logo, favicon and social share image: `public/img/` (`logo.png`, `favicon.svg`, `og.png` at 1200 x 630). Replace them with your real logo when you have one.
+
+**Website leads in admin.** Open `/admin` → **Website leads**. Filter by service and status, see answers and photos, set the status (new, contacted, quoted, won, lost), keep notes, and export CSV. Tracking status from new to won shows which service and which ad actually pays.
+
+## SEO launch steps (do these in week 1)
+
+1. **Domain:** in Render → Settings → Custom Domains, add `reviveservicesflorida.com` and `www.reviveservicesflorida.com`, and set the DNS records Render shows at your registrar. The app sends `www` to the bare domain with a 301 redirect, so search engines see one version of every page.
+2. **Google Search Console:** add the domain property, verify it with a DNS record, and submit `https://reviveservicesflorida.com/sitemap.xml`.
+3. **Google Business Profile:** this drives most local contractor leads, more than the website. Set it up as a service-area business covering the six counties. Use the same name, phone and website as the site. List the four services. Ask every finished customer for a review.
+4. **Bing Webmaster Tools:** import from Search Console with one click.
+5. **Content that ranks:** replace every `PLACEHOLDER` with real details. The biggest gains come from real project photos with captions that name the city ("Pool deck replacement in Sanford") and a short write-up of a real job on each county page.
+6. **Email address:** the site shows `reviveservices23@gmail.com`. An address on your own domain, such as `estimates@reviveservicesflorida.com`, looks more established and matches the domain you verify for Resend. Change it in `config/site.js`.
 
 - **App:** Node.js (Fastify). The landing page is plain HTML, CSS and JavaScript with no framework, so it loads fast in the Facebook in-app browser.
 - **Data:** Postgres. Bookings are protected by a database lock and a unique index, so one slot can never hold two jobs.
@@ -17,7 +56,11 @@ Fill in every item. Search the code for `PLACEHOLDER` to find them all.
 
 | What | Where |
 |---|---|
-| License number | `config/site.js` → `license` |
+| License number (shows on every page) | `config/site.js` → `license` |
+| Hours and experience line | `config/site.js` → `hours`, `experience` |
+| Website placeholders: project photos, reviews, about story, insurance, service details marked PLACEHOLDER | `config/services.js`, `src/site/render.js` |
+| Consent wording under each form | `src/site/render.js` → `estimateForm` |
+| Privacy policy review and date | `src/site/render.js` → `privacyPage` |
 | Headline and prices, word for word as in the ad | `views/index.html`, section marked `1. HERO` |
 | Before and after photos of your own jobs | `views/index.html` hero `.ph` boxes; put the files in `public/img/` |
 | Owner photo and a short note in the owner's words | `views/index.html`, section `2. REASON WHY` |
@@ -58,7 +101,7 @@ Keep the `width` and `height` attributes. They stop the page from jumping while 
    1. New → Blueprint → pick this repository. Render reads `pool-booking/render.yaml` and creates the database, the web service and the reminder job.
    2. Fill in the values it asks for (section 4).
    3. After the first deploy, open `https://<your-service>.onrender.com/admin` and log in with `ADMIN_PASSWORD`.
-   4. Point your domain at the service: Settings → Custom Domains. Then set `PUBLIC_URL` to that domain.
+   4. Point your domain at the service: Settings → Custom Domains. See "SEO launch steps" above.
 
 Cost on Render at the time of writing: about $7 a month for the web service (Starter), about $6 to $7 for Postgres (Basic 256 MB), and $1 minimum for the cron job. Do not use the free tiers for paid traffic: free web services sleep and take 30 to 60 seconds to wake, and free databases expire.
 
@@ -89,10 +132,11 @@ Without `RESEND_API_KEY`, emails print to the terminal. Without R2 settings, pho
 | `DATABASE_URL` | yes | Postgres connection. Render fills this in from the Blueprint. |
 | `ADMIN_PASSWORD` | yes | Password for `/admin`. Use 16 or more characters. |
 | `SESSION_SECRET` | yes | Signs admin logins and photo links. Render generates it. If you change it, everyone is logged out and old photo links in emails stop working. |
-| `PUBLIC_URL` | yes | Your site address, for example `https://resurface.reviveservicesfl.com`. Used in email links. |
+| `PUBLIC_URL` | yes | `https://reviveservicesflorida.com`. Used for canonical URLs, the sitemap and email links. Preset in `render.yaml`. |
+| `CANONICAL_HOST` | yes | `reviveservicesflorida.com`. Requests to `www.` get a 301 redirect here. Preset in `render.yaml`. |
 | `RESEND_API_KEY` | yes | Sends email. |
 | `MAIL_FROM` | yes | Sender, for example `Revive Services <bookings@yourdomain.com>`. Its domain must be verified in Resend. |
-| `OWNER_EMAIL` | yes | Who gets new-lead alerts. Separate several addresses with commas. |
+| `OWNER_EMAIL` | yes | Who gets new-lead alerts. Preset to `reviveservices23@gmail.com`. Separate several addresses with commas. |
 | `REPLY_TO` | no | Where customer replies go. |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | yes in production | Photo storage. Without them, photos are lost on every redeploy. |
 | `META_PIXEL_ID` | for ads | Your Pixel ID. Empty means no Pixel and no Conversions API. |
@@ -191,14 +235,24 @@ The reminder job runs daily at 9:00 AM Eastern. It emails every active booking t
 
 ```bash
 cd pool-booking
-npm test            # 40 tests: scheduling rules, booking race, API flow (needs Postgres)
-npm run test:e2e    # browser run on emulated iPhone 13 and Pixel 7 with real HEIC files
-npm run lighthouse  # mobile Lighthouse audit, fails below 85
+npm test            # 50 tests: website SEO and funnels, scheduling rules, booking race, API (needs Postgres)
+npm run test:e2e    # browser runs on emulated iPhone 13 and Pixel 7: all 4 service funnels and the resurfacing booking, with real HEIC files
+npm run lighthouse  # mobile Lighthouse on home, a service page, an estimate page and the special; fails below 85
 ```
 
 Tests use `TEST_DATABASE_URL` (default `postgres://pool:pool@localhost/pool_test`) and **erase that database**. Never point it at production.
 
-What is covered:
+What is covered for the website:
+- **Every indexable page:** a title of 65 characters or fewer, a description of 70 to 165 characters, both unique across the site, a canonical URL, exactly one H1, an Open Graph image, valid structured data, no em dashes, no leftover template tokens.
+- **Service pages** carry GeneralContractor, Service, FAQPage and BreadcrumbList structured data.
+- **Funnel pages** are noindex and stay out of the sitemap. Every indexable page is in it.
+- **Every form question** in `config/services.js` renders and is validated on the server.
+- **Redirects:** a missing trailing slash and the `www` host both get a 301. Unknown URLs get a 404 page.
+- **Each service funnel** stores the inquiry, emails you and the customer, and sends a Lead event to the Conversions API with the same ID the browser uses. UTM tags are stored.
+- **The browser run** completes all four funnels on phones. Lead fires once on the thank-you page, never on page view, and not again on refresh.
+- **Admin website leads:** listing, status, notes and CSV export with formula escaping.
+
+What is covered for the resurfacing special:
 - **Patterns:** 3/2/1/0 slots per week, monthly defaults, single-week overrides.
 - **Blocking:** percentage count, stability across runs, a new seed reshuffles, a higher percentage keeps earlier blocks, manual block, unblock and swap, New Year's Day.
 - **Phased release:** N visible weeks, counting from the current week, threshold release (including past fully blocked weeks), date release, and weeks staying open after a booking is released.
@@ -207,7 +261,7 @@ What is covered:
 - **Notifications and tracking:** owner email with answers and photo links, customer emails, the 48-hour reminder sent exactly once, shared Pixel and Conversions API event IDs, hashed user data, Lead refused from the page-view endpoint, UTM storage.
 - **Uploads:** 3 to 5 photos required, non-JPEG refused, tampered or unsigned photo links refused. The browser test uploads two real iPhone-style HEIC files (4032 x 3024, one with EXIF rotation) and one JPEG. It checks that each upload is a JPEG no larger than 1600 px and that the rotated photo comes out upright.
 
-Results at handoff: 40/40 tests pass. The browser flow passes on emulated iPhone 13 and Pixel 7. Lighthouse mobile scores 100 for performance, accessibility, best practices and SEO, with 0.9 s FCP, 1.2 s LCP, 40 ms TBT and 0 CLS.
+Results at handoff: 50/50 tests pass. All browser flows pass on emulated iPhone 13 and Pixel 7. On mobile, Lighthouse scores 100 for performance, accessibility, best practices and SEO on the home page, a service page and the special. Estimate pages also score 100 on everything except SEO. Their SEO score is lower only because those pages are deliberately noindex. Pages show LCP of 1.1 to 1.4 s and CLS of 0.
 
 **Limits of that testing.** The browser runs used Chromium emulating each phone, not real Safari. Chromium cannot decode HEIC, so it tested the hardest path, the lazy-loaded heic2any decoder. On an iPhone, Safari normally converts HEIC to JPEG when the photo is picked, so the decoder rarely loads at all. The Lighthouse run had no Pixel script (the test machine had no route to Facebook) and no real hero photos. Expect a few points lower once both are in. The score stays well above 85 if the photos follow the size rules in section 1.
 
@@ -225,8 +279,15 @@ Results at handoff: 40/40 tests pass. The browser flow passes on emulated iPhone
 ```
 pool-booking/
   config/site.js            business details, months, scheduling defaults
+  config/services.js        the 4 services: copy, FAQs, estimate form questions
+  config/areas.js           county pages
+  src/site/render.js        website pages, design (CSS), structured data
+  src/site/index.js         builds all pages, sitemap.xml, robots.txt
+  src/inquiries.js          estimate request validation and labels
+  public/site.js            website tracking and estimate form stepper
+  public/photos.js          shared photo compression (HEIC included)
   config/service-zips.json  service area ZIP codes
-  views/index.html          landing page: copy, CSS, placeholders
+  views/index.html          resurfacing special landing page: copy, CSS, placeholders
   public/app.js             questionnaire, photo compression, scheduler, Pixel
   public/admin.html, admin.js  admin page
   src/schedule.js           scheduling engine (pure functions)

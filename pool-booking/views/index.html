@@ -5,15 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quartz Pool Resurfacing $3,999 | {{BUSINESS}}</title>
 <meta name="description" content="Quartz pool resurfacing for pools up to 450 sq ft: $3,999, material and labor included. With new tile up to 110 linear feet: $5,599. No money up front.">
-<meta name="theme-color" content="#0b2a3c">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f7c99'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="{{CANONICAL}}">
+<meta property="og:title" content="Quartz Pool Resurfacing $3,999 | {{BUSINESS}}">
+<meta property="og:description" content="Pools up to 450 sq ft: $3,999, material and labor included. No money up front.">
+<meta property="og:image" content="{{SITE_URL}}/img/og.png">
+<meta property="og:url" content="{{CANONICAL}}">
 <link rel="preconnect" href="https://connect.facebook.net" crossorigin>
 <script>
 window.SITE={pixelId:"{{PIXEL_ID}}",phone:"{{PHONE}}",avail:{{AVAIL_JSON}}};
 !function(f){if(f.fbq)return;var n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[]}(window);
 </script>
 <style>
-:root{--ink:#10222e;--navy:#0b2a3c;--teal:#0f7c99;--teal-d:#0a6178;--sky:#e8f4f8;--bg:#f6f9fb;--line:#d6e2e8;--cta:#f2b134;--cta-d:#d99a1f;--muted:#4f6370;--ok:#137a43;--bad:#b42318;--r:12px}
+:root{--ink:#161616;--navy:#0b0b0b;--teal:#1f5c35;--teal-d:#164628;--sky:#eef5f0;--bg:#f5f8f6;--line:#dde5df;--cta:#1f5c35;--cta-d:#164628;--muted:#4f6370;--ok:#137a43;--bad:#b42318;--r:12px}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#fff;padding-bottom:76px}
@@ -38,7 +43,7 @@ a{color:var(--teal-d)}
 .price small{color:var(--muted);font-size:.82rem;line-height:1.35;display:block}
 .nomoney{font-weight:700;margin:0 0 14px}
 .btn{display:block;width:100%;border:0;border-radius:10px;padding:16px 18px;font:inherit;font-weight:800;font-size:1.08rem;cursor:pointer;text-align:center;text-decoration:none;min-height:54px;touch-action:manipulation}
-.btn-cta{background:var(--cta);color:#1b1300}
+.btn-cta{background:var(--cta);color:#fff}
 .btn-cta:active,.btn-cta:hover{background:var(--cta-d)}
 .btn-alt{background:#fff;color:var(--navy);border:2px solid var(--navy)}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
@@ -53,7 +58,7 @@ section.alt{background:var(--bg)}
 .list li{padding:10px 0 10px 30px;position:relative;border-bottom:1px solid var(--line)}
 .list li:last-child{border-bottom:0}
 .list li:before{content:"";position:absolute;left:4px;top:17px;width:14px;height:8px;border-left:3px solid var(--teal);border-bottom:3px solid var(--teal);transform:rotate(-45deg)}
-.placeholder{background:#fff7e0;border:2px dashed var(--cta-d);border-radius:var(--r);padding:12px 14px;font-size:.95rem;color:#5a4300;margin:12px 0}
+.placeholder{background:#fff7e0;border:2px dashed #c79a1a;border-radius:var(--r);padding:12px 14px;font-size:.95rem;color:#5a4300;margin:12px 0}
 .avail{display:grid;gap:8px}
 .avail div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
 .avail span{color:var(--teal-d)}
@@ -127,7 +132,7 @@ footer a{color:#fff}
 </style>
 </head>
 <body>
-<div class="topbar"><div class="wrap"><span class="brand">{{BUSINESS}}</span><a href="tel:{{PHONE_E164}}">Call {{PHONE}}</a></div></div>
+<div class="topbar"><div class="wrap"><a class="brand" href="/" style="color:#fff;text-decoration:none">{{BUSINESS}}</a><a href="tel:{{PHONE_E164}}">Call {{PHONE}}</a></div></div>
 
 <main>
 <!-- 1. HERO. MESSAGE MATCH: the headline and both prices must read exactly like the Facebook ad. -->
@@ -400,6 +405,7 @@ footer a{color:#fff}
   <a class="btn btn-alt call" href="tel:{{PHONE_E164}}">Call</a>
 </div>
 
+<script src="/photos.js" defer></script>
 <script src="/app.js" defer></script>
 </body>
 </html>

@@ -45,3 +45,26 @@ create unique index if not exists bookings_one_per_slot on bookings (slot_date) 
 -- One active booking per lead.
 create unique index if not exists bookings_one_per_lead on bookings (lead_id) where status <> 'released';
 create index if not exists leads_created_idx on leads (created_at desc);
+
+-- Estimate requests from the website service funnels and contact form.
+create table if not exists inquiries (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  service text not null,
+  answers jsonb not null default '{}',
+  zip text not null,
+  county text,
+  in_service_area boolean not null,
+  photos jsonb not null default '[]',
+  name text not null,
+  phone text not null,
+  email text not null,
+  address text not null default '',
+  message text not null default '',
+  contact_pref text not null default 'call',
+  utm jsonb not null default '{}',
+  meta jsonb not null default '{}',
+  status text not null default 'new' check (status in ('new', 'contacted', 'quoted', 'won', 'lost')),
+  admin_notes text not null default ''
+);
+create index if not exists inquiries_created_idx on inquiries (created_at desc);
