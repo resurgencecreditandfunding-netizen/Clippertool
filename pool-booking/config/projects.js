@@ -26,9 +26,9 @@ export const PHOTOS = {
   'sd-trench-close': { file: 'slab-trench-close', alt: 'Trench in a concrete slab lined with vapor barrier and rebar dowels, ready for the patch pour', caption: 'Vapor barrier and dowels set for the pour back in Ormond Beach' },
   'c-walkway': { file: 'concrete-walkway', alt: 'New concrete walkway poured along the side of a block house', caption: 'New walkway poured along the house' },
   'c-patio': { file: 'concrete-patio-pour', alt: 'Freshly poured concrete slab tied into an existing slab next to a house', caption: 'New slab poured and tied into the existing concrete' },
-  'h-shell': { file: 'pool-h-shell', alt: 'Drained pool stripped down to the gray shell, ready for a new finish', caption: 'Stripped to the shell and prepped' },
-  'h-finish': { file: 'pool-h-new-finish', alt: 'Two crew members finishing a new white interior surface in the same pool', caption: 'New finish going on, same pool' },
-  'h-steps': { file: 'pool-h-steps', alt: 'Curved pool steps with a new white finish and blue step marker tiles', caption: 'New finish on the steps with marker tiles' },
+  'h-shell': { file: 'pool-h-shell', alt: 'Drained pool stripped down to the gray shell, ready for a new finish', caption: 'Stripped to the shell and prepped in Port Orange' },
+  'h-finish': { file: 'pool-h-new-finish', alt: 'Two crew members troweling a new white interior finish in a drained pool', caption: 'Crew finishing the new surface in Daytona Beach' },
+  'h-steps': { file: 'pool-h-steps', alt: 'Curved pool steps with a new white finish and blue step marker tiles', caption: 'New finish on the steps in Daytona Beach, before the refill' },
   'cp-wide': { file: 'pool-cp-wide', alt: 'Large commercial pool with a new white finish, blue waterline tile and depth markers', caption: 'Commercial pool resurfaced in Orlando' },
   'cp-coping': { file: 'pool-cp-coping', alt: 'Commercial pool edge with new coping bed and blue tile beside the new white finish', caption: 'Coping rebuilt on a commercial pool in Orlando' },
   'c-slab': { file: 'concrete-slab-joints', alt: 'Large new concrete slab with saw-cut control joints under shade trees', caption: 'New slab with control joints cut in' },
@@ -81,7 +81,7 @@ export const PROJECTS = [
 
 // Photos shown in the "projects" section of each service page. Empty = placeholder stays.
 export const SERVICE_PHOTOS = {
-  'pool-renovation': ['g-after-spa', 'g-after-steps', 'h-shell', 'h-finish', 'cp-wide', 'cp-coping', 'b-after', 'h-steps'],
+  'pool-renovation': ['h-finish', 'g-after-spa', 'h-steps', 'g-after-steps', 'h-shell', 'cp-wide', 'cp-coping', 'b-after'],
   demolition: ['td-teardown', 'td-tower', 'td-deck-frame', 'td-excavator'],
   'selective-demolition': ['sd-bath', 'sd-room', 'sd-interior', 'sd-stripped', 'sd-plumb-trench', 'a-spillway-rebar'],
   concrete: ['c-driveway', 'c-front-walk-prep', 'c-front-walk', 'c-pad-forms', 'c-pad-pour', 'c-driveway-brick', 'c-patio-house', 'c-beach-walk', 'c-service-slab'],
@@ -97,13 +97,13 @@ export const HOME_PHOTOS = ['g-after-spa', 'td-teardown', 'sd-interior', 'c-driv
 
 // Extra photos on a county page, for jobs with a known city.
 export const AREA_PHOTOS = {
-  'volusia-county': ['g-after-spa', 'g-after-steps', 'td-tower', 'td-deck-frame', 'sd-trench', 'sd-trench-close', 'c-beach-walk', 'c-beach-junction'],
+  'volusia-county': ['h-finish', 'g-after-spa', 'g-after-steps', 'td-tower', 'td-deck-frame', 'sd-trench', 'sd-trench-close', 'c-beach-walk', 'c-beach-junction'],
   'seminole-county': ['td-teardown', 'td-excavator'],
   'orange-county': ['cp-wide', 'cp-coping'],
   'osceola-county': ['d-prep', 'd-finish'],
 };
 
-// Offer page hero: the same pool from the same spot, [photo, label].
-export const OFFER_HERO = [['h-shell', 'Stripped to the shell'], ['h-finish', 'New finish']];
+// Offer page hero: one Daytona Beach pool, during and after, [photo, label].
+export const OFFER_HERO = [['h-finish', 'New finish going on'], ['g-after-spa', 'Refilled']];
 
 export const projectBySlug = (slug) => PROJECTS.find((p) => p.slug === slug);
