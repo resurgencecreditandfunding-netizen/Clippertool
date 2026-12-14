@@ -10,6 +10,9 @@ export const SITE = {
   url: 'https://reviveservicesflorida.com', // canonical site address; PUBLIC_URL overrides it
   hours: 'Monday to Saturday, 7:00 AM to 6:00 PM', // PLACEHOLDER: confirm your hours
   experience: 'More than 20 years in pool and construction work', // PLACEHOLDER: confirm wording
+  // Google Business Profile. googleReviews opens the profile, googleWriteReview opens the review form.
+  googleReviews: 'https://g.page/r/CfX5vq9PESu5EBE',
+  googleWriteReview: 'https://g.page/r/CfX5vq9PESu5EBE/review',
   license: '[NUMBER]', // PLACEHOLDER: your contractor license number
   timezone: 'America/New_York',
   // Shown in emails and on the confirmation screen.

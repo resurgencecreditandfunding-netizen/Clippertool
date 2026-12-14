@@ -16,8 +16,8 @@ import { templates, answerRows } from './mail.js';
 import { fbcFromClick } from './meta.js';
 import { bookingIcs, googleCalendarUrl } from './ics.js';
 import { buildSite } from './site/index.js';
-import { pic } from './site/render.js';
-import { OFFER_HERO } from '../config/projects.js';
+import { pic, gallery } from './site/render.js';
+import { OFFER_HERO, SIGN_PHOTOS } from '../config/projects.js';
 import { validateInquiry, inquiryRows, INQUIRY_STATUSES, serviceNames } from './inquiries.js';
 import {
   CONDITION_LABELS, OPTION_LABELS, STATUS_LABELS, escapeHtml, hmac, prettyDate, randomToken, safeEqual, todayIn,
@@ -134,6 +134,9 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
       .replaceAll('{{PIXEL_ID}}', escapeHtml(env.META_PIXEL_ID || ''))
       .replaceAll('{{SITE_URL}}', escapeHtml(publicUrl))
       .replaceAll('{{CANONICAL}}', escapeHtml(`${publicUrl}/pool-resurfacing-special/`))
+      .replace('{{SIGN_GALLERY}}', gallery(SIGN_PHOTOS['pool-renovation']))
+      .replaceAll('{{GOOGLE_REVIEWS}}', escapeHtml(SITE.googleReviews))
+      .replaceAll('{{GOOGLE_WRITE_REVIEW}}', escapeHtml(SITE.googleWriteReview))
       .replace('{{OFFER_HERO}}', OFFER_HERO.map(([k, label], i) => `<figure>${pic(k, { eager: i === 0, caption: false, sizes: '(min-width:700px) 330px, 46vw' }).replace(/^<figure class="pic">|<\/figure>$/g, '')}<figcaption>${escapeHtml(label)}</figcaption></figure>`).join(''))
       .replaceAll('{{AVAIL_JSON}}', JSON.stringify(avail).replace(/</g, '\\u003c'));
     for (const a of avail) html = html.replaceAll(`{{AVAIL:${a.month}}}`, escapeHtml(line(a)));

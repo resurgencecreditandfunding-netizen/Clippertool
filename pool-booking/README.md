@@ -320,3 +320,7 @@ for w in 480 720 960; do convert IMG_1234.jpg -auto-orient -strip -resize ${w}x 
 ```
 
 `-strip` removes GPS location and camera data. Never skip it: phone photos record the customer's address. The site tests fail if an image still has metadata.
+
+## Google reviews
+
+`SITE.googleReviews` and `SITE.googleWriteReview` in `config/site.js` hold the Google Business Profile links. The homepage and the resurfacing special link to them. After each finished job, text the customer the review link (`https://g.page/r/CfX5vq9PESu5EBE/review`). To quote reviews on the site, copy them word for word with the customer's first name and city. Never publish invented reviews.

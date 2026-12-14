@@ -36,7 +36,7 @@ export const PHOTOS = {
   'c-beach-junction': { file: 'concrete-beach-junction', alt: 'Freshly poured concrete sidewalk junction on a beachfront construction site', caption: 'Sidewalk junction poured and finished' },
   'c-service-slab': { file: 'concrete-service-slab', alt: 'New concrete pad poured behind a commercial building around bollards and a cleanout', caption: 'Commercial service pad poured around bollards' },
   'sd-interior': { file: 'demo-interior-skidsteer', alt: 'Skid steer clearing ceiling grid, ductwork and drywall from a commercial interior', caption: 'Commercial interior gutted in Columbia, South Carolina' },
-  'sd-stripped': { file: 'demo-interior-stripped', alt: 'Commercial space stripped down to the steel roof joists and deck', caption: 'Ceilings removed down to the steel joists' },
+  'sd-stripped': { file: 'demo-interior-stripped', alt: 'Commercial space stripped down to the steel roof joists and deck', caption: 'Ceilings removed to the steel joists in Columbia, South Carolina' },
   'td-excavator': { file: 'demo-house-excavator', alt: 'Mini excavator sorting debris from a demolished house', caption: 'Excavator sorting debris for haul-off in Sanford' },
   'td-teardown': { file: 'demo-house-teardown', alt: 'House partly torn down with a roll-off dumpster beside it', caption: 'House teardown in Sanford, loaded straight into roll-offs' },
   'sd-bath': { file: 'demo-bath-gut', alt: 'Bathroom torn out to the wall studs and slab, with the shower valve and drain lines left in place', caption: 'Bathroom gutted to the studs in Clermont, plumbing kept' },
@@ -51,6 +51,7 @@ export const PHOTOS = {
   'c-pad-forms': { file: 'concrete-pad-forms', alt: 'Wood forms set and leveled for a new concrete walk outside a screened pool enclosure door', caption: 'Forms set outside the pool enclosure in DeLand' },
   'c-pad-pour': { file: 'concrete-pad-pour', alt: 'Fresh concrete walk poured outside a pool screen enclosure door, with a deck drain set along one edge', caption: 'Walk poured with a deck drain from the pool patio, DeLand' },
   'c-patio-house': { file: 'concrete-patio-house', alt: 'Fresh concrete patio slab poured behind a block house up to the sliding glass door', caption: 'Back patio slab poured to the sliding door in Sanford' },
+  'e-pits': { file: 'pool-e-pits', alt: 'Close view under water of small pits and dark spots worn into an old pool finish', caption: 'Pits and dark spots in an old finish' },
   'b-after': { file: 'pool-b-after', alt: 'Finished screened-in pool with a new light interior finish', caption: 'Another finished pool' },
 };
 
@@ -88,8 +89,15 @@ export const SERVICE_PHOTOS = {
 };
 
 // "Signs it is time" photos on a service page: real worn surfaces we were called to fix.
+// Each entry is [photo, what the photo tells a pool owner]. Also shown on the resurfacing special page.
 export const SIGN_PHOTOS = {
-  'pool-renovation': ['c-peeling', 'e-bench', 'e-fitting'],
+  'pool-renovation': [
+    ['a-before', 'Stained and dull all over: the finish is past what cleaning can fix'],
+    ['c-peeling', 'Peeling below the tile line: the finish is letting go of the shell'],
+    ['e-bench', 'Blotchy patches on the bench: the finish is wearing thin'],
+    ['e-pits', 'Pits and dark spots: rough on feet and they hold stains'],
+    ['e-fitting', 'Cracks around a fitting: water can get behind the finish'],
+  ],
 };
 
 // Homepage "Recent projects": one strong photo per service.

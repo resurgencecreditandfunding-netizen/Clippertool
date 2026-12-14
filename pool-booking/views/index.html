@@ -52,6 +52,12 @@ a{color:var(--teal-d)}
 .ph{aspect-ratio:4/3;border:2px dashed #9fb6c2;border-radius:var(--r);display:flex;align-items:center;justify-content:center;text-align:center;font-size:.8rem;color:var(--muted);background:#fff;padding:8px}
 .ba figure{margin:0}.ba figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:4px}
 .ba img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:var(--r);display:block}
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+@media(min-width:760px){.gal{grid-template-columns:repeat(3,1fr)}}
+.pic{margin:0}.pic img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:var(--r);display:block}
+.pic figcaption{font-size:.88rem;color:var(--muted);margin-top:6px;line-height:1.35}
+@media(max-width:759px){.gal>.pic:first-child:nth-last-child(odd){grid-column:1/-1}.gal>.pic:first-child:nth-last-child(odd) img{aspect-ratio:4/3}}
+.links{display:grid;gap:10px;margin-top:14px}
 section.band{padding:34px 0;border-top:1px solid var(--line)}
 section.alt{background:var(--bg)}
 .list{list-style:none;padding:0;margin:0}
@@ -154,6 +160,15 @@ footer a{color:#fff}
   </div>
 </header>
 
+<!-- SIGNS: photos come from SIGN_PHOTOS in config/projects.js -->
+<section class="band alt">
+  <div class="wrap">
+    <h2>When it is time to resurface</h2>
+    <p>Photos from pools we were called to fix. If yours looks like any of these, the finish is near the end of its life.</p>
+    {{SIGN_GALLERY}}
+  </div>
+</section>
+
 <!-- 2. REASON WHY -->
 <section class="band">
   <div class="wrap">
@@ -194,12 +209,12 @@ footer a{color:#fff}
   </div>
 </section>
 
-<!-- REVIEWS: placeholders only. Do not publish invented reviews. -->
+<!-- REVIEWS: links to the Google Business Profile (SITE.googleReviews). Never publish invented reviews. -->
 <section class="band alt">
   <div class="wrap">
     <h2>What customers say</h2>
-    <div class="placeholder">PLACEHOLDER: real review 1. Customer first name, city, and their exact words. Link to the source, such as Google.</div>
-    <div class="placeholder">PLACEHOLDER: real review 2. Delete this section if you have no reviews yet.</div>
+    <p>Read our reviews on Google, from real customers.</p>
+    <div class="links"><a class="btn btn-alt" href="{{GOOGLE_REVIEWS}}" target="_blank" rel="noopener">Read our Google reviews</a></div>
   </div>
 </section>
 

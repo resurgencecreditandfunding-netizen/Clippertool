@@ -211,6 +211,11 @@ test('job photos: every image exists, has alt text and size, and carries no GPS 
   const offer = (await get('/pool-resurfacing-special/')).payload;
   assert.doesNotMatch(offer, /\{\{|PLACEHOLDER<br>/);
   assert.match(offer, /fetchpriority="high"/);
+  assert.match(offer, /When it is time to resurface/);
+  assert.match(offer, /pool-e-pits-720\.webp/);
+  assert.doesNotMatch(offer, /PLACEHOLDER: real review/);
+  for (const page of [home, offer]) assert.match(page, /https:\/\/g\.page\/r\/CfX5vq9PESu5EBE/);
+  assert.match((await get('/pool-renovation/')).payload, /When it is time to resurface/);
   const county = (await get('/service-areas/volusia-county/')).payload;
   assert.match(county, /Recent work in Volusia County/);
 });

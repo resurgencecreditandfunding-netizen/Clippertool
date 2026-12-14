@@ -203,6 +203,7 @@ export function businessLd(url) {
     email: SITE.email,
     image: `${url}/img/og.png`,
     logo: `${url}/img/logo.png`,
+    sameAs: [SITE.googleReviews],
     address: { '@type': 'PostalAddress', addressRegion: 'FL', addressCountry: 'US' },
     areaServed: AREAS.map((a) => ({ '@type': 'AdministrativeArea', name: `${a.county} County, Florida` })),
     hasOfferCatalog: {
@@ -285,10 +286,14 @@ export function pic(key, { eager = false, caption = true, sizes = '(min-width:11
   const p = PHOTOS[key];
   if (!p) throw new Error(`Unknown photo ${key}`);
   const src = (w) => `/img/work/${p.file}-${w}.webp`;
-  return `<figure class="pic"><img src="${src(720)}" srcset="${src(480)} 480w, ${src(720)} 720w, ${src(960)} 960w" sizes="${sizes}" width="720" height="960" alt="${h(p.alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">${caption ? `<figcaption>${h(p.caption)}</figcaption>` : ''}</figure>`;
+  return `<figure class="pic"><img src="${src(720)}" srcset="${src(480)} 480w, ${src(720)} 720w, ${src(960)} 960w" sizes="${sizes}" width="720" height="960" alt="${h(p.alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">${caption ? `<figcaption>${h(caption === true ? p.caption : caption)}</figcaption>` : ''}</figure>`;
 }
 // With an odd count, the first photo spans both phone columns so no photo sits alone.
-const gallery = (keys, opts = {}) => `<div class="gal${keys.length === 4 ? ' gal4' : ''}">${keys.map((k, i) => pic(k, i === 0 && keys.length % 2 ? { ...opts, sizes: '(min-width:1100px) 340px, (min-width:760px) 31vw, 92vw' } : opts)).join('')}</div>`;
+// An entry is a photo key, or [key, caption] to give the photo a different caption.
+export const gallery = (keys, opts = {}) => `<div class="gal${keys.length === 4 ? ' gal4' : ''}">${keys.map((e, i) => {
+  const [k, caption] = Array.isArray(e) ? e : [e, true];
+  return pic(k, { ...opts, caption, ...(i === 0 && keys.length % 2 ? { sizes: '(min-width:1100px) 340px, (min-width:760px) 31vw, 92vw' } : {}) });
+}).join('')}</div>`;
 const projectsFor = (pred) => PROJECTS.filter(pred);
 const projectLinks = (list) => list.map((p) => `<p class="more"><a href="/projects/${p.slug}/">See the full ${h(p.title[0].toLowerCase() + p.title.slice(1))}</a></p>`).join('');
 
@@ -335,7 +340,9 @@ ${serviceCards()}
 <p>Real jobs from our crews in all four services: pool renovation, total demolition, selective demolition and concrete.</p>
 ${gallery(HOME_PHOTOS)}
 <p class="more"><a href="/projects/">See our projects, start to finish</a></p>
-<div class="placeholder">PLACEHOLDER: real customer reviews with first name and city. Delete this note if you have none yet. Do not publish invented reviews.</div>
+<h2 style="margin-top:32px">Reviews</h2>
+<p>Read what our customers say about us on Google.</p>
+<div class="btns"><a class="btn btn-g" href="${h(SITE.googleReviews)}" target="_blank" rel="noopener">Read our Google reviews</a><a class="btn btn-o" href="${h(SITE.googleWriteReview)}" target="_blank" rel="noopener">Leave a review</a></div>
 </div></section>
 
 <section class="band"><div class="wrap narrow">
@@ -377,7 +384,7 @@ ${s.offer ? `<div class="offer"><p>${h(s.offer.text)}</p><a class="btn btn-w" hr
 
 <section class="band alt"><div class="wrap narrow">
 <h2>Signs it is time</h2><ul class="list">${s.signs.map((x) => `<li>${h(x)}</li>`).join('')}</ul>
-${SIGN_PHOTOS[s.slug] ? `<h3 style="margin-top:24px">What a worn finish looks like</h3>${gallery(SIGN_PHOTOS[s.slug])}` : ''}
+${SIGN_PHOTOS[s.slug] ? `<h3 style="margin-top:24px">When it is time to resurface</h3><p>Photos from pools we were called to fix. If yours looks like any of these, the finish is near the end of its life.</p>${gallery(SIGN_PHOTOS[s.slug])}` : ''}
 <div class="btns"><a class="btn btn-g" href="${est}">Start your free estimate</a></div>
 </div></section>
 
