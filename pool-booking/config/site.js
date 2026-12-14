@@ -13,7 +13,9 @@ export const SITE = {
   // Google Business Profile. googleReviews opens the profile, googleWriteReview opens the review form.
   googleReviews: 'https://g.page/r/CfX5vq9PESu5EBE',
   googleWriteReview: 'https://g.page/r/CfX5vq9PESu5EBE/review',
-  license: '[NUMBER]', // PLACEHOLDER: your contractor license number
+  // Optional. Leave empty to hide every license mention. If you add one, it shows in the footer,
+  // trust row, about page and emails. Never claim a license you do not hold.
+  license: '',
   timezone: 'America/New_York',
   // Shown in emails and on the confirmation screen.
   callbackWindow: 'within 1 business day', // PLACEHOLDER: confirm the promise you can keep

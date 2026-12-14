@@ -181,11 +181,11 @@ function header(path, slim) {
 function footer(slim) {
   const year = new Date().getFullYear();
   if (slim) {
-    return `<footer><div class="wrap"><p><b>${h(SITE.businessName)}</b> | License #${h(SITE.license)} | <a href="${tel}">${h(SITE.phoneDisplay)}</a> | <a href="/privacy/">Privacy</a></p></div></footer>`;
+    return `<footer><div class="wrap"><p><b>${h(SITE.businessName)}</b>${SITE.license ? ` | License #${h(SITE.license)}` : ''} | <a href="${tel}">${h(SITE.phoneDisplay)}</a> | <a href="/privacy/">Privacy</a></p></div></footer>`;
   }
   return `<footer><div class="wrap"><div class="fgrid">
 <div><h2>${h(SITE.businessName)}</h2><p>Pool renovation, total and selective demolition, and concrete services across Central Florida.</p>
-<p><a href="${tel}">${h(SITE.phoneDisplay)}</a><br><a href="mailto:${h(SITE.email)}">${h(SITE.email)}</a><br>${h(SITE.hours)}<br>License #${h(SITE.license)}</p></div>
+<p><a href="${tel}">${h(SITE.phoneDisplay)}</a><br><a href="mailto:${h(SITE.email)}">${h(SITE.email)}</a><br>${h(SITE.hours)}${SITE.license ? `<br>License #${h(SITE.license)}` : ''}</p></div>
 <div><h2>Services</h2><ul>${SERVICES.map((s) => `<li><a href="/${s.slug}/">${h(s.name)}</a></li>`).join('')}<li><a href="/pool-resurfacing-special/">Pool resurfacing special</a></li></ul></div>
 <div><h2>Service areas</h2><ul>${AREAS.map((a) => `<li><a href="/service-areas/${a.slug}/">${h(a.county)} County</a></li>`).join('')}</ul></div>
 </div><div class="legal">&copy; ${year} ${h(SITE.businessName)}. <a href="/about/">About</a> | <a href="/projects/">Projects</a> | <a href="/contact/">Contact</a> | <a href="/privacy/">Privacy policy</a></div></div></footer>`;
@@ -303,18 +303,18 @@ const areaChips = () => `<ul class="chips">${AREAS.map((a) => `<li><a href="/ser
 const HOME_FAQS = [
   ['What areas do you serve?', `We serve Orange, Seminole, Volusia, Osceola, Lake and Brevard counties in Central Florida. If you are just outside those counties, call ${SITE.phoneDisplay} and ask.`],
   ['Are estimates free?', 'Yes. Send your project details and photos online or call us. You get a free written estimate.'],
-  ['Are you licensed?', `Yes. Our license number is ${SITE.license}. [PLACEHOLDER: add insurance details once confirmed]`],
+  ...(SITE.license ? [['Are you licensed?', `Yes. Our Florida license number is ${SITE.license}.`]] : []),
   ['Can you handle demolition and the new concrete in one job?', 'Yes. We break out old concrete or structures, haul the debris away and pour the new slab, deck or driveway. One contractor means one schedule and one point of contact.'],
 ];
 
 export function homePage(ctx) {
   const body = `
 <section class="hero"><div class="wrap">
-<p class="eyebrow">Licensed contractor serving Central Florida</p>
+<p class="eyebrow">Serving Central Florida</p>
 <h1>Pool renovation, demolition and concrete in Central Florida</h1>
 <p class="lead">We resurface and renovate pools, take down structures, tear out interiors and pour new concrete. One contractor from breakout to finish.</p>
 <div class="btns"><a class="btn btn-g" href="#services">Get a free estimate</a><a class="btn btn-o" href="${tel}">Call ${h(SITE.phoneDisplay)}</a></div>
-<ul class="trust"><li>License #${h(SITE.license)}</li><li>Free written estimates</li><li>6 Central Florida counties</li></ul>
+<ul class="trust">${SITE.license ? `<li>License #${h(SITE.license)}</li>` : ''}<li>Free written estimates</li><li>6 Central Florida counties</li></ul>
 </div></section>
 
 <section class="band" id="services"><div class="wrap">
@@ -373,7 +373,7 @@ ${crumbsHtml(crumbs)}
 <h1>${h(s.h1)}</h1>
 ${s.intro.map((p, i) => `<p class="${i === 0 ? 'lead' : ''}">${h(p)}</p>`).join('')}
 <div class="btns"><a class="btn btn-g" href="${est}">Get a free estimate</a><a class="btn btn-o" href="${tel}">Call ${h(SITE.phoneDisplay)}</a></div>
-<ul class="trust"><li>License #${h(SITE.license)}</li><li>Free written estimates</li><li>Takes about 2 minutes</li></ul>
+<ul class="trust">${SITE.license ? `<li>License #${h(SITE.license)}</li>` : ''}<li>Free written estimates</li><li>Takes about 2 minutes</li></ul>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -586,7 +586,7 @@ export function aboutPage(ctx) {
 <div class="placeholder">PLACEHOLDER: the owner's story in their own words. How the business started, the work you are proud of, and why customers call you back. Add an owner photo.</div>
 <h2>How we work</h2>
 <ul class="list"><li>${h(SITE.experience)}.</li><li>Every job gets a written scope and price before work starts.</li><li>We handle breakout, haul-off and the new work, so there is no gap between trades.</li><li>We leave the site clean and walk the finished job with you.</li></ul>
-<h2 style="margin-top:28px">License</h2><p>Florida license #${h(SITE.license)}. [PLACEHOLDER: insurance details]</p>
+${SITE.license ? `<h2 style="margin-top:28px">License</h2><p>Florida license #${h(SITE.license)}.</p>` : ''}
 </div></section>
 ${ctaBand('/#services')}`;
   return layout(ctx, {

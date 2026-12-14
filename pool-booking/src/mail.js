@@ -61,7 +61,7 @@ const table = (rows) =>
     .join('')}</table>`;
 
 const wrap = (body) => `<div style="font:16px/1.5 Arial,sans-serif;color:#10222e;max-width:560px">${body}
-<p style="color:#555;font-size:13px;margin-top:24px">${h(SITE.businessName)} | ${h(SITE.phoneDisplay)} | License #${h(SITE.license)}</p></div>`;
+<p style="color:#555;font-size:13px;margin-top:24px">${h(SITE.businessName)} | ${h(SITE.phoneDisplay)}${SITE.license ? ` | License #${h(SITE.license)}` : ''}</p></div>`;
 
 export const templates = {
   ownerNewLead(lead, photoLinks, adminUrl) {

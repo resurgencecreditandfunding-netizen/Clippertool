@@ -56,7 +56,7 @@ Fill in every item. Search the code for `PLACEHOLDER` to find them all.
 
 | What | Where |
 |---|---|
-| License number (shows on every page) | `config/site.js` → `license` |
+| License number (optional; empty hides it everywhere) | `config/site.js` → `license` |
 | Hours and experience line | `config/site.js` → `hours`, `experience` |
 | Website placeholders: project photos, reviews, about story, insurance, service details marked PLACEHOLDER | `config/services.js`, `src/site/render.js` |
 | Consent wording under each form | `src/site/render.js` → `estimateForm` |

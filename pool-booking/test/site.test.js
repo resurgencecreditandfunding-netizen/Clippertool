@@ -212,6 +212,7 @@ test('job photos: every image exists, has alt text and size, and carries no GPS 
   assert.doesNotMatch(offer, /\{\{|PLACEHOLDER<br>/);
   assert.match(offer, /fetchpriority="high"/);
   assert.match(offer, /When it is time to resurface/);
+  for (const page of [home, offer]) assert.doesNotMatch(page, /License #|Licensed contractor|\[NUMBER\]/);
   assert.match(offer, /pool-e-pits-720\.webp/);
   assert.doesNotMatch(offer, /PLACEHOLDER: real review/);
   for (const page of [home, offer]) assert.match(page, /https:\/\/g\.page\/r\/CfX5vq9PESu5EBE/);

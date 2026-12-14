@@ -129,7 +129,7 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
     let html = pageTemplate
       .replaceAll('{{PHONE}}', escapeHtml(SITE.phoneDisplay))
       .replaceAll('{{PHONE_E164}}', escapeHtml(SITE.phoneE164))
-      .replaceAll('{{LICENSE}}', escapeHtml(SITE.license))
+      .replaceAll('{{LICENSE_LINE}}', SITE.license ? `<br>License #${escapeHtml(SITE.license)}` : '')
       .replaceAll('{{BUSINESS}}', escapeHtml(SITE.businessName))
       .replaceAll('{{PIXEL_ID}}', escapeHtml(env.META_PIXEL_ID || ''))
       .replaceAll('{{SITE_URL}}', escapeHtml(publicUrl))

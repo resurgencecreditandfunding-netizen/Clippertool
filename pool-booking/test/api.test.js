@@ -43,7 +43,7 @@ test('landing page renders availability, pixel id and no leftover template token
   assert.match(res.payload, /3 dates open in January/); // Jan 1 blocked by default
   assert.match(res.payload, /4 dates open in February/);
   assert.match(res.payload, /pixelId:"111"/);
-  assert.match(res.payload, /License #/);
+  assert.doesNotMatch(res.payload, /License #/);
   assert.ok(!/—/.test(res.payload), 'no em dashes in copy');
 });
 
