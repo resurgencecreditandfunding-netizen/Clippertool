@@ -3,7 +3,7 @@
 import { SITE } from '../../config/site.js';
 import { SERVICES, GENERAL_FORM } from '../../config/services.js';
 import { AREAS } from '../../config/areas.js';
-import { PHOTOS, PROJECTS, SERVICE_PHOTOS } from '../../config/projects.js';
+import { PHOTOS, PROJECTS, SERVICE_PHOTOS, SIGN_PHOTOS, HOME_PHOTOS } from '../../config/projects.js';
 
 export const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const tel = `tel:${SITE.phoneE164}`;
@@ -93,6 +93,7 @@ ol.steps b{display:block}ol.steps span{color:var(--muted);font-size:.95rem}
 .pic{margin:0}.pic img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:var(--r);display:block;background:#e6ece8}
 .pic figcaption{font-size:.88rem;color:var(--muted);margin-top:6px;line-height:1.35}
 .more{margin-top:14px;font-weight:700}
+@media(max-width:759px){.gal>.pic:first-child:nth-last-child(odd){grid-column:1/-1}.gal>.pic:first-child:nth-last-child(odd) img{aspect-ratio:4/3}}
 .placeholder{background:#fff8e1;border:2px dashed #c79a1a;border-radius:var(--r);padding:12px 14px;font-size:.95rem;color:#5a4300;margin:12px 0}
 details{border-bottom:1px solid var(--line)}
 summary{cursor:pointer;font-weight:700;padding:14px 32px 14px 0;list-style:none;position:relative}
@@ -285,9 +286,10 @@ export function pic(key, { eager = false, caption = true, sizes = '(min-width:11
   const src = (w) => `/img/work/${p.file}-${w}.webp`;
   return `<figure class="pic"><img src="${src(720)}" srcset="${src(480)} 480w, ${src(720)} 720w, ${src(960)} 960w" sizes="${sizes}" width="720" height="960" alt="${h(p.alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">${caption ? `<figcaption>${h(p.caption)}</figcaption>` : ''}</figure>`;
 }
-const gallery = (keys, opts) => `<div class="gal">${keys.map((k) => pic(k, opts)).join('')}</div>`;
+// With an odd count, the first photo spans both phone columns so no photo sits alone.
+const gallery = (keys, opts = {}) => `<div class="gal">${keys.map((k, i) => pic(k, i === 0 && keys.length % 2 ? { ...opts, sizes: '(min-width:1100px) 340px, (min-width:760px) 31vw, 92vw' } : opts)).join('')}</div>`;
 const projectsFor = (pred) => PROJECTS.filter(pred);
-const projectLinks = (list) => list.map((p) => `<p class="more"><a href="/projects/${p.slug}/">See the full ${h(p.title.toLowerCase())}</a></p>`).join('');
+const projectLinks = (list) => list.map((p) => `<p class="more"><a href="/projects/${p.slug}/">See the full ${h(p.title[0].toLowerCase() + p.title.slice(1))}</a></p>`).join('');
 
 const areaChips = () => `<ul class="chips">${AREAS.map((a) => `<li><a href="/service-areas/${a.slug}/">${h(a.county)} County</a></li>`).join('')}</ul>`;
 
@@ -329,10 +331,9 @@ ${serviceCards()}
 
 <section class="band alt"><div class="wrap">
 <h2>Recent projects</h2>
-<p>${h(PROJECTS[0].title)}. ${h(PROJECTS[0].summary.split('. ')[0])}.</p>
-${gallery(['a-before', 'a-spillway-rebar', 'a-after-water'])}
-${projectLinks([PROJECTS[0]])}
-<div class="placeholder">PLACEHOLDER: demolition and concrete project photos. Send them and they go here.</div>
+<p>Real jobs from our crews: pool resurfacing, slab demolition and new concrete.</p>
+${gallery(HOME_PHOTOS)}
+<p class="more"><a href="/projects/">See our projects, start to finish</a></p>
 <div class="placeholder">PLACEHOLDER: real customer reviews with first name and city. Delete this note if you have none yet. Do not publish invented reviews.</div>
 </div></section>
 
@@ -375,6 +376,7 @@ ${s.offer ? `<div class="offer"><p>${h(s.offer.text)}</p><a class="btn btn-w" hr
 
 <section class="band alt"><div class="wrap narrow">
 <h2>Signs it is time</h2><ul class="list">${s.signs.map((x) => `<li>${h(x)}</li>`).join('')}</ul>
+${SIGN_PHOTOS[s.slug] ? `<h3 style="margin-top:24px">What a worn finish looks like</h3>${gallery(SIGN_PHOTOS[s.slug])}` : ''}
 <div class="btns"><a class="btn btn-g" href="${est}">Start your free estimate</a></div>
 </div></section>
 

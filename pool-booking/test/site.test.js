@@ -206,7 +206,8 @@ test('job photos: every image exists, has alt text and size, and carries no GPS 
     assert.ok(!buf.includes('EXIF') && !buf.includes('XMP '), `${url} still has metadata`);
   }
   const home = (await get('/')).payload;
-  assert.match(home, /href="\/projects\/port-orange-pool-spa-renovation\/"/);
+  assert.match(home, /href="\/projects\/"/);
+  assert.doesNotMatch(home, /PLACEHOLDER: demolition and concrete/);
   const offer = (await get('/pool-resurfacing-special/')).payload;
   assert.doesNotMatch(offer, /\{\{|PLACEHOLDER<br>/);
   assert.match(offer, /fetchpriority="high"/);

@@ -15,6 +15,17 @@ export const PHOTOS = {
   'a-after-steps': { file: 'pool-a-after-steps', alt: 'Refilled pool steps with the new finish under clear water', caption: 'After: the steps under water' },
   'a-after-spa': { file: 'pool-a-after-spa', alt: 'Refilled spa with a new interior finish and brick coping', caption: 'After: the spa refilled' },
   'a-after-spa-floor': { file: 'pool-a-after-spa-floor', alt: 'Close view of the new spa floor finish and drain covers', caption: 'After: new spa floor and drain covers' },
+  'c-peeling': { file: 'pool-c-peeling-waterline', alt: 'Drained pool with the old finish peeling off the wall below the tile line', caption: 'Old finish peeling off below the tile line' },
+  'e-bench': { file: 'pool-e-bench-flaking', alt: 'Pool bench with the old finish flaking off in patches', caption: 'Finish flaking off the bench in patches' },
+  'e-fitting': { file: 'pool-e-fitting-cracked', alt: 'Old pool finish cracked and broken away around a wall fitting', caption: 'Finish cracked and broken around a fitting' },
+  'd-prep': { file: 'pool-d-prep-tile-line', alt: 'Drained pool with the old surface removed below green waterline tile and the skimmer opening', caption: 'Old surface removed down to the shell' },
+  'd-finish': { file: 'pool-d-new-finish', alt: 'Drained pool with a fresh, smooth white finish applied to the walls, floor and bench', caption: 'New finish applied to the walls, floor and bench' },
+  'g-after-steps': { file: 'pool-g-after-steps', alt: 'Finished screened pool with clear blue water and blue step marker tiles', caption: 'Finished pool with new step marker tiles' },
+  'g-after-spa': { file: 'pool-g-after-spa', alt: 'Finished pool and attached spa with clear water and new blue waterline tile', caption: 'Finished pool and spa' },
+  'sd-trench': { file: 'slab-trench-wide', alt: 'Interior concrete slab saw-cut and trenched for new plumbing, with rebar dowels set along both edges', caption: 'Slab saw-cut and trenched for new plumbing' },
+  'sd-trench-close': { file: 'slab-trench-close', alt: 'Trench in a concrete slab lined with vapor barrier and rebar dowels, ready for the patch pour', caption: 'Vapor barrier and dowels set, ready to pour back' },
+  'c-walkway': { file: 'concrete-walkway', alt: 'New concrete walkway poured along the side of a block house', caption: 'New walkway poured along the house' },
+  'c-patio': { file: 'concrete-patio-pour', alt: 'Freshly poured concrete slab tied into an existing slab next to a house', caption: 'New slab poured and tied into the existing concrete' },
   'b-after': { file: 'pool-b-after', alt: 'Finished screened-in pool with a new light interior finish', caption: 'Another finished pool' },
 };
 
@@ -45,11 +56,19 @@ export const PROJECTS = [
 
 // Photos shown in the "projects" section of each service page. Empty = placeholder stays.
 export const SERVICE_PHOTOS = {
-  'pool-renovation': ['a-before', 'a-steps', 'a-after-water'],
+  'pool-renovation': ['g-after-spa', 'g-after-steps', 'b-after', 'a-before', 'd-prep', 'd-finish'],
   demolition: [],
-  'selective-demolition': ['a-spillway-rebar', 'a-spillway-form'],
-  concrete: [],
+  'selective-demolition': ['sd-trench', 'sd-trench-close', 'a-spillway-rebar'],
+  concrete: ['c-walkway', 'c-patio'],
 };
+
+// "Signs it is time" photos on a service page: real worn surfaces we were called to fix.
+export const SIGN_PHOTOS = {
+  'pool-renovation': ['c-peeling', 'e-bench', 'e-fitting'],
+};
+
+// Homepage "Recent projects": one strong photo per service.
+export const HOME_PHOTOS = ['g-after-spa', 'sd-trench', 'c-walkway'];
 
 // Offer page hero (before, after).
 export const OFFER_HERO = ['a-before', 'a-after-water'];
