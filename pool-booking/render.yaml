@@ -47,7 +47,7 @@ services:
       - key: R2_BUCKET
         sync: false
       - key: META_PIXEL_ID
-        sync: false
+        value: '1024975880050403' # public ID, not a secret
       - key: META_CAPI_TOKEN
         sync: false
 
