@@ -58,7 +58,7 @@ export const PHOTOS = {
   'c-approach': { file: 'concrete-approach', alt: 'New concrete driveway approach with a curved flare poured out to the street', caption: 'Driveway approach poured out to the street, Ormond Beach' },
   'c-driveway-gate': { file: 'concrete-driveway-gate', alt: 'New concrete driveway poured up to a white privacy gate between two homes', caption: 'New driveway poured up to the gate, Ormond Beach' },
   'c-walk-widen': { file: 'concrete-walk-widen', alt: 'New strip of concrete poured along an existing driveway to widen it', caption: 'Driveway widened with a new strip, Ormond Beach' },
-  'cp2-finish': { file: 'pool-cp2-finish', alt: 'Drained commercial pool with a fresh white finish and new blue depth marker tile, ready to fill', caption: 'Commercial pool with a new finish, ready to fill' },
+  'cp2-finish': { file: 'pool-cp2-finish', alt: 'Drained commercial pool with a fresh white finish and new blue depth marker tile, ready to fill', caption: 'Commercial pool with a new finish, ready to fill, Melbourne' },
   'b-after': { file: 'pool-b-after', alt: 'Finished screened-in pool with a new light interior finish', caption: 'Another finished pool' },
 };
 
@@ -114,6 +114,7 @@ export const HOME_PHOTOS = ['g-after-spa', 'td-teardown', 'sd-kitchen-bar', 'c-d
 export const AREA_PHOTOS = {
   'volusia-county': ['h-finish', 'g-after-spa', 'td-tower', 'td-deck-frame', 'sd-trench', 'c-driveway', 'c-front-walk', 'c-pad-pour', 'c-beach-walk'],
   'seminole-county': ['td-teardown', 'td-excavator', 'sd-room', 'c-patio-house'],
+  'brevard-county': ['cp2-finish'],
   'lake-county': ['sd-kitchen-bar', 'sd-kitchen-wall', 'sd-bath'],
   'orange-county': ['cp-wide', 'cp-coping'],
   'osceola-county': ['d-prep', 'd-finish'],
