@@ -310,3 +310,13 @@ pool-booking/
 - Uploads must be JPEG and at most 6 MB. The browser converts every photo first. Form submissions and uploads are rate limited per IP, and a hidden honeypot field drops bot submissions.
 - The CSV export escapes values that a spreadsheet would run as formulas.
 - The Content Security Policy allows `unsafe-eval`, because the HEIC decoder needs it, and inline scripts, because the Pixel snippet needs them.
+
+## Adding job photos
+
+Job photos live in `public/img/work/` in three widths. Describe each one in `config/projects.js` (alt text, caption), then reference it from a project, `SERVICE_PHOTOS` or `OFFER_HERO`. Convert a phone photo with:
+
+```
+for w in 480 720 960; do convert IMG_1234.jpg -auto-orient -strip -resize ${w}x -quality 60 public/img/work/my-photo-$w.webp; done
+```
+
+`-strip` removes GPS location and camera data. Never skip it: phone photos record the customer's address. The site tests fail if an image still has metadata.

@@ -51,7 +51,7 @@ a{color:var(--teal-d)}
 .ba{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
 .ph{aspect-ratio:4/3;border:2px dashed #9fb6c2;border-radius:var(--r);display:flex;align-items:center;justify-content:center;text-align:center;font-size:.8rem;color:var(--muted);background:#fff;padding:8px}
 .ba figure{margin:0}.ba figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:4px}
-.ba img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r);display:block}
+.ba img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:var(--r);display:block}
 section.band{padding:34px 0;border-top:1px solid var(--line)}
 section.alt{background:var(--bg)}
 .list{list-style:none;padding:0;margin:0}
@@ -148,10 +148,8 @@ footer a{color:#fff}
     <a class="btn btn-cta" href="#reserve" data-cta="hero">Reserve your date</a>
     <p class="hint">8 short questions. Have 3 to 5 photos of your pool ready.</p>
     <div class="ba">
-      <!-- PLACEHOLDER: replace each .ph div with a real photo of your own work, for example
-           <img src="/img/before.webp" width="800" height="600" alt="Pool surface before resurfacing" fetchpriority="high"> -->
-      <figure><div class="ph">PLACEHOLDER<br>Before photo of a real job</div><figcaption>Before</figcaption></figure>
-      <figure><div class="ph">PLACEHOLDER<br>After photo of the same pool</div><figcaption>After</figcaption></figure>
+      <!-- Photos come from OFFER_HERO in config/projects.js -->
+      {{OFFER_HERO}}
     </div>
   </div>
 </header>

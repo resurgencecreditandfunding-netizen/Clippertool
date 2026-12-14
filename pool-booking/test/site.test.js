@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { freshDb, makeApp, fakeJpeg } from './helpers.js';
 import { SERVICES } from '../config/services.js';
 import { AREAS } from '../config/areas.js';
+import { PROJECTS } from '../config/projects.js';
+import fs from 'node:fs';
 
 let db; let ctx;
 before(async () => { db = await freshDb(); ctx = await makeApp(db, { CANONICAL_HOST: 'reviveservicesflorida.com' }); });
@@ -18,7 +20,7 @@ const decode = (s) => s && s.replace(/&amp;/g, '&').replace(/&#39;/g, "'").repla
 const one = (html, re) => decode((html.match(re) || [])[1]);
 const all = (html, re) => [...html.matchAll(re)].map((m) => m[1]);
 
-const INDEXABLE = ['/', ...SERVICES.map((s) => `/${s.slug}/`), '/service-areas/', ...AREAS.map((a) => `/service-areas/${a.slug}/`), '/about/', '/contact/', '/privacy/'];
+const INDEXABLE = ['/', ...SERVICES.map((s) => `/${s.slug}/`), '/service-areas/', ...AREAS.map((a) => `/service-areas/${a.slug}/`), '/projects/', ...PROJECTS.map((p) => `/projects/${p.slug}/`), '/about/', '/contact/', '/privacy/'];
 const FUNNEL = SERVICES.flatMap((s) => [`/${s.slug}/estimate/`, `/${s.slug}/thank-you/`]).concat('/contact/thank-you/');
 
 test('every indexable page has unique SEO essentials', async () => {
@@ -184,4 +186,30 @@ test('admin inquiries: list, status, notes, CSV', async () => {
   const csv = await get('/api/admin/inquiries.csv', { cookie });
   assert.match(csv.payload, /Selective Demolition,quoted/);
   assert.match(csv.payload, /'=CMD\(\)/);
+});
+
+test('job photos: every image exists, has alt text and size, and carries no GPS or camera data', async () => {
+  const seen = new Set();
+  for (const p of [...INDEXABLE, '/pool-resurfacing-special/']) {
+    const html = (await get(p)).payload;
+    for (const tag of html.match(/<img [^>]+>/g) || []) {
+      assert.match(tag, / alt="[^"]{15,}"/, `${p}: ${tag}`);
+      assert.match(tag, / width="\d+" height="\d+"/, `${p}: ${tag}`);
+      for (const url of [...tag.matchAll(/(\/img\/work\/[\w-]+\.webp)/g)].map((m) => m[1])) seen.add(url);
+    }
+  }
+  assert.ok(seen.size >= 12, `only ${seen.size} photo files referenced`);
+  for (const url of seen) {
+    const r = await get(url);
+    assert.equal(r.statusCode, 200, url);
+    const buf = fs.readFileSync(new URL(`../public${url}`, import.meta.url));
+    assert.ok(!buf.includes('EXIF') && !buf.includes('XMP '), `${url} still has metadata`);
+  }
+  const home = (await get('/')).payload;
+  assert.match(home, /href="\/projects\/port-orange-pool-spa-renovation\/"/);
+  const offer = (await get('/pool-resurfacing-special/')).payload;
+  assert.doesNotMatch(offer, /\{\{|PLACEHOLDER<br>/);
+  assert.match(offer, /fetchpriority="high"/);
+  const county = (await get('/service-areas/volusia-county/')).payload;
+  assert.match(county, /Recent work in Volusia County/);
 });

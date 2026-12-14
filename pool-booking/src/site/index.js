@@ -2,8 +2,9 @@
 import { SERVICES } from '../../config/services.js';
 import { AREAS } from '../../config/areas.js';
 import {
-  homePage, servicePage, estimatePage, thankYouPage, areasPage, countyPage, aboutPage, contactPage, privacyPage, notFoundPage,
+  homePage, servicePage, estimatePage, thankYouPage, areasPage, countyPage, aboutPage, contactPage, privacyPage, notFoundPage, projectsPage, projectPage,
 } from './render.js';
+import { PROJECTS } from '../../config/projects.js';
 
 export function buildSite(ctx) {
   const pages = new Map(); // path -> { html, index }
@@ -17,6 +18,8 @@ export function buildSite(ctx) {
   }
   add('/service-areas/', areasPage(ctx));
   for (const a of AREAS) add(`/service-areas/${a.slug}/`, countyPage(ctx, a));
+  add('/projects/', projectsPage(ctx));
+  for (const p of PROJECTS) add(`/projects/${p.slug}/`, projectPage(ctx, p));
   add('/about/', aboutPage(ctx));
   add('/contact/', contactPage(ctx));
   add('/contact/thank-you/', thankYouPage(ctx, { path: '/contact/thank-you/', service: 'general', name: 'project', backHref: '/', backLabel: 'See our services' }), false);

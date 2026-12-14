@@ -3,6 +3,7 @@
 import { SITE } from '../../config/site.js';
 import { SERVICES, GENERAL_FORM } from '../../config/services.js';
 import { AREAS } from '../../config/areas.js';
+import { PHOTOS, PROJECTS, SERVICE_PHOTOS } from '../../config/projects.js';
 
 export const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const tel = `tel:${SITE.phoneE164}`;
@@ -87,6 +88,11 @@ ol.steps li{counter-increment:s;background:#fff;border:1px solid var(--line);bor
 ol.steps li:before{content:counter(s);display:inline-flex;width:30px;height:30px;border-radius:99px;background:var(--black);color:#fff;font-weight:800;align-items:center;justify-content:center;margin-bottom:8px}
 ol.steps b{display:block}ol.steps span{color:var(--muted);font-size:.95rem}
 .ph{border:2px dashed #9bb8a5;border-radius:var(--r);aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:.85rem;padding:10px;background:#fff}
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:760px){.gal{grid-template-columns:repeat(3,1fr);gap:16px}}
+.pic{margin:0}.pic img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:var(--r);display:block;background:#e6ece8}
+.pic figcaption{font-size:.88rem;color:var(--muted);margin-top:6px;line-height:1.35}
+.more{margin-top:14px;font-weight:700}
 .placeholder{background:#fff8e1;border:2px dashed #c79a1a;border-radius:var(--r);padding:12px 14px;font-size:.95rem;color:#5a4300;margin:12px 0}
 details{border-bottom:1px solid var(--line)}
 summary{cursor:pointer;font-weight:700;padding:14px 32px 14px 0;list-style:none;position:relative}
@@ -161,7 +167,7 @@ const nav = (path) => {
   const items = [...SERVICES.map((s) => [`/${s.slug}/`, s.name]), ['/service-areas/', 'Service Areas'], ['/contact/', 'Contact']];
   const links = items.map(([href, label]) => `<a href="${href}"${path.startsWith(href) ? ' aria-current="page"' : ''}>${h(label)}</a>`).join('');
   return `<nav class="nav" aria-label="Main">${links}</nav>
-<details class="menu"><summary aria-label="Menu">Menu</summary><nav class="mnav" aria-label="Mobile">${links}<a href="/about/">About</a></nav></details>`;
+<details class="menu"><summary aria-label="Menu">Menu</summary><nav class="mnav" aria-label="Mobile">${links}<a href="/projects/">Projects</a><a href="/about/">About</a></nav></details>`;
 };
 
 const logo = `<a class="logo" href="/">Revive <b>Services</b><span>of Central Florida</span></a>`;
@@ -180,7 +186,7 @@ function footer(slim) {
 <p><a href="${tel}">${h(SITE.phoneDisplay)}</a><br><a href="mailto:${h(SITE.email)}">${h(SITE.email)}</a><br>${h(SITE.hours)}<br>License #${h(SITE.license)}</p></div>
 <div><h2>Services</h2><ul>${SERVICES.map((s) => `<li><a href="/${s.slug}/">${h(s.name)}</a></li>`).join('')}<li><a href="/pool-resurfacing-special/">Pool resurfacing special</a></li></ul></div>
 <div><h2>Service areas</h2><ul>${AREAS.map((a) => `<li><a href="/service-areas/${a.slug}/">${h(a.county)} County</a></li>`).join('')}</ul></div>
-</div><div class="legal">&copy; ${year} ${h(SITE.businessName)}. <a href="/about/">About</a> | <a href="/contact/">Contact</a> | <a href="/privacy/">Privacy policy</a></div></div></footer>`;
+</div><div class="legal">&copy; ${year} ${h(SITE.businessName)}. <a href="/about/">About</a> | <a href="/projects/">Projects</a> | <a href="/contact/">Contact</a> | <a href="/privacy/">Privacy policy</a></div></div></footer>`;
 }
 
 // ---------- Structured data ----------
@@ -272,6 +278,17 @@ const serviceCards = () => `<div class="grid g4">${SERVICES.map((s) => `<article
 
 const faqHtml = (faqs) => faqs.map(([q, a]) => `<details><summary>${h(q)}</summary><p>${h(a)}</p></details>`).join('');
 
+// Responsive job photo. Sizes match the .gal grid (2 columns on phones, 3 from 760px).
+export function pic(key, { eager = false, caption = true, sizes = '(min-width:1100px) 340px, (min-width:760px) 31vw, 48vw' } = {}) {
+  const p = PHOTOS[key];
+  if (!p) throw new Error(`Unknown photo ${key}`);
+  const src = (w) => `/img/work/${p.file}-${w}.webp`;
+  return `<figure class="pic"><img src="${src(720)}" srcset="${src(480)} 480w, ${src(720)} 720w, ${src(960)} 960w" sizes="${sizes}" width="720" height="960" alt="${h(p.alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">${caption ? `<figcaption>${h(p.caption)}</figcaption>` : ''}</figure>`;
+}
+const gallery = (keys, opts) => `<div class="gal">${keys.map((k) => pic(k, opts)).join('')}</div>`;
+const projectsFor = (pred) => PROJECTS.filter(pred);
+const projectLinks = (list) => list.map((p) => `<p class="more"><a href="/projects/${p.slug}/">See the full ${h(p.title.toLowerCase())}</a></p>`).join('');
+
 const areaChips = () => `<ul class="chips">${AREAS.map((a) => `<li><a href="/service-areas/${a.slug}/">${h(a.county)} County</a></li>`).join('')}</ul>`;
 
 // ---------- Pages ----------
@@ -312,7 +329,10 @@ ${serviceCards()}
 
 <section class="band alt"><div class="wrap">
 <h2>Recent projects</h2>
-<div class="grid g3"><div class="ph">PLACEHOLDER: before and after photo of a pool job</div><div class="ph">PLACEHOLDER: demolition project photo</div><div class="ph">PLACEHOLDER: concrete project photo</div></div>
+<p>${h(PROJECTS[0].title)}. ${h(PROJECTS[0].summary.split('. ')[0])}.</p>
+${gallery(['a-before', 'a-spillway-rebar', 'a-after-water'])}
+${projectLinks([PROJECTS[0]])}
+<div class="placeholder">PLACEHOLDER: demolition and concrete project photos. Send them and they go here.</div>
 <div class="placeholder">PLACEHOLDER: real customer reviews with first name and city. Delete this note if you have none yet. Do not publish invented reviews.</div>
 </div></section>
 
@@ -365,7 +385,9 @@ ${s.offer ? `<div class="offer"><p>${h(s.offer.text)}</p><a class="btn btn-w" hr
 
 <section class="band alt"><div class="wrap">
 <h2>${h(base(s))} projects</h2>
-<div class="grid g3"><div class="ph">PLACEHOLDER: before photo of a real ${h(base(s).toLowerCase())} job</div><div class="ph">PLACEHOLDER: after photo of the same job</div><div class="ph">PLACEHOLDER: another real project photo</div></div>
+${(SERVICE_PHOTOS[s.slug] || []).length
+    ? `${gallery(SERVICE_PHOTOS[s.slug])}${projectLinks(projectsFor((p) => p.service === s.slug || SERVICE_PHOTOS[s.slug].some((k) => p.stages.some(([, ks]) => ks.includes(k)))))}`
+    : `<div class="grid g3"><div class="ph">PLACEHOLDER: before photo of a real ${h(base(s).toLowerCase())} job</div><div class="ph">PLACEHOLDER: after photo of the same job</div><div class="ph">PLACEHOLDER: another real project photo</div></div>`}
 </div></section>
 
 <section class="band"><div class="wrap narrow">
@@ -527,7 +549,11 @@ export function countyPage(ctx, a) {
 <section class="band alt"><div class="wrap narrow">
 <h2>Cities we serve in ${h(a.county)} County</h2>
 <ul class="chips">${a.cities.map((c) => `<li>${h(c)}</li>`).join('')}</ul>
-<div class="placeholder">PLACEHOLDER: one or two real projects you finished in ${h(a.county)} County, with the city and a photo. Local project details are what make this page rank.</div>
+${(() => {
+    const local = projectsFor((p) => p.area === a.slug);
+    if (!local.length) return `<div class="placeholder">PLACEHOLDER: one or two real projects you finished in ${h(a.county)} County, with the city and a photo. Local project details are what make this page rank.</div>`;
+    return `<h2 style="margin-top:28px">Recent work in ${h(a.county)} County</h2>${local.map((p) => `<h3>${h(p.title)}</h3><p>${h(p.summary)}</p>${gallery([p.cover, ...p.stages.at(-1)[1].slice(0, 2)])}${projectLinks([p])}`).join('')}`;
+  })()}
 </div></section>
 ${ctaBand('#services')}`;
   return layout(ctx, {
@@ -611,6 +637,55 @@ export function privacyPage(ctx) {
     description: `How ${SITE.businessName} collects and uses the information you send through this website.`,
     body,
     sticky: '',
+  });
+}
+
+export function projectsPage(ctx) {
+  const crumbs = [['Home', '/'], ['Projects', '/projects/']];
+  const body = `
+<section class="hero"><div class="wrap">${crumbsHtml(crumbs)}<h1>Recent projects</h1>
+<p class="lead">Real jobs from our crews, photographed on site. Each project shows the work from start to finish.</p></div></section>
+<section class="band"><div class="wrap">
+${PROJECTS.map((p) => `<article><h2><a href="/projects/${p.slug}/">${h(p.title)}</a></h2><p>${h(p.summary)}</p>${gallery([p.cover, ...p.stages.at(-1)[1].slice(0, 2)])}${projectLinks([p])}</article>`).join('')}
+</div></section>
+${ctaBand('/#services')}`;
+  return layout(ctx, {
+    path: '/projects/',
+    title: `Recent Projects | ${SITE.businessName}`,
+    description: 'Before, during and after photos of real pool renovation, demolition and concrete jobs by Revive Services of Central Florida.',
+    ld: [crumbsLd(ctx.url, crumbs)],
+    body,
+    sticky: '/#services',
+  });
+}
+
+export function projectPage(ctx, p) {
+  const path = `/projects/${p.slug}/`;
+  const crumbs = [['Home', '/'], ['Projects', '/projects/'], [p.title, path]];
+  const svc = SERVICES.find((s) => s.slug === p.service);
+  const area = AREAS.find((a) => a.slug === p.area);
+  const est = `/${svc.slug}/estimate/`;
+  const body = `
+<section class="hero"><div class="wrap">${crumbsHtml(crumbs)}<h1>${h(p.title)}, FL</h1>
+<p class="lead">${h(p.summary)}</p>
+<div class="btns"><a class="btn btn-g" href="${est}">Get a free estimate</a><a class="btn btn-o" href="${tel}">Call ${h(SITE.phoneDisplay)}</a></div>
+</div></section>
+<section class="band"><div class="wrap narrow">
+<h2>What we did</h2><ul class="list">${p.scope.map((x) => `<li>${h(x)}</li>`).join('')}</ul>
+</div></section>
+${p.stages.map(([title, keys], i) => `<section class="band${i % 2 ? '' : ' alt'}"><div class="wrap"><h2>${h(title)}</h2>${gallery(keys)}</div></section>`).join('\n')}
+<section class="band"><div class="wrap narrow">
+<h2>Related</h2>
+<ul class="chips"><li><a href="/${svc.slug}/">${h(svc.name)}</a></li>${p.service === 'pool-renovation' ? '<li><a href="/pool-resurfacing-special/">Pool resurfacing special</a></li>' : ''}${area ? `<li><a href="/service-areas/${area.slug}/">${h(area.county)} County</a></li>` : ''}<li><a href="/projects/">All projects</a></li></ul>
+</div></section>
+${ctaBand(est)}`;
+  return layout(ctx, {
+    path,
+    title: `${p.title}, FL | Revive Services`,
+    description: `${p.summary.split('. ').slice(0, 2).join('. ')}. Photos from start to finish.`.slice(0, 158),
+    ld: [crumbsLd(ctx.url, crumbs)],
+    body,
+    sticky: est,
   });
 }
 
