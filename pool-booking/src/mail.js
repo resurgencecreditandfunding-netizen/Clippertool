@@ -1,21 +1,41 @@
-// Email through Resend (https://resend.com). Without RESEND_API_KEY, emails are
-// printed to the server log so you can test locally.
+// Email. Sends through the business Gmail account when GMAIL_ADDRESS and
+// GMAIL_APP_PASSWORD are set (Google account > Security > App passwords).
+// RESEND_API_KEY is still supported as an alternative. With neither set, emails
+// are printed to the server log so you can test locally.
+import nodemailer from 'nodemailer';
 import { SITE } from '../config/site.js';
 import { monthLabel } from './calendar.js';
 import { bookingIcs, googleCalendarUrl } from './ics.js';
 import { inquiryRows, serviceNames } from './inquiries.js';
 import { CONDITION_LABELS, OPTION_LABELS, STATUS_LABELS, escapeHtml as h, prettyDate } from './util.js';
 
-export function createMailer(env = process.env, { fetchImpl = fetch, log = console } = {}) {
+export function createMailer(env = process.env, { fetchImpl = fetch, log = console, transport } = {}) {
   const outbox = [];
+  const gmail = env.GMAIL_ADDRESS && env.GMAIL_APP_PASSWORD
+    ? transport || nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: env.GMAIL_ADDRESS, pass: env.GMAIL_APP_PASSWORD.replace(/\s+/g, '') } })
+    : null;
   return {
     outbox, // kept for tests
     async send({ to, subject, text, html, attachments }) {
       if (typeof to === 'string' && to.includes(',')) to = to.split(',').map((x) => x.trim()).filter(Boolean);
-      const msg = { from: env.MAIL_FROM || `${SITE.businessName} <onboarding@resend.dev>`, to, subject, text, html, attachments };
+      const from = gmail ? `${SITE.businessName} <${env.GMAIL_ADDRESS}>` : env.MAIL_FROM || `${SITE.businessName} <onboarding@resend.dev>`;
+      const msg = { from, to, subject, text, html, attachments };
       if (env.REPLY_TO) msg.reply_to = env.REPLY_TO;
       outbox.push(msg);
       if (!to) return { skipped: true };
+      if (gmail) {
+        try {
+          await gmail.sendMail({
+            from, to, subject, text, html,
+            replyTo: env.REPLY_TO || undefined,
+            attachments: (attachments || []).map((a) => ({ filename: a.filename, content: Buffer.from(a.content, 'base64') })),
+          });
+          return { ok: true };
+        } catch (err) {
+          log.error?.(`Gmail send failed: ${err.message}`);
+          return { ok: false };
+        }
+      }
       if (!env.RESEND_API_KEY) {
         log.info?.(`[mail:dev] to=${to} subject="${subject}"\n${text}`);
         return { skipped: true };
@@ -146,8 +166,8 @@ export const templates = {
     const area = inq.in_service_area ? '' : ' Your ZIP code is outside our usual service area, and we still review every request.';
     return {
       subject: 'We received your estimate request',
-      text: `Hi ${first},\n\nWe received your ${svc} request.${area} We contact you ${SITE.callbackWindow} by ${inq.contact_pref}.\n\nNeed us sooner: call ${SITE.phoneDisplay}.\n\n${SITE.businessName}`,
-      html: wrap(`<p>Hi ${h(first)},</p><p>We received your ${h(svc)} request.${h(area)} We contact you ${h(SITE.callbackWindow)} by ${h(inq.contact_pref)}.</p>
+      text: `Hi ${first},\n\nWe received your ${svc} request.${area} We will ${inq.contact_pref === 'email' ? 'email' : 'call'} you ${SITE.callbackWindow}.\n\nNeed us sooner: call ${SITE.phoneDisplay}.\n\n${SITE.businessName}`,
+      html: wrap(`<p>Hi ${h(first)},</p><p>We received your ${h(svc)} request.${h(area)} We will ${inq.contact_pref === 'email' ? 'email' : 'call'} you ${h(SITE.callbackWindow)}.</p>
 <p>Need us sooner: call <a href="tel:${h(SITE.phoneE164)}">${h(SITE.phoneDisplay)}</a>.</p>`),
     };
   },

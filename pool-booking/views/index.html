@@ -58,6 +58,7 @@ a{color:var(--teal-d)}
 .pic figcaption{font-size:.88rem;color:var(--muted);margin-top:6px;line-height:1.35}
 @media(max-width:759px){.gal>.pic:first-child:nth-last-child(odd){grid-column:1/-1}.gal>.pic:first-child:nth-last-child(odd) img{aspect-ratio:4/3}}
 .links{display:grid;gap:10px;margin-top:14px}
+.consent{font-size:.82rem;color:var(--muted);margin-top:10px;line-height:1.4}
 .reviews{display:grid;gap:12px;margin-top:14px}.review{margin:0;background:#fff;border:1px solid #dde3e8;border-radius:var(--r);padding:16px}.review .stars{color:#b8860b;letter-spacing:2px}.review p{margin:6px 0 8px}.review figcaption{font-size:.9rem;color:var(--muted)}.rating{font-weight:800}
 section.band{padding:34px 0;border-top:1px solid var(--line)}
 section.alt{background:var(--bg)}
@@ -296,6 +297,7 @@ footer a{color:#fff}
         <div class="hp" aria-hidden="true"><label for="company">Company</label><input id="company" tabindex="-1" autocomplete="off"></div>
         <p class="err" id="contactErr"></p>
         <div class="actions"><button type="button" class="btn btn-cta" id="contactNext">Next</button></div>
+        <p class="consent">By submitting, you agree that {{BUSINESS}} may call you at the number you gave and email you about your request and our services. Consent is not a condition of purchase. You can ask us to stop at any time.</p>
       </div>
 
       <div class="step" data-step="path">
@@ -305,6 +307,7 @@ footer a{color:#fff}
           <button type="button" class="opt" data-path="estimate"><b>Request an in-person estimate first</b><small>The owner calls to set a time to see your pool.</small></button>
         </div>
         <p class="err" id="submitErr"></p>
+        <p class="consent">By submitting, you agree that {{BUSINESS}} may call you at the number you gave and email you about your request and our services. Consent is not a condition of purchase. You can ask us to stop at any time.</p>
       </div>
 
       <div class="step" data-step="submitting"><p class="big" style="font-weight:700">Sending your details.</p></div>
