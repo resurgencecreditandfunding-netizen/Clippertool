@@ -35,22 +35,22 @@ export const PHOTOS = {
   'c-beach-walk': { file: 'concrete-beach-walk', alt: 'Long new concrete sidewalk poured across a beachfront lot with the ocean behind', caption: 'Beach access sidewalk poured in Daytona Beach' },
   'c-beach-junction': { file: 'concrete-beach-junction', alt: 'Freshly poured concrete sidewalk junction on a beachfront construction site', caption: 'Sidewalk junction poured and finished' },
   'c-service-slab': { file: 'concrete-service-slab', alt: 'New concrete pad poured behind a commercial building around bollards and a cleanout', caption: 'Commercial service pad poured around bollards' },
-  'sd-interior': { file: 'demo-interior-skidsteer', alt: 'Skid steer clearing ceiling grid, ductwork and drywall from a commercial interior', caption: 'Commercial interior gutted, debris cleared by skid steer' },
+  'sd-interior': { file: 'demo-interior-skidsteer', alt: 'Skid steer clearing ceiling grid, ductwork and drywall from a commercial interior', caption: 'Commercial interior gutted in Columbia, South Carolina' },
   'sd-stripped': { file: 'demo-interior-stripped', alt: 'Commercial space stripped down to the steel roof joists and deck', caption: 'Ceilings removed down to the steel joists' },
   'td-excavator': { file: 'demo-house-excavator', alt: 'Mini excavator sorting debris from a demolished house', caption: 'Excavator sorting debris for haul-off in Sanford' },
   'td-teardown': { file: 'demo-house-teardown', alt: 'House partly torn down with a roll-off dumpster beside it', caption: 'House teardown in Sanford, loaded straight into roll-offs' },
-  'sd-bath': { file: 'demo-bath-gut', alt: 'Bathroom torn out to the wall studs and slab, with the shower valve and drain lines left in place', caption: 'Bathroom gutted to the studs, plumbing kept for the remodel' },
-  'sd-room': { file: 'demo-room-studs', alt: 'Bedroom walls opened to the studs, showing water staining on the sheathing behind the old drywall', caption: 'Drywall removed to the studs to expose water damage' },
+  'sd-bath': { file: 'demo-bath-gut', alt: 'Bathroom torn out to the wall studs and slab, with the shower valve and drain lines left in place', caption: 'Bathroom gutted to the studs in Clermont, plumbing kept' },
+  'sd-room': { file: 'demo-room-studs', alt: 'Bedroom walls opened to the studs, showing water staining on the sheathing behind the old drywall', caption: 'Drywall removed to expose water damage in Sanford' },
   'sd-plumb-trench': { file: 'demo-plumbing-trench', alt: 'Commercial slab cut open along a wall for new plumbing, with broken concrete stacked beside the trench', caption: 'Commercial slab cut out for new plumbing runs' },
   'td-tower': { file: 'demo-tower', alt: 'Rotted wood tower on a lakefront pool deck being taken apart by hand, with scaffolding at its base', caption: 'Rotted lakefront tower taken apart by hand in DeBary' },
   'td-deck-frame': { file: 'demo-deck-frame', alt: 'Lakefront deck stripped down to its joists and block piers after the decking was removed', caption: 'Deck stripped to the joists and piers in DeBary' },
-  'c-driveway': { file: 'concrete-driveway', alt: 'New concrete driveway poured from the street to a carport at a single-story home', caption: 'New driveway poured up to the carport' },
-  'c-driveway-brick': { file: 'concrete-driveway-brick', alt: 'Long new concrete driveway poured beside a brick home with a control joint cut across it', caption: 'Driveway extension poured beside the house' },
+  'c-driveway': { file: 'concrete-driveway', alt: 'New concrete driveway poured from the street to a carport at a single-story home', caption: 'New driveway poured up to the carport in Ormond Beach' },
+  'c-driveway-brick': { file: 'concrete-driveway-brick', alt: 'Long new concrete driveway poured beside a brick home with a control joint cut across it', caption: 'Driveway extension poured beside the house in Ormond Beach' },
   'c-front-walk-prep': { file: 'concrete-front-walk-prep', alt: 'Old walkway removed and the ground graded with a bender board form set along the edge', caption: 'Before: old walk removed, ground graded and formed' },
   'c-front-walk': { file: 'concrete-front-walk', alt: 'New concrete entry walk poured up to a front door between stone columns', caption: 'After: new entry walk poured and broom finished' },
-  'c-pad-forms': { file: 'concrete-pad-forms', alt: 'Wood forms set and leveled for a new concrete pad outside a screened pool enclosure', caption: 'Forms set and leveled outside the pool enclosure' },
-  'c-pad-pour': { file: 'concrete-pad-pour', alt: 'Fresh concrete pad poured inside wood forms next to a screen enclosure door', caption: 'Pad poured and finished at the enclosure door' },
-  'c-patio-house': { file: 'concrete-patio-house', alt: 'Fresh concrete patio slab poured behind a block house up to the sliding glass door', caption: 'Back patio slab poured to the sliding door' },
+  'c-pad-forms': { file: 'concrete-pad-forms', alt: 'Wood forms set and leveled for a new concrete walk outside a screened pool enclosure door', caption: 'Forms set outside the pool enclosure in DeLand' },
+  'c-pad-pour': { file: 'concrete-pad-pour', alt: 'Fresh concrete walk poured outside a pool screen enclosure door, with a deck drain set along one edge', caption: 'Walk poured with a deck drain from the pool patio, DeLand' },
+  'c-patio-house': { file: 'concrete-patio-house', alt: 'Fresh concrete patio slab poured behind a block house up to the sliding glass door', caption: 'Back patio slab poured to the sliding door in Sanford' },
   'b-after': { file: 'pool-b-after', alt: 'Finished screened-in pool with a new light interior finish', caption: 'Another finished pool' },
 };
 
@@ -97,8 +97,9 @@ export const HOME_PHOTOS = ['g-after-spa', 'td-teardown', 'sd-interior', 'c-driv
 
 // Extra photos on a county page, for jobs with a known city.
 export const AREA_PHOTOS = {
-  'volusia-county': ['h-finish', 'g-after-spa', 'g-after-steps', 'td-tower', 'td-deck-frame', 'sd-trench', 'sd-trench-close', 'c-beach-walk', 'c-beach-junction'],
-  'seminole-county': ['td-teardown', 'td-excavator'],
+  'volusia-county': ['h-finish', 'g-after-spa', 'td-tower', 'td-deck-frame', 'sd-trench', 'c-driveway', 'c-driveway-brick', 'c-pad-pour', 'c-beach-walk'],
+  'seminole-county': ['td-teardown', 'td-excavator', 'sd-room', 'c-patio-house'],
+  'lake-county': ['sd-bath'],
   'orange-county': ['cp-wide', 'cp-coping'],
   'osceola-county': ['d-prep', 'd-finish'],
 };
