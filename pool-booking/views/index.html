@@ -58,6 +58,7 @@ a{color:var(--teal-d)}
 .pic figcaption{font-size:.88rem;color:var(--muted);margin-top:6px;line-height:1.35}
 @media(max-width:759px){.gal>.pic:first-child:nth-last-child(odd){grid-column:1/-1}.gal>.pic:first-child:nth-last-child(odd) img{aspect-ratio:4/3}}
 .links{display:grid;gap:10px;margin-top:14px}
+.reviews{display:grid;gap:12px;margin-top:14px}.review{margin:0;background:#fff;border:1px solid #dde3e8;border-radius:var(--r);padding:16px}.review .stars{color:#b8860b;letter-spacing:2px}.review p{margin:6px 0 8px}.review figcaption{font-size:.9rem;color:var(--muted)}.rating{font-weight:800}
 section.band{padding:34px 0;border-top:1px solid var(--line)}
 section.alt{background:var(--bg)}
 .list{list-style:none;padding:0;margin:0}
@@ -213,7 +214,7 @@ footer a{color:#fff}
 <section class="band alt">
   <div class="wrap">
     <h2>What customers say</h2>
-    <p>Read our reviews on Google, from real customers.</p>
+    {{REVIEWS}}
     <div class="links"><a class="btn btn-alt" href="{{GOOGLE_REVIEWS}}" target="_blank" rel="noopener">Read our Google reviews</a></div>
   </div>
 </section>

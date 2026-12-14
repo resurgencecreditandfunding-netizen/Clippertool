@@ -3,6 +3,7 @@
 import { SITE } from '../../config/site.js';
 import { SERVICES, GENERAL_FORM } from '../../config/services.js';
 import { AREAS } from '../../config/areas.js';
+import { REVIEWS, GOOGLE_RATING } from '../../config/reviews.js';
 import { PHOTOS, PROJECTS, SERVICE_PHOTOS, SIGN_PHOTOS, HOME_PHOTOS, AREA_PHOTOS } from '../../config/projects.js';
 
 export const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -93,6 +94,8 @@ ol.steps b{display:block}ol.steps span{color:var(--muted);font-size:.95rem}
 .pic{margin:0}.pic img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:var(--r);display:block;background:#e6ece8}
 .pic figcaption{font-size:.88rem;color:var(--muted);margin-top:6px;line-height:1.35}
 .more{margin-top:14px;font-weight:700}
+.reviews{display:grid;gap:14px;margin-top:16px}@media(min-width:760px){.reviews{grid-template-columns:repeat(3,1fr)}}
+.review{margin:0;background:#fff;border:1px solid #dfe6e1;border-radius:var(--r);padding:18px}.review .stars{color:#b8860b;letter-spacing:2px;font-size:1.05rem}.review p{margin:8px 0 10px}.review figcaption{font-size:.9rem;color:var(--muted)}.rating{font-weight:800}
 @media(min-width:1000px){.gal4{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:759px){.gal>.pic:first-child:nth-last-child(odd){grid-column:1/-1}.gal>.pic:first-child:nth-last-child(odd) img{aspect-ratio:4/3}}
 .placeholder{background:#fff8e1;border:2px dashed #c79a1a;border-radius:var(--r);padding:12px 14px;font-size:.95rem;color:#5a4300;margin:12px 0}
@@ -301,6 +304,9 @@ export const gallery = (keys, opts = {}) => `<div class="gal${keys.length === 4 
 const projectsFor = (pred) => PROJECTS.filter(pred);
 const projectLinks = (list) => list.map((p) => `<p class="more"><a href="/projects/${p.slug}/">See the full ${h(p.title[0].toLowerCase() + p.title.slice(1))}</a></p>`).join('');
 
+// Google reviews as text. Shared by the website and the resurfacing special page.
+export const reviewsHtml = () => `<p class="rating">${h(GOOGLE_RATING.rating)} out of 5 stars from ${GOOGLE_RATING.count} Google reviews</p><div class="reviews">${REVIEWS.map((r) => `<figure class="review"><div class="stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div><blockquote style="margin:0"><p>${h(r.text)}</p></blockquote><figcaption>${r.name ? `${h(r.name)}, ` : ""}Google review</figcaption></figure>`).join('')}</div>`;
+
 const areaChips = () => `<ul class="chips">${AREAS.map((a) => `<li><a href="/service-areas/${a.slug}/">${h(a.county)} County</a></li>`).join('')}</ul>`;
 
 // ---------- Pages ----------
@@ -345,7 +351,7 @@ ${serviceCards()}
 ${gallery(HOME_PHOTOS)}
 <p class="more"><a href="/projects/">See our projects, start to finish</a></p>
 <h2 style="margin-top:32px">Reviews</h2>
-<p>Read what our customers say about us on Google.</p>
+${reviewsHtml()}
 <div class="btns"><a class="btn btn-g" href="${h(SITE.googleReviews)}" target="_blank" rel="noopener">Read our Google reviews</a><a class="btn btn-o" href="${h(SITE.googleWriteReview)}" target="_blank" rel="noopener">Leave a review</a></div>
 </div></section>
 
