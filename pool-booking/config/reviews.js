@@ -10,10 +10,11 @@ export const REVIEWS = [
   },
   {
     name: 'Jayson S.',
-    text: "We couldn't be happier with our pool resurfacing! The team showed up on time, completed the job without any issues ...",
+    text: "We couldn't be happier with our pool resurfacing! The team showed up on time, completed the job without any issues, and delivered outstanding results. The entire process was smooth and professional from start to finish. We absolutely love how our pool looks now and would highly recommend them to anyone looking for quality work!",
   },
   {
     name: 'Adriana D.',
-    text: 'We had our pool refinished ... and are really happy with how everything turned out.',
+    // Left out after "refinished": "by Otis Pool Plastering" (the owner's earlier business name).
+    text: "We had our pool refinished ... and are really happy with how everything turned out. Otis was on top of things from day one. He was very prepared, communicative, and detail oriented. You can tell he cares about doing the job the right way. He worked incredibly hard, moved fast, and still paid attention to the little things that make a difference in the final result. The pool looks great, and the whole process was much smoother than we expected. Definitely recommend him if you're looking to have your pool refinished.",
   },
 ];
