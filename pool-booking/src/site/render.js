@@ -556,7 +556,7 @@ ${(() => {
     const local = projectsFor((p) => p.area === a.slug);
     const extra = AREA_PHOTOS[a.slug] || [];
     if (!local.length && !extra.length) return `<div class="placeholder">PLACEHOLDER: one or two real projects you finished in ${h(a.county)} County, with the city and a photo. Local project details are what make this page rank.</div>`;
-    return `<h2 style="margin-top:28px">Recent work in ${h(a.county)} County</h2>${local.map((p) => `<h3>${h(p.title)}</h3><p>${h(p.summary)}</p>${gallery([p.cover, ...p.stages.at(-1)[1].slice(0, 2)])}${projectLinks([p])}`).join('')}${extra.length ? `<h3>More work in ${h(a.county)} County</h3>${gallery(extra)}` : ''}`;
+    return `<h2 style="margin-top:28px">Recent work in ${h(a.county)} County</h2>${local.map((p) => `<h3>${h(p.title)}</h3><p>${h(p.summary)}</p>${gallery([p.cover, ...p.stages.at(-1)[1].slice(0, 2)])}${projectLinks([p])}`).join('')}${extra.length ? `${local.length ? `<h3>More work in ${h(a.county)} County</h3>` : ''}${gallery(extra)}` : ''}`;
   })()}
 </div></section>
 ${ctaBand('#services')}`;
