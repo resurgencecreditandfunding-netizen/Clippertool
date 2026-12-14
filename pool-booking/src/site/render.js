@@ -204,6 +204,10 @@ export function businessLd(url) {
     image: `${url}/img/og.png`,
     logo: `${url}/img/logo.png`,
     sameAs: [SITE.googleReviews],
+    openingHoursSpecification: [
+      { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '08:00', closes: '17:00' },
+      { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Saturday', opens: '08:00', closes: '13:00' },
+    ],
     address: { '@type': 'PostalAddress', addressRegion: 'FL', addressCountry: 'US' },
     areaServed: AREAS.map((a) => ({ '@type': 'AdministrativeArea', name: `${a.county} County, Florida` })),
     hasOfferCatalog: {

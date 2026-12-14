@@ -8,7 +8,7 @@ export const SITE = {
   email: 'reviveservices23@gmail.com',
   domain: 'reviveservicesflorida.com',
   url: 'https://reviveservicesflorida.com', // canonical site address; PUBLIC_URL overrides it
-  hours: 'Monday to Saturday, 7:00 AM to 6:00 PM', // PLACEHOLDER: confirm your hours
+  hours: 'Monday to Friday, 8:00 AM to 5:00 PM. Saturday, 8:00 AM to 1:00 PM',
   experience: 'More than 20 years in pool and construction work', // PLACEHOLDER: confirm wording
   // Google Business Profile. googleReviews opens the profile, googleWriteReview opens the review form.
   googleReviews: 'https://g.page/r/CfX5vq9PESu5EBE',
@@ -18,7 +18,7 @@ export const SITE = {
   license: '',
   timezone: 'America/New_York',
   // Shown in emails and on the confirmation screen.
-  callbackWindow: 'within 1 business day', // PLACEHOLDER: confirm the promise you can keep
+  callbackWindow: 'within minutes during business hours, or the next business day after hours',
 };
 
 // The three promo calendars. Order matters: it is the order shown on the page.
