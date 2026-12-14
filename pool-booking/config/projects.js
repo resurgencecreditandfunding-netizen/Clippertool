@@ -47,11 +47,18 @@ export const PHOTOS = {
   'c-driveway': { file: 'concrete-driveway', alt: 'New concrete driveway poured from the street to a carport at a single-story home', caption: 'New driveway poured up to the carport in Ormond Beach' },
   'c-driveway-brick': { file: 'concrete-driveway-brick', alt: 'Long new concrete driveway poured beside a brick home with a control joint cut across it', caption: 'Driveway extension poured beside the house in Ormond Beach' },
   'c-front-walk-prep': { file: 'concrete-front-walk-prep', alt: 'Old walkway removed and the ground graded with a bender board form set along the edge', caption: 'Before: old walk removed, ground graded and formed' },
-  'c-front-walk': { file: 'concrete-front-walk', alt: 'New concrete entry walk poured up to a front door between stone columns', caption: 'After: new entry walk poured and broom finished' },
+  'c-front-walk': { file: 'concrete-front-walk', alt: 'New concrete entry walk poured up to a front door between stone columns', caption: 'After: new entry walk poured and broom finished, Ormond Beach' },
   'c-pad-forms': { file: 'concrete-pad-forms', alt: 'Wood forms set and leveled for a new concrete walk outside a screened pool enclosure door', caption: 'Forms set outside the pool enclosure in DeLand' },
   'c-pad-pour': { file: 'concrete-pad-pour', alt: 'Fresh concrete walk poured outside a pool screen enclosure door, with a deck drain set along one edge', caption: 'Walk poured with a deck drain from the pool patio, DeLand' },
   'c-patio-house': { file: 'concrete-patio-house', alt: 'Fresh concrete patio slab poured behind a block house up to the sliding glass door', caption: 'Back patio slab poured to the sliding door in Sanford' },
   'e-pits': { file: 'pool-e-pits', alt: 'Close view under water of small pits and dark spots worn into an old pool finish', caption: 'Pits and dark spots in an old finish' },
+  'sd-kitchen-wall': { file: 'demo-kitchen-wall', alt: 'Kitchen wall opened to the studs with wiring and plumbing left in place, in a home still being lived in', caption: 'Kitchen wall opened to the studs in Clermont' },
+  'sd-kitchen-bar': { file: 'demo-kitchen-bar', alt: 'Kitchen bar and wall stripped to the framing while the rest of the kitchen stays in use', caption: 'Kitchen bar stripped while the family stayed home, Clermont' },
+  'c-driveway-prep': { file: 'concrete-driveway-prep', alt: 'Vapor barrier laid and forms set for a new driveway in front of a carport', caption: 'Vapor barrier and forms set before the pour, Ormond Beach' },
+  'c-approach': { file: 'concrete-approach', alt: 'New concrete driveway approach with a curved flare poured out to the street', caption: 'Driveway approach poured out to the street, Ormond Beach' },
+  'c-driveway-gate': { file: 'concrete-driveway-gate', alt: 'New concrete driveway poured up to a white privacy gate between two homes', caption: 'New driveway poured up to the gate, Ormond Beach' },
+  'c-walk-widen': { file: 'concrete-walk-widen', alt: 'New strip of concrete poured along an existing driveway to widen it', caption: 'Driveway widened with a new strip, Ormond Beach' },
+  'cp2-finish': { file: 'pool-cp2-finish', alt: 'Drained commercial pool with a fresh white finish and new blue depth marker tile, ready to fill', caption: 'Commercial pool with a new finish, ready to fill' },
   'b-after': { file: 'pool-b-after', alt: 'Finished screened-in pool with a new light interior finish', caption: 'Another finished pool' },
 };
 
@@ -82,10 +89,10 @@ export const PROJECTS = [
 
 // Photos shown in the "projects" section of each service page. Empty = placeholder stays.
 export const SERVICE_PHOTOS = {
-  'pool-renovation': ['h-finish', 'g-after-spa', 'h-steps', 'g-after-steps', 'h-shell', 'cp-wide', 'cp-coping', 'b-after'],
+  'pool-renovation': ['h-finish', 'g-after-spa', 'h-steps', 'g-after-steps', 'h-shell', 'cp-wide', 'cp-coping', 'cp2-finish', 'b-after'],
   demolition: ['td-teardown', 'td-tower', 'td-deck-frame', 'td-excavator'],
-  'selective-demolition': ['sd-bath', 'sd-room', 'sd-interior', 'sd-stripped', 'sd-plumb-trench', 'a-spillway-rebar'],
-  concrete: ['c-driveway', 'c-front-walk-prep', 'c-front-walk', 'c-pad-forms', 'c-pad-pour', 'c-driveway-brick', 'c-patio-house', 'c-beach-walk', 'c-service-slab'],
+  'selective-demolition': ['sd-kitchen-bar', 'sd-kitchen-wall', 'sd-bath', 'sd-room', 'sd-interior', 'sd-stripped', 'sd-plumb-trench', 'a-spillway-rebar'],
+  concrete: ['c-driveway', 'c-front-walk-prep', 'c-front-walk', 'c-pad-forms', 'c-pad-pour', 'c-driveway-prep', 'c-approach', 'c-driveway-gate', 'c-driveway-brick', 'c-walk-widen', 'c-patio-house'],
 };
 
 // "Signs it is time" photos on a service page: real worn surfaces we were called to fix.
@@ -101,13 +108,13 @@ export const SIGN_PHOTOS = {
 };
 
 // Homepage "Recent projects": one strong photo per service.
-export const HOME_PHOTOS = ['g-after-spa', 'td-teardown', 'sd-interior', 'c-driveway'];
+export const HOME_PHOTOS = ['g-after-spa', 'td-teardown', 'sd-kitchen-bar', 'c-driveway'];
 
 // Extra photos on a county page, for jobs with a known city.
 export const AREA_PHOTOS = {
-  'volusia-county': ['h-finish', 'g-after-spa', 'td-tower', 'td-deck-frame', 'sd-trench', 'c-driveway', 'c-driveway-brick', 'c-pad-pour', 'c-beach-walk'],
+  'volusia-county': ['h-finish', 'g-after-spa', 'td-tower', 'td-deck-frame', 'sd-trench', 'c-driveway', 'c-front-walk', 'c-pad-pour', 'c-beach-walk'],
   'seminole-county': ['td-teardown', 'td-excavator', 'sd-room', 'c-patio-house'],
-  'lake-county': ['sd-bath'],
+  'lake-county': ['sd-kitchen-bar', 'sd-kitchen-wall', 'sd-bath'],
   'orange-county': ['cp-wide', 'cp-coping'],
   'osceola-county': ['d-prep', 'd-finish'],
 };
