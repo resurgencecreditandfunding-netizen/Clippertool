@@ -39,6 +39,18 @@ export const PHOTOS = {
   'sd-stripped': { file: 'demo-interior-stripped', alt: 'Commercial space stripped down to the steel roof joists and deck', caption: 'Ceilings removed down to the steel joists' },
   'td-excavator': { file: 'demo-house-excavator', alt: 'Mini excavator sorting debris from a demolished house', caption: 'Excavator sorting debris for haul-off' },
   'td-teardown': { file: 'demo-house-teardown', alt: 'House partly torn down with a roll-off dumpster beside it', caption: 'House teardown, loaded straight into roll-offs' },
+  'sd-bath': { file: 'demo-bath-gut', alt: 'Bathroom torn out to the wall studs and slab, with the shower valve and drain lines left in place', caption: 'Bathroom gutted to the studs, plumbing kept for the remodel' },
+  'sd-room': { file: 'demo-room-studs', alt: 'Bedroom walls opened to the studs, showing water staining on the sheathing behind the old drywall', caption: 'Drywall removed to the studs to expose water damage' },
+  'sd-plumb-trench': { file: 'demo-plumbing-trench', alt: 'Commercial slab cut open along a wall for new plumbing, with broken concrete stacked beside the trench', caption: 'Commercial slab cut out for new plumbing runs' },
+  'td-tower': { file: 'demo-tower', alt: 'Rotted wood tower on a lakefront pool deck being taken apart by hand, with scaffolding at its base', caption: 'Rotted lakefront tower taken apart by hand' },
+  'td-deck-frame': { file: 'demo-deck-frame', alt: 'Lakefront deck stripped down to its joists and block piers after the decking was removed', caption: 'Deck stripped to the joists and piers' },
+  'c-driveway': { file: 'concrete-driveway', alt: 'New concrete driveway poured from the street to a carport at a single-story home', caption: 'New driveway poured up to the carport' },
+  'c-driveway-brick': { file: 'concrete-driveway-brick', alt: 'Long new concrete driveway poured beside a brick home with a control joint cut across it', caption: 'Driveway extension poured beside the house' },
+  'c-front-walk-prep': { file: 'concrete-front-walk-prep', alt: 'Old walkway removed and the ground graded with a bender board form set along the edge', caption: 'Before: old walk removed, ground graded and formed' },
+  'c-front-walk': { file: 'concrete-front-walk', alt: 'New concrete entry walk poured up to a front door between stone columns', caption: 'After: new entry walk poured and broom finished' },
+  'c-pad-forms': { file: 'concrete-pad-forms', alt: 'Wood forms set and leveled for a new concrete pad outside a screened pool enclosure', caption: 'Forms set and leveled outside the pool enclosure' },
+  'c-pad-pour': { file: 'concrete-pad-pour', alt: 'Fresh concrete pad poured inside wood forms next to a screen enclosure door', caption: 'Pad poured and finished at the enclosure door' },
+  'c-patio-house': { file: 'concrete-patio-house', alt: 'Fresh concrete patio slab poured behind a block house up to the sliding glass door', caption: 'Back patio slab poured to the sliding door' },
   'b-after': { file: 'pool-b-after', alt: 'Finished screened-in pool with a new light interior finish', caption: 'Another finished pool' },
 };
 
@@ -70,9 +82,9 @@ export const PROJECTS = [
 // Photos shown in the "projects" section of each service page. Empty = placeholder stays.
 export const SERVICE_PHOTOS = {
   'pool-renovation': ['g-after-spa', 'g-after-steps', 'h-shell', 'h-finish', 'cp-wide', 'cp-coping', 'b-after', 'h-steps'],
-  demolition: ['td-teardown', 'td-excavator'],
-  'selective-demolition': ['sd-interior', 'sd-stripped', 'sd-trench', 'sd-trench-close', 'a-spillway-rebar'],
-  concrete: ['c-beach-walk', 'c-slab', 'c-walkway', 'c-patio', 'c-beach-junction', 'c-service-slab'],
+  demolition: ['td-teardown', 'td-tower', 'td-deck-frame', 'td-excavator'],
+  'selective-demolition': ['sd-bath', 'sd-room', 'sd-interior', 'sd-stripped', 'sd-plumb-trench', 'a-spillway-rebar'],
+  concrete: ['c-driveway', 'c-front-walk-prep', 'c-front-walk', 'c-pad-forms', 'c-pad-pour', 'c-driveway-brick', 'c-patio-house', 'c-beach-walk', 'c-service-slab'],
 };
 
 // "Signs it is time" photos on a service page: real worn surfaces we were called to fix.
@@ -81,7 +93,7 @@ export const SIGN_PHOTOS = {
 };
 
 // Homepage "Recent projects": one strong photo per service.
-export const HOME_PHOTOS = ['g-after-spa', 'td-teardown', 'sd-interior', 'c-beach-walk'];
+export const HOME_PHOTOS = ['g-after-spa', 'td-teardown', 'sd-interior', 'c-driveway'];
 
 // Extra photos on a county page, for jobs with a known city.
 export const AREA_PHOTOS = {
