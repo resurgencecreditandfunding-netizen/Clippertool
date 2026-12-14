@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin | Pool booking</title>
+<style>
+:root{--ink:#10222e;--navy:#0b0b0b;--teal:#1f5c35;--line:#d6e2e8;--bg:#f6f9fb;--bad:#b42318;--ok:#137a43}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--navy);color:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header b{margin-right:auto}
+header button,header a{background:#fff2;color:#fff;border:0;border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer;text-decoration:none}
+header button.on{background:#fff;color:var(--navy);font-weight:700}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.3rem}
+h3{margin:14px 0 6px;font-size:1.05rem}
+label{display:block;font-weight:600;font-size:.85rem;margin-bottom:3px}
+input,select,textarea{max-width:100%;font:inherit;padding:7px 8px;border:1px solid #b9c8d0;border-radius:8px;background:#fff;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.grid input,.grid select{width:100%}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+.btn.sec{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+.btn.warn{background:var(--bad)}
+.btn:disabled{opacity:.5}
+.muted{color:#5d707b;font-size:.88rem}
+table{border-collapse:collapse;width:100%}
+td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.d{border-radius:8px;padding:5px 8px;font-size:.82rem;border:2px solid transparent;cursor:pointer;min-width:74px;text-align:center;background:#fff;font:inherit;font-size:.82rem}
+.d small{display:block;font-size:.7rem}
+.d.open{border-color:var(--teal)}
+.d.booked{background:#dbeafe;cursor:default}
+.d.auto{background:#fde2e1}
+.d.manual{background:#f9c5c2}
+.d.unblocked{border-color:var(--ok);border-style:dashed}
+.d.soon{background:#eef1f3}
+.d.past{opacity:.55}
+.d.none{background:transparent;color:#aab6bd;cursor:default;border:1px dashed #d6e2e8}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:.8rem;margin:8px 0}
+.legend span{padding:2px 8px;border-radius:6px}
+.lead{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;background:#fff}
+.lead.hl{outline:3px solid var(--teal)}
+.lead h3{margin:0 0 4px}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:.8rem;font-weight:700;background:#eef1f3}
+.pill.reserved{background:#fff4e5;color:#7a4b00}.pill.confirmed{background:#e3f6ea;color:var(--ok)}.pill.released{background:#eee;color:#666}
+.pill.new{background:#e0f0ff;color:#174ea6}.pill.contacted{background:#fff4e5;color:#7a4b00}.pill.quoted{background:#efe3ff;color:#5b2a9c}.pill.won{background:#e3f6ea;color:#137a43}.pill.lost{background:#eee;color:#666}
+.pill.out{background:#fde2e1;color:var(--bad)}.pill.est{background:#e0f0ff;color:#174ea6}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.thumbs img{width:96px;height:96px;object-fit:cover;border-radius:8px;background:#eee}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.msg{min-height:1.3em;font-weight:600}
+.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
+#login{max-width:360px;margin:60px auto}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="login" class="card" hidden>
+  <h2>Admin login</h2>
+  <form id="loginForm">
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" style="width:100%">
+    <p class="msg err" id="loginMsg"></p>
+    <button class="btn" type="submit">Log in</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <b>Pool booking admin</b>
+    <button data-tab="inq" class="on">Website leads</button>
+    <button data-tab="cal">Resurfacing calendars</button>
+    <button data-tab="leads">Resurfacing bookings</button>
+    <button id="logout">Log out</button>
+  </header>
+  <main>
+    <section id="tab-inq">
+      <div class="card row">
+        <div><label for="iservice">Service</label><select id="iservice"><option value="">All services</option></select></div>
+        <div><label for="istatus">Status</label><select id="istatus"><option value="">All statuses</option></select></div>
+        <div><label for="isearch">Search</label><input id="isearch" placeholder="Name, phone, ZIP"></div>
+        <a class="btn sec" href="/api/admin/inquiries.csv">Export CSV</a>
+        <span class="muted" id="inqCount"></span>
+      </div>
+      <div id="inqs"></div>
+    </section>
+    <section id="tab-cal" hidden></section>
+    <section id="tab-leads" hidden>
+      <p><a class="btn sec" href="/api/admin/export.csv">Export resurfacing CSV</a></p>
+      <div class="card row">
+        <div><label for="filter">Show</label>
+          <select id="filter">
+            <option value="all">All leads</option>
+            <option value="reserved">Reserved, pending photo review</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="estimate">Estimate requests</option>
+            <option value="out">Outside service area</option>
+            <option value="nobooking">No date picked</option>
+          </select></div>
+        <div><label for="search">Search</label><input id="search" placeholder="Name, phone, ZIP"></div>
+        <span class="muted" id="leadCount"></span>
+      </div>
+      <div id="leads"></div>
+    </section>
+  </main>
+</div>
+<script src="/admin.js" defer></script>
+</body>
+</html>

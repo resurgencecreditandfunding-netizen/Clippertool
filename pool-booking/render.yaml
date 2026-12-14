@@ -1,0 +1,73 @@
+# Render Blueprint. In Render: New > Blueprint > pick this repo. It creates the
+# database, the web service and the daily reminder job. Values marked
+# sync: false are asked for during setup.
+databases:
+  - name: revive-pool-db
+    plan: basic-256mb
+    databaseName: pool
+    user: pool
+
+services:
+  - type: web
+    name: revive-pool-booking
+    runtime: node
+    rootDir: pool-booking
+    plan: starter
+    region: ohio
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase: { name: revive-pool-db, property: connectionString }
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: PUBLIC_URL
+        value: https://reviveservicesflorida.com
+      - key: CANONICAL_HOST
+        value: reviveservicesflorida.com
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: OWNER_EMAIL
+        value: reviveservices23@gmail.com
+      - key: REPLY_TO
+        sync: false
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_BUCKET
+        sync: false
+      - key: META_PIXEL_ID
+        value: '1024975880050403' # public ID, not a secret
+      - key: META_CAPI_TOKEN
+        sync: false
+
+  # 48-hour reminder emails. 14:00 UTC = 9:00 AM Eastern in winter.
+  - type: cron
+    name: revive-pool-reminders
+    runtime: node
+    rootDir: pool-booking
+    region: ohio
+    schedule: "0 14 * * *"
+    buildCommand: npm ci --omit=dev
+    startCommand: npm run reminders
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase: { name: revive-pool-db, property: connectionString }
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: REPLY_TO
+        sync: false
