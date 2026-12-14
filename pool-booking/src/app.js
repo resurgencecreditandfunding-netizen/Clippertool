@@ -134,7 +134,7 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
       .replaceAll('{{PIXEL_ID}}', escapeHtml(env.META_PIXEL_ID || ''))
       .replaceAll('{{SITE_URL}}', escapeHtml(publicUrl))
       .replaceAll('{{CANONICAL}}', escapeHtml(`${publicUrl}/pool-resurfacing-special/`))
-      .replace('{{OFFER_HERO}}', OFFER_HERO.map((k, i) => `<figure>${pic(k, { eager: i === 0, caption: false, sizes: '(min-width:700px) 330px, 46vw' }).replace(/^<figure class="pic">|<\/figure>$/g, '')}<figcaption>${i ? 'After' : 'Before'}</figcaption></figure>`).join(''))
+      .replace('{{OFFER_HERO}}', OFFER_HERO.map(([k, label], i) => `<figure>${pic(k, { eager: i === 0, caption: false, sizes: '(min-width:700px) 330px, 46vw' }).replace(/^<figure class="pic">|<\/figure>$/g, '')}<figcaption>${escapeHtml(label)}</figcaption></figure>`).join(''))
       .replaceAll('{{AVAIL_JSON}}', JSON.stringify(avail).replace(/</g, '\\u003c'));
     for (const a of avail) html = html.replaceAll(`{{AVAIL:${a.month}}}`, escapeHtml(line(a)));
     pageCache = { at: Date.now(), html };

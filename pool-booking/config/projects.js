@@ -26,6 +26,19 @@ export const PHOTOS = {
   'sd-trench-close': { file: 'slab-trench-close', alt: 'Trench in a concrete slab lined with vapor barrier and rebar dowels, ready for the patch pour', caption: 'Vapor barrier and dowels set, ready to pour back' },
   'c-walkway': { file: 'concrete-walkway', alt: 'New concrete walkway poured along the side of a block house', caption: 'New walkway poured along the house' },
   'c-patio': { file: 'concrete-patio-pour', alt: 'Freshly poured concrete slab tied into an existing slab next to a house', caption: 'New slab poured and tied into the existing concrete' },
+  'h-shell': { file: 'pool-h-shell', alt: 'Drained pool stripped down to the gray shell, ready for a new finish', caption: 'Stripped to the shell and prepped' },
+  'h-finish': { file: 'pool-h-new-finish', alt: 'Two crew members finishing a new white interior surface in the same pool', caption: 'New finish going on, same pool' },
+  'h-steps': { file: 'pool-h-steps', alt: 'Curved pool steps with a new white finish and blue step marker tiles', caption: 'New finish on the steps with marker tiles' },
+  'cp-wide': { file: 'pool-cp-wide', alt: 'Large commercial pool with a new white finish, blue waterline tile and depth markers', caption: 'Commercial pool resurfaced' },
+  'cp-coping': { file: 'pool-cp-coping', alt: 'Commercial pool edge with new coping bed and blue tile beside the new white finish', caption: 'Coping rebuilt on a commercial pool' },
+  'c-slab': { file: 'concrete-slab-joints', alt: 'Large new concrete slab with saw-cut control joints under shade trees', caption: 'New slab with control joints cut in' },
+  'c-beach-walk': { file: 'concrete-beach-walk', alt: 'Long new concrete sidewalk poured across a beachfront lot with the ocean behind', caption: 'Beach access sidewalk poured in Daytona Beach' },
+  'c-beach-junction': { file: 'concrete-beach-junction', alt: 'Freshly poured concrete sidewalk junction on a beachfront construction site', caption: 'Sidewalk junction poured and finished' },
+  'c-service-slab': { file: 'concrete-service-slab', alt: 'New concrete pad poured behind a commercial building around bollards and a cleanout', caption: 'Commercial service pad poured around bollards' },
+  'sd-interior': { file: 'demo-interior-skidsteer', alt: 'Skid steer clearing ceiling grid, ductwork and drywall from a commercial interior', caption: 'Commercial interior gutted, debris cleared by skid steer' },
+  'sd-stripped': { file: 'demo-interior-stripped', alt: 'Commercial space stripped down to the steel roof joists and deck', caption: 'Ceilings removed down to the steel joists' },
+  'td-excavator': { file: 'demo-house-excavator', alt: 'Mini excavator sorting debris from a demolished house', caption: 'Excavator sorting debris for haul-off' },
+  'td-teardown': { file: 'demo-house-teardown', alt: 'House partly torn down with a roll-off dumpster beside it', caption: 'House teardown, loaded straight into roll-offs' },
   'b-after': { file: 'pool-b-after', alt: 'Finished screened-in pool with a new light interior finish', caption: 'Another finished pool' },
 };
 
@@ -56,10 +69,10 @@ export const PROJECTS = [
 
 // Photos shown in the "projects" section of each service page. Empty = placeholder stays.
 export const SERVICE_PHOTOS = {
-  'pool-renovation': ['g-after-spa', 'g-after-steps', 'b-after', 'a-before', 'd-prep', 'd-finish'],
-  demolition: [],
-  'selective-demolition': ['sd-trench', 'sd-trench-close', 'a-spillway-rebar'],
-  concrete: ['c-walkway', 'c-patio'],
+  'pool-renovation': ['g-after-spa', 'g-after-steps', 'h-shell', 'h-finish', 'cp-wide', 'cp-coping', 'b-after', 'h-steps'],
+  demolition: ['td-teardown', 'td-excavator'],
+  'selective-demolition': ['sd-interior', 'sd-stripped', 'sd-trench', 'sd-trench-close', 'a-spillway-rebar'],
+  concrete: ['c-beach-walk', 'c-slab', 'c-walkway', 'c-patio', 'c-beach-junction', 'c-service-slab'],
 };
 
 // "Signs it is time" photos on a service page: real worn surfaces we were called to fix.
@@ -68,9 +81,14 @@ export const SIGN_PHOTOS = {
 };
 
 // Homepage "Recent projects": one strong photo per service.
-export const HOME_PHOTOS = ['g-after-spa', 'sd-trench', 'c-walkway'];
+export const HOME_PHOTOS = ['g-after-spa', 'td-teardown', 'sd-interior', 'c-beach-walk'];
 
-// Offer page hero (before, after).
-export const OFFER_HERO = ['a-before', 'a-after-water'];
+// Extra photos on a county page, for jobs with a known city.
+export const AREA_PHOTOS = {
+  'volusia-county': ['c-beach-walk', 'c-beach-junction'],
+};
+
+// Offer page hero: the same pool from the same spot, [photo, label].
+export const OFFER_HERO = [['h-shell', 'Stripped to the shell'], ['h-finish', 'New finish']];
 
 export const projectBySlug = (slug) => PROJECTS.find((p) => p.slug === slug);

@@ -3,7 +3,7 @@
 import { SITE } from '../../config/site.js';
 import { SERVICES, GENERAL_FORM } from '../../config/services.js';
 import { AREAS } from '../../config/areas.js';
-import { PHOTOS, PROJECTS, SERVICE_PHOTOS, SIGN_PHOTOS, HOME_PHOTOS } from '../../config/projects.js';
+import { PHOTOS, PROJECTS, SERVICE_PHOTOS, SIGN_PHOTOS, HOME_PHOTOS, AREA_PHOTOS } from '../../config/projects.js';
 
 export const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const tel = `tel:${SITE.phoneE164}`;
@@ -93,6 +93,7 @@ ol.steps b{display:block}ol.steps span{color:var(--muted);font-size:.95rem}
 .pic{margin:0}.pic img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:var(--r);display:block;background:#e6ece8}
 .pic figcaption{font-size:.88rem;color:var(--muted);margin-top:6px;line-height:1.35}
 .more{margin-top:14px;font-weight:700}
+@media(min-width:1000px){.gal4{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:759px){.gal>.pic:first-child:nth-last-child(odd){grid-column:1/-1}.gal>.pic:first-child:nth-last-child(odd) img{aspect-ratio:4/3}}
 .placeholder{background:#fff8e1;border:2px dashed #c79a1a;border-radius:var(--r);padding:12px 14px;font-size:.95rem;color:#5a4300;margin:12px 0}
 details{border-bottom:1px solid var(--line)}
@@ -287,7 +288,7 @@ export function pic(key, { eager = false, caption = true, sizes = '(min-width:11
   return `<figure class="pic"><img src="${src(720)}" srcset="${src(480)} 480w, ${src(720)} 720w, ${src(960)} 960w" sizes="${sizes}" width="720" height="960" alt="${h(p.alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">${caption ? `<figcaption>${h(p.caption)}</figcaption>` : ''}</figure>`;
 }
 // With an odd count, the first photo spans both phone columns so no photo sits alone.
-const gallery = (keys, opts = {}) => `<div class="gal">${keys.map((k, i) => pic(k, i === 0 && keys.length % 2 ? { ...opts, sizes: '(min-width:1100px) 340px, (min-width:760px) 31vw, 92vw' } : opts)).join('')}</div>`;
+const gallery = (keys, opts = {}) => `<div class="gal${keys.length === 4 ? ' gal4' : ''}">${keys.map((k, i) => pic(k, i === 0 && keys.length % 2 ? { ...opts, sizes: '(min-width:1100px) 340px, (min-width:760px) 31vw, 92vw' } : opts)).join('')}</div>`;
 const projectsFor = (pred) => PROJECTS.filter(pred);
 const projectLinks = (list) => list.map((p) => `<p class="more"><a href="/projects/${p.slug}/">See the full ${h(p.title[0].toLowerCase() + p.title.slice(1))}</a></p>`).join('');
 
@@ -331,7 +332,7 @@ ${serviceCards()}
 
 <section class="band alt"><div class="wrap">
 <h2>Recent projects</h2>
-<p>Real jobs from our crews: pool resurfacing, slab demolition and new concrete.</p>
+<p>Real jobs from our crews in all four services: pool renovation, total demolition, selective demolition and concrete.</p>
 ${gallery(HOME_PHOTOS)}
 <p class="more"><a href="/projects/">See our projects, start to finish</a></p>
 <div class="placeholder">PLACEHOLDER: real customer reviews with first name and city. Delete this note if you have none yet. Do not publish invented reviews.</div>
@@ -553,8 +554,9 @@ export function countyPage(ctx, a) {
 <ul class="chips">${a.cities.map((c) => `<li>${h(c)}</li>`).join('')}</ul>
 ${(() => {
     const local = projectsFor((p) => p.area === a.slug);
-    if (!local.length) return `<div class="placeholder">PLACEHOLDER: one or two real projects you finished in ${h(a.county)} County, with the city and a photo. Local project details are what make this page rank.</div>`;
-    return `<h2 style="margin-top:28px">Recent work in ${h(a.county)} County</h2>${local.map((p) => `<h3>${h(p.title)}</h3><p>${h(p.summary)}</p>${gallery([p.cover, ...p.stages.at(-1)[1].slice(0, 2)])}${projectLinks([p])}`).join('')}`;
+    const extra = AREA_PHOTOS[a.slug] || [];
+    if (!local.length && !extra.length) return `<div class="placeholder">PLACEHOLDER: one or two real projects you finished in ${h(a.county)} County, with the city and a photo. Local project details are what make this page rank.</div>`;
+    return `<h2 style="margin-top:28px">Recent work in ${h(a.county)} County</h2>${local.map((p) => `<h3>${h(p.title)}</h3><p>${h(p.summary)}</p>${gallery([p.cover, ...p.stages.at(-1)[1].slice(0, 2)])}${projectLinks([p])}`).join('')}${extra.length ? `<h3>More work in ${h(a.county)} County</h3>${gallery(extra)}` : ''}`;
   })()}
 </div></section>
 ${ctaBand('#services')}`;
