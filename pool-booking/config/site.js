@@ -1,0 +1,49 @@
+// Business details and scheduling defaults.
+// Change these values, then restart the server. See README "Settings reference".
+
+export const SITE = {
+  businessName: 'Revive Services of Central Florida',
+  phoneDisplay: '321-304-0312',
+  phoneE164: '+13213040312',
+  license: '[NUMBER]', // PLACEHOLDER: your contractor license number
+  timezone: 'America/New_York',
+  // Shown in emails and on the confirmation screen.
+  callbackWindow: 'within 1 business day', // PLACEHOLDER: confirm the promise you can keep
+};
+
+// The three promo calendars. Order matters: it is the order shown on the page.
+export const MONTHS = [
+  { key: '2027-01', label: 'January' },
+  { key: '2027-02', label: 'February' },
+  { key: '2027-03', label: 'March' },
+];
+
+// Defaults used until you save a month in admin. Admin changes are stored in
+// the database and take priority over these values.
+//   pattern:     3 = Mon/Wed/Fri, 2 = Tue/Thu, 1 = single day (singleDay), 0 = blocked
+//   singleDay:   1 = Monday ... 5 = Friday (used only when pattern is 1)
+//   blockPercent: share of pattern days the system blocks (0 to 100)
+//   visibleWeeks: how many upcoming weeks of the month are open for booking
+//   releaseThreshold: when open dates in the released weeks drop below this
+//                     number, the next week opens automatically
+//   minLeadDays: dates closer than this many days from today cannot be booked
+export const MONTH_DEFAULTS = {
+  '2027-01': { pattern: 3, manualBlocks: ['2027-01-01'] }, // New Year's Day
+  '2027-02': { pattern: 2 },
+  '2027-03': { pattern: 2 },
+};
+
+export const BASE_MONTH_CONFIG = {
+  pattern: 2,
+  singleDay: 3,
+  blockPercent: 0,
+  blockSeed: '', // empty means "use the month key", which keeps the choice stable
+  manualBlocks: [],
+  manualUnblocks: [],
+  weekOverrides: {}, // { "2027-01-11": { pattern: 1, singleDay: 2 } }
+  visibleWeeks: 2,
+  releaseThreshold: 2,
+  releaseOn: {}, // { "2027-01-18": "2027-01-04" } week start -> date it opens
+  releasedHighWater: 0, // managed by the system; reset in admin
+  minLeadDays: 3,
+};

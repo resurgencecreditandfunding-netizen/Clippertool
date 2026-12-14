@@ -1,0 +1,989 @@
+{
+ "_source": "GeoNames US postal codes (via npm zipcodes-us 1.2.0). Edit freely: add or remove ZIP codes to change the service area.",
+ "counties": [
+  "Volusia",
+  "Seminole",
+  "Orange",
+  "Osceola",
+  "Lake",
+  "Brevard"
+ ],
+ "zips": {
+  "32102": {
+   "county": "Lake",
+   "city": "Astor"
+  },
+  "32105": {
+   "county": "Volusia",
+   "city": "Barberville"
+  },
+  "32114": {
+   "county": "Volusia",
+   "city": "Daytona Beach"
+  },
+  "32115": {
+   "county": "Volusia",
+   "city": "Daytona Beach"
+  },
+  "32116": {
+   "county": "Volusia",
+   "city": "Daytona Beach"
+  },
+  "32117": {
+   "county": "Volusia",
+   "city": "Daytona Beach"
+  },
+  "32118": {
+   "county": "Volusia",
+   "city": "Daytona Beach"
+  },
+  "32119": {
+   "county": "Volusia",
+   "city": "Daytona Beach"
+  },
+  "32120": {
+   "county": "Volusia",
+   "city": "Daytona Beach"
+  },
+  "32121": {
+   "county": "Volusia",
+   "city": "Daytona Beach"
+  },
+  "32122": {
+   "county": "Volusia",
+   "city": "Daytona Beach"
+  },
+  "32123": {
+   "county": "Volusia",
+   "city": "Port Orange"
+  },
+  "32124": {
+   "county": "Volusia",
+   "city": "Daytona Beach"
+  },
+  "32125": {
+   "county": "Volusia",
+   "city": "Daytona Beach"
+  },
+  "32126": {
+   "county": "Volusia",
+   "city": "Daytona Beach"
+  },
+  "32127": {
+   "county": "Volusia",
+   "city": "Port Orange"
+  },
+  "32128": {
+   "county": "Volusia",
+   "city": "Port Orange"
+  },
+  "32129": {
+   "county": "Volusia",
+   "city": "Port Orange"
+  },
+  "32130": {
+   "county": "Volusia",
+   "city": "De Leon Springs"
+  },
+  "32132": {
+   "county": "Volusia",
+   "city": "Edgewater"
+  },
+  "32141": {
+   "county": "Volusia",
+   "city": "Edgewater"
+  },
+  "32158": {
+   "county": "Lake",
+   "city": "Lady Lake"
+  },
+  "32159": {
+   "county": "Lake",
+   "city": "Lady Lake"
+  },
+  "32168": {
+   "county": "Volusia",
+   "city": "New Smyrna Beach"
+  },
+  "32169": {
+   "county": "Volusia",
+   "city": "New Smyrna Beach"
+  },
+  "32170": {
+   "county": "Volusia",
+   "city": "New Smyrna Beach"
+  },
+  "32173": {
+   "county": "Volusia",
+   "city": "Ormond Beach"
+  },
+  "32174": {
+   "county": "Volusia",
+   "city": "Ormond Beach"
+  },
+  "32175": {
+   "county": "Volusia",
+   "city": "Ormond Beach"
+  },
+  "32176": {
+   "county": "Volusia",
+   "city": "Ormond Beach"
+  },
+  "32180": {
+   "county": "Volusia",
+   "city": "Pierson"
+  },
+  "32190": {
+   "county": "Volusia",
+   "city": "Seville"
+  },
+  "32198": {
+   "county": "Volusia",
+   "city": "Daytona Beach"
+  },
+  "32701": {
+   "county": "Seminole",
+   "city": "Altamonte Springs"
+  },
+  "32702": {
+   "county": "Lake",
+   "city": "Altoona"
+  },
+  "32703": {
+   "county": "Orange",
+   "city": "Apopka"
+  },
+  "32704": {
+   "county": "Orange",
+   "city": "Apopka"
+  },
+  "32706": {
+   "county": "Volusia",
+   "city": "Cassadaga"
+  },
+  "32707": {
+   "county": "Seminole",
+   "city": "Casselberry"
+  },
+  "32708": {
+   "county": "Seminole",
+   "city": "Winter Springs"
+  },
+  "32709": {
+   "county": "Orange",
+   "city": "Christmas"
+  },
+  "32710": {
+   "county": "Orange",
+   "city": "Clarcona"
+  },
+  "32712": {
+   "county": "Orange",
+   "city": "Apopka"
+  },
+  "32713": {
+   "county": "Volusia",
+   "city": "Debary"
+  },
+  "32714": {
+   "county": "Seminole",
+   "city": "Altamonte Springs"
+  },
+  "32715": {
+   "county": "Seminole",
+   "city": "Altamonte Springs"
+  },
+  "32716": {
+   "county": "Seminole",
+   "city": "Altamonte Springs"
+  },
+  "32718": {
+   "county": "Seminole",
+   "city": "Casselberry"
+  },
+  "32719": {
+   "county": "Seminole",
+   "city": "Winter Springs"
+  },
+  "32720": {
+   "county": "Volusia",
+   "city": "Deland"
+  },
+  "32721": {
+   "county": "Volusia",
+   "city": "Deland"
+  },
+  "32722": {
+   "county": "Volusia",
+   "city": "Glenwood"
+  },
+  "32723": {
+   "county": "Volusia",
+   "city": "Deland"
+  },
+  "32724": {
+   "county": "Volusia",
+   "city": "Deland"
+  },
+  "32725": {
+   "county": "Volusia",
+   "city": "Deltona"
+  },
+  "32726": {
+   "county": "Lake",
+   "city": "Eustis"
+  },
+  "32727": {
+   "county": "Lake",
+   "city": "Eustis"
+  },
+  "32728": {
+   "county": "Volusia",
+   "city": "Deltona"
+  },
+  "32730": {
+   "county": "Seminole",
+   "city": "Casselberry"
+  },
+  "32732": {
+   "county": "Seminole",
+   "city": "Geneva"
+  },
+  "32733": {
+   "county": "Seminole",
+   "city": "Goldenrod"
+  },
+  "32735": {
+   "county": "Lake",
+   "city": "Grand Island"
+  },
+  "32736": {
+   "county": "Lake",
+   "city": "Eustis"
+  },
+  "32738": {
+   "county": "Volusia",
+   "city": "Deltona"
+  },
+  "32739": {
+   "county": "Volusia",
+   "city": "Deltona"
+  },
+  "32744": {
+   "county": "Volusia",
+   "city": "Lake Helen"
+  },
+  "32745": {
+   "county": "Volusia",
+   "city": "Mid Florida"
+  },
+  "32746": {
+   "county": "Seminole",
+   "city": "Lake Mary"
+  },
+  "32747": {
+   "county": "Seminole",
+   "city": "Lake Monroe"
+  },
+  "32750": {
+   "county": "Seminole",
+   "city": "Longwood"
+  },
+  "32751": {
+   "county": "Orange",
+   "city": "Maitland"
+  },
+  "32752": {
+   "county": "Seminole",
+   "city": "Longwood"
+  },
+  "32754": {
+   "county": "Brevard",
+   "city": "Mims"
+  },
+  "32756": {
+   "county": "Lake",
+   "city": "Mount Dora"
+  },
+  "32757": {
+   "county": "Lake",
+   "city": "Mount Dora"
+  },
+  "32759": {
+   "county": "Volusia",
+   "city": "Oak Hill"
+  },
+  "32762": {
+   "county": "Seminole",
+   "city": "Oviedo"
+  },
+  "32763": {
+   "county": "Volusia",
+   "city": "Orange City"
+  },
+  "32764": {
+   "county": "Volusia",
+   "city": "Osteen"
+  },
+  "32765": {
+   "county": "Seminole",
+   "city": "Oviedo"
+  },
+  "32766": {
+   "county": "Seminole",
+   "city": "Oviedo"
+  },
+  "32767": {
+   "county": "Lake",
+   "city": "Paisley"
+  },
+  "32768": {
+   "county": "Orange",
+   "city": "Plymouth"
+  },
+  "32771": {
+   "county": "Seminole",
+   "city": "Sanford"
+  },
+  "32772": {
+   "county": "Seminole",
+   "city": "Sanford"
+  },
+  "32773": {
+   "county": "Seminole",
+   "city": "Sanford"
+  },
+  "32774": {
+   "county": "Volusia",
+   "city": "Orange City"
+  },
+  "32775": {
+   "county": "Brevard",
+   "city": "Scottsmoor"
+  },
+  "32776": {
+   "county": "Lake",
+   "city": "Sorrento"
+  },
+  "32777": {
+   "county": "Orange",
+   "city": "Tangerine"
+  },
+  "32778": {
+   "county": "Lake",
+   "city": "Tavares"
+  },
+  "32779": {
+   "county": "Seminole",
+   "city": "Longwood"
+  },
+  "32780": {
+   "county": "Brevard",
+   "city": "Titusville"
+  },
+  "32781": {
+   "county": "Brevard",
+   "city": "Titusville"
+  },
+  "32783": {
+   "county": "Brevard",
+   "city": "Titusville"
+  },
+  "32784": {
+   "county": "Lake",
+   "city": "Umatilla"
+  },
+  "32789": {
+   "county": "Orange",
+   "city": "Winter Park"
+  },
+  "32790": {
+   "county": "Orange",
+   "city": "Winter Park"
+  },
+  "32791": {
+   "county": "Seminole",
+   "city": "Longwood"
+  },
+  "32792": {
+   "county": "Orange",
+   "city": "Winter Park"
+  },
+  "32793": {
+   "county": "Orange",
+   "city": "Winter Park"
+  },
+  "32794": {
+   "county": "Orange",
+   "city": "Maitland"
+  },
+  "32795": {
+   "county": "Seminole",
+   "city": "Lake Mary"
+  },
+  "32796": {
+   "county": "Brevard",
+   "city": "Titusville"
+  },
+  "32798": {
+   "county": "Orange",
+   "city": "Zellwood"
+  },
+  "32799": {
+   "county": "Seminole",
+   "city": "Mid Florida"
+  },
+  "32801": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32802": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32803": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32804": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32805": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32806": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32807": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32808": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32809": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32810": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32811": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32812": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32814": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32815": {
+   "county": "Brevard",
+   "city": "Orlando"
+  },
+  "32816": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32817": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32818": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32819": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32820": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32821": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32822": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32824": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32825": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32826": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32827": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32828": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32829": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32830": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32831": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32832": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32833": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32834": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32835": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32836": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32837": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32839": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32853": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32854": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32855": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32856": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32857": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32858": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32859": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32860": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32861": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32862": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32867": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32868": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32869": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32872": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32877": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32878": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32885": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32886": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32887": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32891": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32896": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32897": {
+   "county": "Orange",
+   "city": "Orlando"
+  },
+  "32899": {
+   "county": "Brevard",
+   "city": "Orlando"
+  },
+  "32901": {
+   "county": "Brevard",
+   "city": "Melbourne"
+  },
+  "32902": {
+   "county": "Brevard",
+   "city": "Melbourne"
+  },
+  "32903": {
+   "county": "Brevard",
+   "city": "Indialantic"
+  },
+  "32904": {
+   "county": "Brevard",
+   "city": "Melbourne"
+  },
+  "32905": {
+   "county": "Brevard",
+   "city": "Palm Bay"
+  },
+  "32906": {
+   "county": "Brevard",
+   "city": "Palm Bay"
+  },
+  "32907": {
+   "county": "Brevard",
+   "city": "Palm Bay"
+  },
+  "32908": {
+   "county": "Brevard",
+   "city": "Palm Bay"
+  },
+  "32909": {
+   "county": "Brevard",
+   "city": "Palm Bay"
+  },
+  "32910": {
+   "county": "Brevard",
+   "city": "Palm Bay"
+  },
+  "32911": {
+   "county": "Brevard",
+   "city": "Palm Bay"
+  },
+  "32912": {
+   "county": "Brevard",
+   "city": "Melbourne"
+  },
+  "32919": {
+   "county": "Brevard",
+   "city": "Melbourne"
+  },
+  "32920": {
+   "county": "Brevard",
+   "city": "Cape Canaveral"
+  },
+  "32922": {
+   "county": "Brevard",
+   "city": "Cocoa"
+  },
+  "32923": {
+   "county": "Brevard",
+   "city": "Cocoa"
+  },
+  "32924": {
+   "county": "Brevard",
+   "city": "Cocoa"
+  },
+  "32925": {
+   "county": "Brevard",
+   "city": "Patrick Afb"
+  },
+  "32926": {
+   "county": "Brevard",
+   "city": "Cocoa"
+  },
+  "32927": {
+   "county": "Brevard",
+   "city": "Cocoa"
+  },
+  "32931": {
+   "county": "Brevard",
+   "city": "Cocoa Beach"
+  },
+  "32932": {
+   "county": "Brevard",
+   "city": "Cocoa Beach"
+  },
+  "32934": {
+   "county": "Brevard",
+   "city": "Melbourne"
+  },
+  "32935": {
+   "county": "Brevard",
+   "city": "Melbourne"
+  },
+  "32936": {
+   "county": "Brevard",
+   "city": "Melbourne"
+  },
+  "32937": {
+   "county": "Brevard",
+   "city": "Satellite Beach"
+  },
+  "32940": {
+   "county": "Brevard",
+   "city": "Melbourne"
+  },
+  "32941": {
+   "county": "Brevard",
+   "city": "Melbourne"
+  },
+  "32949": {
+   "county": "Brevard",
+   "city": "Grant"
+  },
+  "32950": {
+   "county": "Brevard",
+   "city": "Malabar"
+  },
+  "32951": {
+   "county": "Brevard",
+   "city": "Melbourne Beach"
+  },
+  "32952": {
+   "county": "Brevard",
+   "city": "Merritt Island"
+  },
+  "32953": {
+   "county": "Brevard",
+   "city": "Merritt Island"
+  },
+  "32954": {
+   "county": "Brevard",
+   "city": "Merritt Island"
+  },
+  "32955": {
+   "county": "Brevard",
+   "city": "Rockledge"
+  },
+  "32956": {
+   "county": "Brevard",
+   "city": "Rockledge"
+  },
+  "32959": {
+   "county": "Brevard",
+   "city": "Sharpes"
+  },
+  "32976": {
+   "county": "Brevard",
+   "city": "Sebastian"
+  },
+  "33848": {
+   "county": "Osceola",
+   "city": "Intercession City"
+  },
+  "34705": {
+   "county": "Lake",
+   "city": "Astatula"
+  },
+  "34711": {
+   "county": "Lake",
+   "city": "Clermont"
+  },
+  "34712": {
+   "county": "Lake",
+   "city": "Clermont"
+  },
+  "34713": {
+   "county": "Lake",
+   "city": "Clermont"
+  },
+  "34715": {
+   "county": "Lake",
+   "city": "Clermont"
+  },
+  "34729": {
+   "county": "Lake",
+   "city": "Ferndale"
+  },
+  "34731": {
+   "county": "Lake",
+   "city": "Fruitland Park"
+  },
+  "34734": {
+   "county": "Orange",
+   "city": "Gotha"
+  },
+  "34736": {
+   "county": "Lake",
+   "city": "Groveland"
+  },
+  "34737": {
+   "county": "Lake",
+   "city": "Howey In The Hills"
+  },
+  "34739": {
+   "county": "Osceola",
+   "city": "Kenansville"
+  },
+  "34740": {
+   "county": "Orange",
+   "city": "Killarney"
+  },
+  "34741": {
+   "county": "Osceola",
+   "city": "Kissimmee"
+  },
+  "34742": {
+   "county": "Osceola",
+   "city": "Kissimmee"
+  },
+  "34743": {
+   "county": "Osceola",
+   "city": "Kissimmee"
+  },
+  "34744": {
+   "county": "Osceola",
+   "city": "Kissimmee"
+  },
+  "34745": {
+   "county": "Osceola",
+   "city": "Kissimmee"
+  },
+  "34746": {
+   "county": "Osceola",
+   "city": "Kissimmee"
+  },
+  "34747": {
+   "county": "Osceola",
+   "city": "Kissimmee"
+  },
+  "34748": {
+   "county": "Lake",
+   "city": "Leesburg"
+  },
+  "34749": {
+   "county": "Lake",
+   "city": "Leesburg"
+  },
+  "34753": {
+   "county": "Lake",
+   "city": "Mascotte"
+  },
+  "34755": {
+   "county": "Lake",
+   "city": "Minneola"
+  },
+  "34756": {
+   "county": "Lake",
+   "city": "Montverde"
+  },
+  "34758": {
+   "county": "Osceola",
+   "city": "Kissimmee"
+  },
+  "34760": {
+   "county": "Orange",
+   "city": "Oakland"
+  },
+  "34761": {
+   "county": "Orange",
+   "city": "Ocoee"
+  },
+  "34762": {
+   "county": "Lake",
+   "city": "Okahumpka"
+  },
+  "34769": {
+   "county": "Osceola",
+   "city": "Saint Cloud"
+  },
+  "34770": {
+   "county": "Osceola",
+   "city": "Saint Cloud"
+  },
+  "34771": {
+   "county": "Osceola",
+   "city": "Saint Cloud"
+  },
+  "34772": {
+   "county": "Osceola",
+   "city": "Saint Cloud"
+  },
+  "34773": {
+   "county": "Osceola",
+   "city": "Saint Cloud"
+  },
+  "34777": {
+   "county": "Orange",
+   "city": "Winter Garden"
+  },
+  "34778": {
+   "county": "Orange",
+   "city": "Winter Garden"
+  },
+  "34786": {
+   "county": "Orange",
+   "city": "Windermere"
+  },
+  "34787": {
+   "county": "Orange",
+   "city": "Winter Garden"
+  },
+  "34788": {
+   "county": "Lake",
+   "city": "Leesburg"
+  },
+  "34789": {
+   "county": "Lake",
+   "city": "Leesburg"
+  },
+  "34797": {
+   "county": "Lake",
+   "city": "Yalaha"
+  }
+ }
+}
