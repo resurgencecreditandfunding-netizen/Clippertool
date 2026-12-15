@@ -73,3 +73,4 @@ create index if not exists inquiries_created_idx on inquiries (created_at desc);
 alter table leads add column if not exists finish text;
 alter table leads add column if not exists tile text;
 alter table leads add column if not exists tile2 text;
+alter table leads add column if not exists spa boolean not null default false;

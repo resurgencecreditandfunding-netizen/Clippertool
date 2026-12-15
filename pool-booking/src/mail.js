@@ -69,6 +69,7 @@ export function answerRows(lead) {
     ...(lead.option === 'resurface_tile' ? [['Tile', tileName(lead.tile, '', true) || 'Not picked'], ['Second choice tile', tileName(lead.tile2, '', true) || 'None']] : []),
     ['Condition', CONDITION_LABELS[lead.condition] || lead.condition],
     ['Pool size', poolSize(lead)],
+    ['Spa', lead.spa ? (lead.option === 'resurface_tile' ? 'Yes, add $550' : 'Yes, add $400') : 'No'],
     ['ZIP', `${lead.zip}${lead.county ? ` (${lead.county} County)` : ''}${lead.in_service_area ? '' : ' OUTSIDE SERVICE AREA'}`],
     ['Name', lead.name],
     ['Phone', lead.phone],

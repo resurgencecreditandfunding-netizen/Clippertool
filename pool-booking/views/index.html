@@ -150,6 +150,8 @@ footer a{color:#fff}
 .owner{margin:18px 0 0;display:grid;gap:12px;align-items:center}
 .owner-quote{font-size:1.08rem;margin:0 0 6px}
 .owner-name{margin:0;color:var(--muted)}
+.chk{display:flex;gap:10px;align-items:center;margin:12px 0 4px;font-weight:600;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--teal)}
 .owner img{width:100%;max-width:280px;height:auto;border-radius:14px}
 @media(min-width:700px){.owner{grid-template-columns:280px 1fr}}
 .mk-tile.sq{background-image:linear-gradient(90deg,rgba(255,255,255,.35) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.35) 1px,transparent 1px);background-size:11px 11px}
@@ -307,6 +309,7 @@ footer a{color:#fff}
           <div class="field"><label for="len">Length (ft)</label><input id="len" inputmode="decimal" autocomplete="off" placeholder="30"></div>
           <div class="field"><label for="wid">Width (ft)</label><input id="wid" inputmode="decimal" autocomplete="off" placeholder="15"></div>
         </div>
+        <label class="chk"><input type="checkbox" id="spa"> My pool has an attached spa</label>
         <p class="note" id="sizeNote" hidden></p>
         <p class="err" id="sizeErr"></p>
         <div class="actions">
@@ -425,7 +428,7 @@ footer a{color:#fff}
     </details>
     <details>
       <summary>Pools with a spa</summary>
-      <p>An attached spa adds $425. That covers the extra tile around and inside the spa, plus the material and labor to finish it with the pool.</p>
+      <p>An attached spa adds $400 with resurfacing only, or $550 with the tile option. The $550 covers the spa's tile too, glass tile included.</p>
     </details>
     <details>
       <summary>Pools larger than 450 sq ft</summary>

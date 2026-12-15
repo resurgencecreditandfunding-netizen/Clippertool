@@ -24,7 +24,7 @@ async function uploadPhotos(n = 3) {
 }
 
 const leadBody = (photos, over = {}) => ({
-  month: '2027-03', option: 'resurface_tile', finish: 'fg-sky-blue', tile: 'ts-deep-water', tile2: 'ts-atlantico', condition: 'chipping', poolLength: 30, poolWidth: 15, poolSizeUnknown: false,
+  month: '2027-03', option: 'resurface_tile', finish: 'fg-sky-blue', tile: 'ts-deep-water', tile2: 'ts-atlantico', condition: 'chipping', poolLength: 30, poolWidth: 15, poolSizeUnknown: false, spa: true,
   zip: '32789', photos, name: 'Jane Q Doe', phone: '(407) 555-0100', email: 'Jane@Example.com', address: '100 Park Ave, Winter Park',
   wantsEstimate: false, utm: { utm_source: 'facebook', utm_campaign: 'q1-resurface', fbclid: 'ABC' }, fbclidAt: 1700000000000,
   pageUrl: 'https://pool.example.com/?utm_source=facebook', ...over,
@@ -62,6 +62,7 @@ test('full booking flow: photos, lead, schedule, emails, CAPI dedup ids, ICS', a
   assert.match(owner.text, /Finish: Sky Blue/);
   assert.match(owner.text, /Tile: Deep Water/);
   assert.match(owner.text, /Second choice tile: Atlantico/);
+  assert.match(owner.text, /Spa: Yes, add \$550/);
   assert.equal((owner.text.match(/https:\/\/pool\.example\.com\/p\/uploads\//g) || []).length, 3);
 
   // Lead event: same id the browser uses, hashed user data, fbp/fbc.

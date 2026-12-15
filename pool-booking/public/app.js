@@ -201,6 +201,7 @@
     state.a.poolLength = L; state.a.poolWidth = W; state.a.poolSizeUnknown = false;
     next();
   });
+  $('#spa').addEventListener('change', function () { state.a.spa = this.checked; save(); });
   $('#sizeUnsure').addEventListener('click', function () {
     state.a.poolSizeUnknown = true; delete state.a.poolLength; delete state.a.poolWidth;
     $('#sizeErr').textContent = '';
@@ -315,7 +316,7 @@
     $$('.step', q).forEach(function (el) { el.classList.toggle('on', el.getAttribute('data-step') === 'submitting'); });
     post('/api/leads', {
       month: a.month, option: a.option, condition: a.condition, finish: a.finish, tile: a.tile, tile2: a.tile2,
-      poolLength: a.poolLength, poolWidth: a.poolWidth, poolSizeUnknown: Boolean(a.poolSizeUnknown),
+      poolLength: a.poolLength, poolWidth: a.poolWidth, poolSizeUnknown: Boolean(a.poolSizeUnknown), spa: Boolean(a.spa),
       zip: a.zip, photos: state.photos.filter(function (p) { return p.key; }).map(function (p) { return p.key; }),
       name: a.name, phone: a.phone, email: a.email, address: a.address,
       wantsEstimate: wantsEstimate, company: $('#company').value,
@@ -464,6 +465,7 @@
   // ---------- Restore progress ----------
   (function restore() {
     $$('.opts[data-name]').forEach(markPressed);
+    $('#spa').checked = Boolean(state.a.spa);
     if (state.a.poolLength) { $('#len').value = state.a.poolLength; $('#wid').value = state.a.poolWidth; sizeNote(); }
     if (state.a.zip) { $('#zip').value = state.a.zip; zipChecked = state.a.zip; if (state.a.inArea === false) { $('#zipOut').hidden = false; $('#zipNext').textContent = 'Continue'; } }
     fields.forEach(function (f) { if (state.a[f]) $('#' + f).value = state.a[f]; });
