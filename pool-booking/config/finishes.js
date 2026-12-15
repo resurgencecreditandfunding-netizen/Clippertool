@@ -63,6 +63,17 @@ export const TILES = [
   { key: 'ts-bb-646', name: 'BB-646', swatch: '#334e60', img: 'ts-bb-646.webp' },
   { key: 'ts-bb-647', name: 'BB-647', swatch: '#1b3541', img: 'ts-bb-647.webp' },
   { key: 'ts-bb-648', name: 'BB-648', swatch: '#2c3531', img: 'ts-bb-648.webp' },
+  { key: 'ts-mountain-rockies', name: 'Mountain Rockies', swatch: '#50564d', img: 'ts-mountain-rockies.webp' },
+  { key: 'ts-mystic-blue', name: 'Mystic Blue', swatch: '#2a446c', img: 'ts-mystic-blue.webp' },
+  { key: 'ts-pacifico-aqua', name: 'Pacifico Aqua', swatch: '#36797d', img: 'ts-pacifico-aqua.webp' },
+  { key: 'ts-seabreeze-sky', name: 'Seabreeze Sky', swatch: '#325167', img: 'ts-seabreeze-sky.webp' },
+  { key: 'ts-seabreeze-teal', name: 'Seabreeze Teal', swatch: '#254f63', img: 'ts-seabreeze-teal.webp' },
+  { key: 'ts-timeless', name: 'Timeless', swatch: '#161f41', img: 'ts-timeless.webp' },
+  { key: 'ts-torcello-lagoon', name: 'Torcello Lagoon', swatch: '#284a5c', img: 'ts-torcello-lagoon.webp' },
+  { key: 'ts-venezia-lagoon', name: 'Venezia Lagoon', swatch: '#103157', img: 'ts-venezia-lagoon.webp' },
+  { key: 'ts-rialto', name: 'Rialto', swatch: '#07264b', img: 'ts-rialto.webp' },
+  { key: 'ts-villanova', name: 'Villanova', swatch: '#254e68', img: 'ts-villanova.webp' },
+  { key: 'ts-waves-cobalt', name: 'Waves Cobalt', swatch: '#43727d', img: 'ts-waves-cobalt.webp' },
   // Glass tile is extra cost. Add entries here with `extra: true` once you have photos.
 ];
 
