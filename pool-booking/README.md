@@ -39,12 +39,12 @@ Every lead lands in one admin page and one database, and triggers one email aler
 3. **Google Business Profile:** this drives most local contractor leads, more than the website. Set it up as a service-area business covering the six counties. Use the same name, phone and website as the site. List the four services. Ask every finished customer for a review.
 4. **Bing Webmaster Tools:** import from Search Console with one click.
 5. **Content that ranks:** replace every `PLACEHOLDER` with real details. The biggest gains come from real project photos with captions that name the city ("Pool deck replacement in Sanford") and a short write-up of a real job on each county page.
-6. **Email address:** the site shows `reviveservices23@gmail.com`. An address on your own domain, such as `estimates@reviveservicesflorida.com`, looks more established and matches the domain you verify for Resend. Change it in `config/site.js`.
+6. **Email address:** the site shows `reviveservices23@gmail.com`. An address on your own domain, such as `estimates@reviveservicesflorida.com`, looks more established and is worth setting up later. Change it in `config/site.js`.
 
 - **App:** Node.js (Fastify). The landing page is plain HTML, CSS and JavaScript with no framework, so it loads fast in the Facebook in-app browser.
 - **Data:** Postgres. Bookings are protected by a database lock and a unique index, so one slot can never hold two jobs.
-- **Photos:** Compressed in the browser (HEIC included), then stored in Cloudflare R2.
-- **Email:** Resend. The owner gets an instant alert. The customer gets a confirmation and a 48-hour reminder.
+- **Photos:** Compressed in the browser (HEIC included), then stored on the Render persistent disk.
+- **Email:** Sent from the business Gmail account. The owner gets an instant alert. The customer gets a confirmation and a 48-hour reminder.
 - **Tracking:** Meta Pixel plus the Conversions API, deduplicated with shared event IDs. UTM parameters are saved with each lead.
 - **Hosting:** Render: one web service, one Postgres database and one daily cron job.
 
@@ -89,14 +89,12 @@ Keep the `width` and `height` attributes. They stop the page from jumping while 
 
 ## 2. Deploy on Render
 
-1. **Cloudflare R2** (photo storage):
-   1. Cloudflare dashboard → R2 → Create bucket, for example `pool-photos`. Leave it **private**: the app serves photos through signed links.
-   2. R2 → Manage API tokens → Create token with **Object Read & Write** on that bucket.
-   3. Note the Account ID, Access Key ID and Secret Access Key.
-2. **Resend** (email):
-   1. resend.com → Domains → add your domain and add the DNS records it shows you.
-   2. API Keys → create a key with sending access.
-   3. Until the domain is verified, Resend only delivers to your own account email.
+1. **Gmail app password** (email):
+   1. Sign in to reviveservices23@gmail.com → Google Account → Security → turn on 2-Step Verification.
+   2. Search "App passwords" in the Google Account, create one named `Website`, and copy the 16 characters.
+   3. Paste it into Render as `GMAIL_APP_PASSWORD` on the web service and the reminder job. Nowhere else.
+   4. Gmail allows about 500 emails a day, far more than this site sends.
+2. **Photos** need nothing: `render.yaml` attaches a 1 GB persistent disk (about $0.25 a month) so photos survive restarts and updates.
 3. **Render:**
    1. New → Blueprint → pick this repository. Render reads `pool-booking/render.yaml` and creates the database, the web service and the reminder job.
    2. Fill in the values it asks for (section 4).
@@ -119,7 +117,7 @@ cp .env.example .env               # then edit DATABASE_URL and ADMIN_PASSWORD
 node --env-file=.env src/index.js  # http://localhost:3000  and  /admin
 ```
 
-Without `RESEND_API_KEY`, emails print to the terminal. Without R2 settings, photos are saved in `data/uploads/`.
+Without `GMAIL_APP_PASSWORD`, emails print to the terminal. Photos are saved in `data/uploads/`.
 
 ---
 
@@ -134,17 +132,17 @@ Without `RESEND_API_KEY`, emails print to the terminal. Without R2 settings, pho
 | `SESSION_SECRET` | yes | Signs admin logins and photo links. Render generates it. If you change it, everyone is logged out and old photo links in emails stop working. |
 | `PUBLIC_URL` | yes | `https://reviveservicesflorida.com`. Used for canonical URLs, the sitemap and email links. Preset in `render.yaml`. |
 | `CANONICAL_HOST` | yes | `reviveservicesflorida.com`. Requests to `www.` get a 301 redirect here. Preset in `render.yaml`. |
-| `RESEND_API_KEY` | yes | Sends email. |
-| `MAIL_FROM` | yes | Sender, for example `Revive Services <bookings@yourdomain.com>`. Its domain must be verified in Resend. |
+| `GMAIL_ADDRESS` | yes | Gmail account that sends the emails. Preset to `reviveservices23@gmail.com`. |
+| `GMAIL_APP_PASSWORD` | yes | Gmail app password (section 2). Keep it secret. Without it, emails only print to the log. |
 | `OWNER_EMAIL` | yes | Who gets new-lead alerts. Preset to `reviveservices23@gmail.com`. Separate several addresses with commas. |
-| `REPLY_TO` | no | Where customer replies go. |
-| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | yes in production | Photo storage. Without them, photos are lost on every redeploy. |
+| `REPLY_TO` | no | Where customer replies go. Default: `GMAIL_ADDRESS`. |
+| `UPLOAD_DIR` | yes in production | Photo folder. Preset to the persistent disk, `/var/data/uploads`. |
 | `META_PIXEL_ID` | for ads | Your Pixel ID. Empty means no Pixel and no Conversions API. |
 | `META_CAPI_TOKEN` | for ads | Conversions API access token (section 6). Keep it secret. |
 | `META_TEST_EVENT_CODE` | no | Sends server events to Events Manager → Test events. Remove it after testing. |
 | `META_API_VERSION` | no | Graph API version. Default `v21.0`. |
 
-The reminder cron job needs `DATABASE_URL`, `RESEND_API_KEY`, `MAIL_FROM` and `REPLY_TO` as well.
+The reminder cron job needs `DATABASE_URL`, `GMAIL_ADDRESS` and `GMAIL_APP_PASSWORD` as well.
 
 ### Business details: `config/site.js`
 
@@ -293,9 +291,9 @@ pool-booking/
   src/schedule.js           scheduling engine (pure functions)
   src/calendar.js           database calendar, locked booking, admin actions
   src/app.js                HTTP routes, validation, admin API, CSV
-  src/mail.js               email templates and Resend client
+  src/mail.js               email templates and Gmail sender
   src/meta.js               Conversions API
-  src/storage.js            R2 or local disk
+  src/storage.js            disk (or Cloudflare R2 if R2_* is set)
   src/reminders.js          48-hour reminder logic
   src/schema.sql            database tables
   scripts/                  migrate, send-reminders

@@ -13,6 +13,8 @@ export const PATTERN_LABELS = {
   0: '0: week blocked',
 };
 
+import { VISIT_DAYS_BEFORE } from '../config/finishes.js';
+
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 export const isIsoDate = (s) => typeof s === 'string' && ISO.test(s) && !Number.isNaN(Date.parse(s + 'T00:00:00Z'));
 
@@ -26,6 +28,13 @@ export function addDays(iso, n) {
 export function weekday(iso) {
   const w = new Date(iso + 'T00:00:00Z').getUTCDay();
   return w === 0 ? 7 : w;
+}
+
+// Last day to sign the agreement in person: VISIT_DAYS_BEFORE days before the
+// start date, moved back to Saturday when that lands on a Sunday.
+export function visitBy(startIso, daysBefore = VISIT_DAYS_BEFORE) {
+  const d = addDays(startIso, -daysBefore);
+  return weekday(d) === 7 ? addDays(d, -1) : d;
 }
 
 export const mondayOf = (iso) => addDays(iso, 1 - weekday(iso));
@@ -65,7 +74,8 @@ export function normalizeConfig(month, stored = {}) {
   cfg.blockPercent = Math.min(100, Math.max(0, Number(cfg.blockPercent) || 0));
   cfg.visibleWeeks = Math.max(0, Math.floor(Number(cfg.visibleWeeks) || 0));
   cfg.releaseThreshold = Math.max(0, Math.floor(Number(cfg.releaseThreshold) || 0));
-  cfg.minLeadDays = Math.max(0, Math.floor(Number(cfg.minLeadDays) || 0));
+  // Leave at least 2 days to set up the agreement visit before its deadline.
+  cfg.minLeadDays = Math.max(VISIT_DAYS_BEFORE + 2, Math.floor(Number(cfg.minLeadDays) || 0));
   cfg.releasedHighWater = Math.max(0, Math.floor(Number(cfg.releasedHighWater) || 0));
   cfg.manualBlocks = [...new Set(cfg.manualBlocks || [])].filter(isIsoDate).sort();
   cfg.manualUnblocks = [...new Set(cfg.manualUnblocks || [])].filter(isIsoDate).sort();

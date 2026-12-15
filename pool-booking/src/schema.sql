@@ -68,3 +68,10 @@ create table if not exists inquiries (
   admin_notes text not null default ''
 );
 create index if not exists inquiries_created_idx on inquiries (created_at desc);
+
+-- Finish and tile picked on the resurfacing special.
+alter table leads add column if not exists finish text;
+alter table leads add column if not exists tile text;
+alter table leads add column if not exists tile2 text;
+alter table leads add column if not exists spa boolean not null default false;
+alter table bookings add column if not exists owner_reminder_sent_at timestamptz;

@@ -6,7 +6,11 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var SITE = window.SITE || {};
   var STORE = 'rv-q-v1';
-  var STEPS = ['month', 'option', 'condition', 'size', 'zip', 'photos', 'contact', 'path'];
+  var sticky = document.getElementById('sticky'), stickyOff = false;
+  var STEPS = ['month', 'option', 'spa', 'condition', 'zip', 'photos', 'contact', 'path'];
+  var PRICES = SITE.prices || { base: {}, spa: {} };
+  var OPTION_NAME = { resurface: 'Resurfacing only', resurface_tile: 'Resurfacing plus new tile' };
+  function usd(n) { return '$' + Number(n).toLocaleString('en-US'); }
   var MONTH_LABEL = { '2027-01': 'January', '2027-02': 'February', '2027-03': 'March' };
 
   // ---------- Attribution (UTM + fbclid), last non-empty touch wins ----------
@@ -113,35 +117,68 @@
     $$('.opt', group).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-value') === state.a[name])); });
   }
 
-  // Size
-  function sizeNote() {
-    var L = parseFloat($('#len').value), W = parseFloat($('#wid').value), n = $('#sizeNote');
-    if (L > 0 && W > 0) {
-      var area = Math.round(L * W);
-      n.hidden = false;
-      n.className = 'note' + (area > 450 ? ' warn' : '');
-      n.textContent = area > 450
-        ? 'About ' + area + ' sq ft. That is above 450 sq ft. The owner reviews your photos and quotes the extra area before you sign anything.'
-        : 'About ' + area + ' sq ft. This fits the offer.';
-    } else n.hidden = true;
+  // ---------- Finish and tile picker ----------
+  var mock = $('#mock');
+  function withTile() { return state.a.option === 'resurface_tile'; }
+  function paint(el, btn, plainClass) {
+    var img = btn && btn.getAttribute('data-img');
+    el.style.setProperty('--c', btn ? btn.getAttribute('data-c') : '');
+    el.style.backgroundImage = img ? 'url(' + img + ')' : '';
+    el.classList.toggle(plainClass, Boolean(btn) && !img);
+    el.classList.toggle('img', Boolean(img));
   }
-  $('#len').addEventListener('input', sizeNote);
-  $('#wid').addEventListener('input', sizeNote);
-  $('#sizeNext').addEventListener('click', function () {
-    var L = parseFloat($('#len').value), W = parseFloat($('#wid').value);
-    if (!(L >= 5 && L <= 120 && W >= 5 && W <= 80)) {
-      $('#sizeErr').textContent = 'Enter length and width in feet, or tap Not sure.';
-      return;
-    }
-    $('#sizeErr').textContent = '';
-    state.a.poolLength = L; state.a.poolWidth = W; state.a.poolSizeUnknown = false;
-    next();
+  function pickedBtn(kind) { return state.a[kind] ? $('[data-' + kind + '="' + state.a[kind] + '"]') : null; }
+  function setupFinish() {
+    var t = withTile();
+    if (!t) { delete state.a.tile; delete state.a.tile2; }
+    $('#finishTitle').textContent = t ? 'Pick your finish and tile' : 'Pick your finish';
+    $('#tilePick').hidden = !t;
+    renderFinish();
+  }
+  function renderFinish() {
+    var f = pickedBtn('finish'), t = withTile() ? pickedBtn('tile') : null;
+    $$('[data-finish]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === f)); });
+    $$('[data-tile]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === t)); });
+    // A saved pick from the hidden part of the list opens it.
+    if (t && t.parentNode.hidden) { t.parentNode.hidden = false; var mb = $('[data-more="' + t.parentNode.id + '"]'); if (mb) mb.hidden = true; }
+    paint($('#mkFinish'), f, 'sp');
+    paint($('#mkTile'), t, 'sq');
+    $('#mkTile').classList.toggle('on', withTile());
+    $('#mkTile').classList.toggle('glass', Boolean(t && t.getAttribute('data-glass')));
+    // Second choice: any tile but the first pick.
+    if (state.a.tile2 && state.a.tile2 === state.a.tile) delete state.a.tile2;
+    $('#tile2Box').hidden = !t;
+    $$('#tile2 option').forEach(function (o) { o.disabled = Boolean(o.value) && o.value === state.a.tile; });
+    $('#tile2').value = state.a.tile2 || '';
+    var parts = [];
+    if (f) parts.push(f.getAttribute('data-label'));
+    if (t) parts.push(t.getAttribute('data-label'));
+    $('#mkLabel').textContent = parts.length ? parts.join(' with ') : 'Tap a color to see it';
+    var need = !f ? 'Pick a finish' : withTile() && !t ? 'Pick a tile' : '';
+    $('#finishNext').disabled = Boolean(need);
+    $('#finishNext').textContent = need || 'Next: see my price';
+  }
+  $$('[data-finish]').forEach(function (b) {
+    b.addEventListener('click', function () { state.a.finish = b.getAttribute('data-finish'); renderFinish(); save(); });
   });
-  $('#sizeUnsure').addEventListener('click', function () {
-    state.a.poolSizeUnknown = true; delete state.a.poolLength; delete state.a.poolWidth;
-    $('#sizeErr').textContent = '';
-    next();
+  $$('[data-tile]').forEach(function (b) {
+    b.addEventListener('click', function () { state.a.tile = b.getAttribute('data-tile'); renderFinish(); save(); });
   });
+  $('#tile2').addEventListener('change', function () {
+    if (this.value) state.a.tile2 = this.value; else delete state.a.tile2;
+    save();
+  });
+  $$('.mk-v').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var dry = b.getAttribute('data-view') === 'dry';
+      mock.classList.toggle('dry', dry);
+      $$('.mk-v').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    });
+  });
+  $$('.mk-all').forEach(function (b) {
+    b.addEventListener('click', function () { $('#' + b.getAttribute('data-more')).hidden = false; b.hidden = true; });
+  });
+  $('#finishNext').addEventListener('click', function () { openSummary(); });
 
   // ZIP
   var zipChecked = null;
@@ -250,8 +287,7 @@
     var a = state.a;
     $$('.step', q).forEach(function (el) { el.classList.toggle('on', el.getAttribute('data-step') === 'submitting'); });
     post('/api/leads', {
-      month: a.month, option: a.option, condition: a.condition,
-      poolLength: a.poolLength, poolWidth: a.poolWidth, poolSizeUnknown: Boolean(a.poolSizeUnknown),
+      month: a.month, option: a.option, condition: a.condition, spa: a.spa === 'yes',
       zip: a.zip, photos: state.photos.filter(function (p) { return p.key; }).map(function (p) { return p.key; }),
       name: a.name, phone: a.phone, email: a.email, address: a.address,
       wantsEstimate: wantsEstimate, company: $('#company').value,
@@ -274,6 +310,7 @@
   function route() {
     var L = state.lead;
     if (!L) return false;
+    stickyOff = true; sticky.classList.add('hide');
     q.hidden = true;
     if (L.next === 'schedule' && !state.booking) { openScheduler(L.month); return true; }
     showDone();
@@ -286,8 +323,9 @@
     calMonth = month; picked = null;
     var s = $('#sched'); s.hidden = false;
     $('#schedTitle').textContent = 'Pick your start date in ' + MONTH_LABEL[month];
-    $('#bookErr').textContent = '';
-    updateBookBtn();
+    $('#schedErr').textContent = '';
+    $('#pick').hidden = true; $('#sum').hidden = true;
+    updateSchedBtn();
     $('#cal').innerHTML = '<p class="hint">Loading dates.</p>';
     s.scrollIntoView({ behavior: 'smooth', block: 'start' });
     return fetch('/api/calendar/' + month, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(renderCal)
@@ -342,27 +380,76 @@
   function pick() {
     picked = this.getAttribute('data-date');
     $$('.day.open').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-date') === picked)); });
-    updateBookBtn();
+    updateSchedBtn();
   }
-  function updateBookBtn() {
-    var b = $('#bookBtn');
+  function updateSchedBtn() {
+    var b = $('#schedNext');
     b.disabled = !picked;
-    b.textContent = picked ? 'Reserve ' + fmt(picked, { weekday: 'long', month: 'long', day: 'numeric' }) : 'Pick a date';
+    b.textContent = picked ? 'Next: pick your finish' : 'Pick a date';
   }
-  $('#bookBtn').addEventListener('click', function () {
-    if (!picked || !state.lead) return;
-    var b = this; b.disabled = true; b.textContent = 'Reserving';
+  $('#schedNext').addEventListener('click', function () {
+    if (!picked) return;
+    state.date = picked; save();
+    openPicker();
+  });
+
+  // ---------- Finish and tile, after the date ----------
+  function longDate(iso) { return fmt(iso, { weekday: 'long', month: 'long', day: 'numeric' }); }
+  function reveal(el) { el.hidden = false; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  function openPicker() {
+    $('#sched').hidden = true; $('#sum').hidden = true;
+    $('#pickDate').textContent = 'Start date: ' + longDate(state.date);
+    setupFinish();
+    reveal($('#pick'));
+  }
+  $('#pickBack').addEventListener('click', function () { openScheduler(calMonth || state.lead.month); });
+
+  // ---------- Summary ----------
+  function openSummary() {
+    var a = state.a, f = pickedBtn('finish'), t = withTile() ? pickedBtn('tile') : null;
+    var base = PRICES.base[a.option] || 0, spa = a.spa === 'yes' ? PRICES.spa[a.option] || 0 : 0;
+    var rows = [['Start date', longDate(state.date)], [OPTION_NAME[a.option], usd(base)]];
+    if (spa) rows.push(['Attached spa', usd(spa)]);
+    if (f) rows.push(['Finish: ' + f.getAttribute('data-label'), 'Included']);
+    if (t) rows.push(['Tile: ' + t.getAttribute('data-label'), 'Included']);
+    var t2 = a.tile2 && $('#tile2 option[value="' + a.tile2 + '"]');
+    if (t2) rows.push(['Second choice tile: ' + t2.textContent, '']);
+    var upgrade = [f, t].some(function (b) { return b && /\(upgrade\)/.test(b.getAttribute('data-label')); });
+    rows.forEach(function (r) {
+      if (/\(upgrade\)/.test(r[0])) r[1] = 'Upgrade';
+      r[0] = r[0].replace(/ \(upgrade\)| \(special order\)/g, '').replace(/^(Tile: .*) tile$/, '$1');
+    });
+    var tb = $('#sumTable'); tb.innerHTML = '';
+    rows.forEach(function (r) {
+      var tr = document.createElement('tr');
+      r.forEach(function (c) { var td = document.createElement('td'); td.textContent = c; tr.appendChild(td); });
+      tb.appendChild(tr);
+    });
+    $('#sumUp').hidden = !upgrade;
+    $('#sumTotal').textContent = usd(base + spa) + (upgrade ? ' plus upgrade' : '');
     $('#bookErr').textContent = '';
-    post('/api/bookings', { leadId: state.lead.id, token: state.lead.token, date: picked, pageUrl: location.href, fbp: cookie('_fbp'), fbc: cookie('_fbc'), utm: utm, fbclidAt: utm.fbclidAt })
+    $('#bookBtn').disabled = false; $('#bookBtn').textContent = 'Lock in my date';
+    $('#pick').hidden = true;
+    reveal($('#sum'));
+  }
+  $('#sumBack').addEventListener('click', openPicker);
+  $('#bookBtn').addEventListener('click', function () {
+    if (!state.date || !state.lead) return;
+    var b = this; b.disabled = true; b.textContent = 'Locking in';
+    $('#bookErr').textContent = '';
+    var a = state.a;
+    post('/api/bookings', { leadId: state.lead.id, token: state.lead.token, date: state.date, finish: a.finish, tile: withTile() ? a.tile : undefined, tile2: withTile() ? a.tile2 : undefined, pageUrl: location.href, fbp: cookie('_fbp'), fbc: cookie('_fbc'), utm: utm, fbclidAt: utm.fbclidAt })
       .then(function (r) {
         track('Schedule', {}, r.eventId);
         state.booking = r; save();
-        $('#sched').hidden = true;
+        $('#sum').hidden = true;
         showDone();
       }).catch(function (e) {
-        $('#bookErr').textContent = e.message;
-        if (e.data && e.data.error === 'already_booked') return;
-        openScheduler(calMonth);
+        b.disabled = false; b.textContent = 'Lock in my date';
+        var f = e.data && e.data.fields;
+        if (f) { openPicker(); return; }
+        if (e.data && e.data.error === 'already_booked') { $('#bookErr').textContent = e.message; return; }
+        openScheduler(calMonth || state.lead.month).then(function () { $('#schedErr').textContent = e.message + ' Pick another date.'; });
       });
   });
 
@@ -375,6 +462,11 @@
     $('#doneOut').hidden = L.next !== 'out_of_area';
     if (state.booking) {
       $('#doneDate').textContent = state.booking.booking.prettyDate;
+      if (state.booking.booking.visitBy) $('#doneVisit').textContent = 'on or before ' + state.booking.booking.visitBy;
+      var lab = $('#mkLabel').textContent;
+      var t2 = state.a.tile2 && $('#tile2 option[value="' + state.a.tile2 + '"]');
+      var price = state.booking.quote ? ' Your price: ' + usd(state.booking.quote.total) + '. Due today: $0.' : '';
+      if (state.a.finish && lab) { $('#donePick').hidden = false; $('#donePick').textContent = 'Your pick: ' + lab + (t2 ? ' (second choice tile: ' + t2.textContent + ')' : '') + '.' + price; }
       $('#icsLink').href = state.booking.icsUrl;
       $('#gcalLink').href = state.booking.googleUrl;
     }
@@ -385,21 +477,20 @@
   }
 
   // ---------- Sticky CTA: hide while the form is on screen ----------
-  var sticky = $('#sticky');
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { sticky.classList.toggle('hide', en.isIntersecting); });
+      entries.forEach(function (en) { sticky.classList.toggle('hide', stickyOff || en.isIntersecting); });
     }, { rootMargin: '0px 0px -20% 0px' }).observe($('#reserve'));
   }
 
   // ---------- Restore progress ----------
   (function restore() {
     $$('.opts[data-name]').forEach(markPressed);
-    if (state.a.poolLength) { $('#len').value = state.a.poolLength; $('#wid').value = state.a.poolWidth; sizeNote(); }
     if (state.a.zip) { $('#zip').value = state.a.zip; zipChecked = state.a.zip; if (state.a.inArea === false) { $('#zipOut').hidden = false; $('#zipNext').textContent = 'Continue'; } }
     fields.forEach(function (f) { if (state.a[f]) $('#' + f).value = state.a[f]; });
     state.photos = (state.photos || []).filter(function (p) { return p.key; });
     renderPhotos();
+    setupFinish();
     if (state.lead && route()) return;
     show(state.step || 0);
   })();

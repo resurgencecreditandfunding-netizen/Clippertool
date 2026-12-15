@@ -4,7 +4,7 @@ import { freshDb, insertLead, TODAY } from './helpers.js';
 import {
   reserveSlot, adminUpdateBooking, adminBookLead, loadMonth, saveMonthConfig, getMonthConfig, BookingError,
 } from '../src/calendar.js';
-import { sendReminders } from '../src/reminders.js';
+import { sendReminders, sendOwnerReminders } from '../src/reminders.js';
 import { createMailer } from '../src/mail.js';
 
 let db;
@@ -122,4 +122,21 @@ test('48-hour reminder is sent once, only for active bookings', async () => {
   assert.match(mailer.outbox[0].subject, /Reminder/);
   assert.equal(a.slot_date, '2027-03-04');
   assert.equal(await sendReminders(db, mailer, { today: '2027-03-07' }), 0, 'released booking gets none');
+});
+
+test('owner gets one job summary two days before the agreement visit is due', async () => {
+  const mailer = createMailer({}, { log: { info() {} } });
+  const lead = await insertLead(db);
+  await db.query(`update leads set option = 'resurface_tile', spa = true, finish = 'fg-sky-blue', tile = 'ts-deep-water' where id = $1`, [lead.id]);
+  await reserve(lead, '2027-03-09');
+  const run = (today) => sendOwnerReminders(db, mailer, { today, ownerEmail: 'owner@example.com', adminBase: 'https://x' });
+  assert.equal(await run('2027-03-03'), 0, 'too early');
+  assert.equal(await run('2027-03-04'), 1, 'five days out: two days before the visit deadline');
+  assert.equal(await run('2027-03-05'), 0, 'not sent twice');
+  const m = mailer.outbox[0];
+  assert.equal(m.to, 'owner@example.com');
+  assert.match(m.subject, /UPCOMING/);
+  assert.match(m.text, /Agreement visit due by: Saturday, March 6, 2027/);
+  assert.match(m.text, /Finish: Sky Blue/);
+  assert.match(m.text, /Price: \$5,599 \+ \$550 spa = \$6,149/);
 });

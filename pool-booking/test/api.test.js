@@ -24,11 +24,13 @@ async function uploadPhotos(n = 3) {
 }
 
 const leadBody = (photos, over = {}) => ({
-  month: '2027-03', option: 'resurface_tile', condition: 'chipping', poolLength: 30, poolWidth: 15, poolSizeUnknown: false,
+  month: '2027-03', option: 'resurface_tile', condition: 'chipping', spa: true,
   zip: '32789', photos, name: 'Jane Q Doe', phone: '(407) 555-0100', email: 'Jane@Example.com', address: '100 Park Ave, Winter Park',
   wantsEstimate: false, utm: { utm_source: 'facebook', utm_campaign: 'q1-resurface', fbclid: 'ABC' }, fbclidAt: 1700000000000,
   pageUrl: 'https://pool.example.com/?utm_source=facebook', ...over,
 });
+
+const picks = { finish: 'fg-sky-blue', tile: 'ts-deep-water', tile2: 'ts-atlantico' };
 
 const login = async () => {
   const res = await ctx.app.inject({ method: 'POST', url: '/api/admin/login', payload: { password: 'pw-test' } });
@@ -59,6 +61,10 @@ test('full booking flow: photos, lead, schedule, emails, CAPI dedup ids, ICS', a
   const owner = ctx.mailer.outbox.find((m) => m.to === 'owner@example.com');
   assert.match(owner.subject, /NEW LEAD: Jane Q Doe/);
   assert.match(owner.text, /Quartz resurfacing plus new tile/);
+  assert.match(owner.text, /Finish: Picked with the date/);
+  assert.match(owner.text, /Spa: Yes/);
+  assert.match(owner.text, /Price: \$5,599 \+ \$550 spa = \$6,149/);
+  assert.doesNotMatch(owner.text, /Pool size/);
   assert.equal((owner.text.match(/https:\/\/pool\.example\.com\/p\/uploads\//g) || []).length, 3);
 
   // Lead event: same id the browser uses, hashed user data, fbp/fbc.
@@ -75,14 +81,31 @@ test('full booking flow: photos, lead, schedule, emails, CAPI dedup ids, ICS', a
 
   const cal = json(await ctx.app.inject('/api/calendar/2027-03'));
   const date = cal.weeks.flatMap((w) => w.days).find((d) => d.status === 'open').date;
-  const br = await ctx.app.inject({ method: 'POST', url: '/api/bookings', payload: { leadId: lead.leadId, token: lead.token, date } });
+  // The finish and tile come with the booking; without them, nothing is reserved.
+  const nb = await ctx.app.inject({ method: 'POST', url: '/api/bookings', payload: { leadId: lead.leadId, token: lead.token, date } });
+  assert.equal(nb.statusCode, 400);
+  assert.deepEqual(json(nb).fields, ['finish', 'tile']);
+  const br = await ctx.app.inject({ method: 'POST', url: '/api/bookings', payload: { leadId: lead.leadId, token: lead.token, date, ...picks } });
   assert.equal(br.statusCode, 200, br.payload);
+  assert.equal(json(br).quote.total, 6149);
   const booking = json(br);
   assert.equal(booking.booking.statusLabel, 'Reserved, pending photo review');
   assert.equal(ctx.meta.sent.find((e) => e.event_name === 'Schedule').event_id, booking.eventId);
   const cust = ctx.mailer.outbox.find((m) => m.to === 'jane@example.com');
   assert.match(cust.subject, /Your date is reserved/);
   assert.equal(cust.attachments[0].filename, 'pool-resurfacing.ics');
+  assert.match(cust.text, /Your pick: Sky Blue with Deep Water tile \(second choice tile: Atlantico\)/);
+  assert.match(cust.text, /Your price: \$5,599 \+ \$550 spa = \$6,149\. Due today: \$0\./);
+  // Agreement visit deadline: 3 days before the start date, never a Sunday.
+  const due = new Date(date + 'T00:00:00Z'); due.setUTCDate(due.getUTCDate() - 3);
+  if (due.getUTCDay() === 0) due.setUTCDate(due.getUTCDate() - 1);
+  const dueLabel = due.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  assert.ok(cust.text.includes(`on or before ${dueLabel} to measure`), cust.text);
+  assert.equal(booking.booking.visitBy, dueLabel);
+  const ownerB = ctx.mailer.outbox.find((m) => /DATE RESERVED/.test(m.subject));
+  assert.ok(ownerB.text.includes(`Agreement visit due by: ${dueLabel}`));
+  assert.match(ownerB.text, /Picked: Sky Blue with Deep Water tile/);
+  assert.match(ownerB.text, /Price: \$5,599 \+ \$550 spa = \$6,149/);
 
   const ics = await ctx.app.inject(booking.icsUrl);
   assert.equal(ics.statusCode, 200);
@@ -102,25 +125,27 @@ test('out-of-area ZIP still captures the lead, but cannot book', async () => {
   assert.equal(lead.next, 'out_of_area');
   assert.match(ctx.mailer.outbox[0].subject, /OUT OF AREA/);
   assert.ok(ctx.mailer.outbox.some((m) => m.to === 'jane@example.com' && /outside our usual service area/.test(m.text)));
-  const br = await ctx.app.inject({ method: 'POST', url: '/api/bookings', payload: { leadId: lead.leadId, token: lead.token, date: '2027-03-02' } });
+  const br = await ctx.app.inject({ method: 'POST', url: '/api/bookings', payload: { leadId: lead.leadId, token: lead.token, date: '2027-03-02', ...picks } });
   assert.equal(br.statusCode, 400);
 });
 
 test('estimate request skips the scheduler', async () => {
   const photos = await uploadPhotos(4);
-  const lead = json(await ctx.app.inject({ method: 'POST', url: '/api/leads', payload: leadBody(photos, { wantsEstimate: true, poolSizeUnknown: true, poolLength: null }) }));
+  const lead = json(await ctx.app.inject({ method: 'POST', url: '/api/leads', payload: leadBody(photos, { wantsEstimate: true }) }));
   assert.equal(lead.next, 'estimate');
   assert.match(ctx.mailer.outbox[0].subject, /ESTIMATE REQUEST/);
 });
 
-test('validation: photos 3 to 5, contact fields, sizes', async () => {
+test('validation: photos 3 to 5, contact fields', async () => {
   const two = await uploadPhotos(2);
   let res = await ctx.app.inject({ method: 'POST', url: '/api/leads', payload: leadBody(two) });
   assert.equal(res.statusCode, 400);
   assert.deepEqual(json(res).fields, ['photos']);
   const three = await uploadPhotos(3);
-  res = await ctx.app.inject({ method: 'POST', url: '/api/leads', payload: leadBody(three, { phone: '123', email: 'x', poolLength: 2 }) });
-  assert.deepEqual(json(res).fields.sort(), ['email', 'phone', 'poolSize']);
+  res = await ctx.app.inject({ method: 'POST', url: '/api/leads', payload: leadBody(three, { phone: '123', email: 'x' }) });
+  assert.deepEqual(json(res).fields.sort(), ['email', 'phone']);
+  res = await ctx.app.inject({ method: 'POST', url: '/api/leads', payload: leadBody(three, { option: 'resurface' }) });
+  assert.equal(res.statusCode, 200, 'no measurements or picks needed to send details');
   res = await ctx.app.inject({ method: 'POST', url: '/api/leads', payload: leadBody(['uploads/../../etc/passwd', ...three]) });
   assert.equal(res.statusCode, 400);
   res = await ctx.app.inject({ method: 'POST', url: '/api/photos', headers: { 'content-type': 'image/jpeg' }, payload: Buffer.alloc(3000, 1) });
@@ -182,7 +207,7 @@ test('admin requires login; settings, toggle, bookings, CSV', async () => {
   // Lead + booking, then admin confirm and release.
   const photos = await uploadPhotos(3);
   const lead = json(await ctx.app.inject({ method: 'POST', url: '/api/leads', payload: leadBody(photos) }));
-  const b = json(await ctx.app.inject({ method: 'POST', url: '/api/bookings', payload: { leadId: lead.leadId, token: lead.token, date: '2027-03-02' } }));
+  const b = json(await ctx.app.inject({ method: 'POST', url: '/api/bookings', payload: { leadId: lead.leadId, token: lead.token, date: '2027-03-02', ...picks } }));
   res = await ctx.app.inject({ method: 'POST', url: `/api/admin/bookings/${b.booking.id}`, headers: auth, payload: { action: 'confirm' } });
   assert.equal(json(res).booking.status, 'confirmed');
   assert.ok(ctx.mailer.outbox.some((m) => /confirmed/.test(m.subject)));

@@ -109,13 +109,10 @@ async function runFlow(browser, deviceName, email) {
 
   await page.click('[data-cta=hero]');
   await page.click('[data-step=month].on [data-value="2027-01"]');
-  await page.click('[data-step=option].on [data-value="resurface"]');
+  await page.click('[data-step=option].on [data-value="resurface_tile"]');
+  await page.click('[data-step=spa].on [data-value="yes"]');
   await page.click('[data-step=condition].on [data-value="chipping"]');
-  await page.fill('#len', '36'); await page.fill('#wid', '16');
-  await page.waitForSelector('#sizeNote:not([hidden])');
-  const note = await page.textContent('#sizeNote');
-  if (!/above 450/.test(note)) throw new Error('size note missing for 576 sq ft: ' + note);
-  await page.click('#sizeNext');
+  if (await page.locator('#len, #wid').count()) throw new Error('no measuring fields expected');
   await page.fill('#zip', '32789'); await page.click('#zipNext');
   await page.waitForSelector('[data-step=photos].on');
   if ((await queued()).includes('Lead')) throw new Error('Lead fired before submit');
@@ -136,6 +133,17 @@ async function runFlow(browser, deviceName, email) {
   if (soon < 1) throw new Error('expected "Opening soon" weeks');
 
   await page.locator('.day.open').first().click();
+  await page.click('#schedNext');
+  // Finish and tile come after the date.
+  await page.waitForSelector('#pick:not([hidden])');
+  await page.click('#pick [data-finish="fg-double-sky-blue"]');
+  await page.click('#pick [data-tile="ts-atlantico"]');
+  await page.selectOption('#tile2', 'ts-deep-water');
+  await page.click('#finishNext');
+  await page.waitForSelector('#sum:not([hidden])');
+  const total = await page.textContent('#sumTotal');
+  if (total.trim() !== '$6,149') throw new Error('summary total wrong: ' + total);
+  await page.screenshot({ path: path.join(shots, `${deviceName.replace(/\W+/g, '-')}-3b-summary.png`) });
   await page.click('#bookBtn');
   await page.waitForSelector('#done:not([hidden]) #doneBooked:not([hidden])');
   await page.screenshot({ path: path.join(shots, `${deviceName.replace(/\W+/g, '-')}-4-confirmed.png`) });

@@ -1,21 +1,44 @@
-// Email through Resend (https://resend.com). Without RESEND_API_KEY, emails are
-// printed to the server log so you can test locally.
+// Email. Sends through the business Gmail account when GMAIL_ADDRESS and
+// GMAIL_APP_PASSWORD are set (Google account > Security > App passwords).
+// RESEND_API_KEY is still supported as an alternative. With neither set, emails
+// are printed to the server log so you can test locally.
+import nodemailer from 'nodemailer';
 import { SITE } from '../config/site.js';
 import { monthLabel } from './calendar.js';
 import { bookingIcs, googleCalendarUrl } from './ics.js';
 import { inquiryRows, serviceNames } from './inquiries.js';
+import { finishName, tileName } from '../config/finishes.js';
+import { quoteText } from './pricing.js';
+import { visitBy } from './schedule.js';
 import { CONDITION_LABELS, OPTION_LABELS, STATUS_LABELS, escapeHtml as h, prettyDate } from './util.js';
 
-export function createMailer(env = process.env, { fetchImpl = fetch, log = console } = {}) {
+export function createMailer(env = process.env, { fetchImpl = fetch, log = console, transport } = {}) {
   const outbox = [];
+  const gmail = env.GMAIL_ADDRESS && env.GMAIL_APP_PASSWORD
+    ? transport || nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: env.GMAIL_ADDRESS, pass: env.GMAIL_APP_PASSWORD.replace(/\s+/g, '') } })
+    : null;
   return {
     outbox, // kept for tests
     async send({ to, subject, text, html, attachments }) {
       if (typeof to === 'string' && to.includes(',')) to = to.split(',').map((x) => x.trim()).filter(Boolean);
-      const msg = { from: env.MAIL_FROM || `${SITE.businessName} <onboarding@resend.dev>`, to, subject, text, html, attachments };
+      const from = gmail ? `${SITE.businessName} <${env.GMAIL_ADDRESS}>` : env.MAIL_FROM || `${SITE.businessName} <onboarding@resend.dev>`;
+      const msg = { from, to, subject, text, html, attachments };
       if (env.REPLY_TO) msg.reply_to = env.REPLY_TO;
       outbox.push(msg);
       if (!to) return { skipped: true };
+      if (gmail) {
+        try {
+          await gmail.sendMail({
+            from, to, subject, text, html,
+            replyTo: env.REPLY_TO || undefined,
+            attachments: (attachments || []).map((a) => ({ filename: a.filename, content: Buffer.from(a.content, 'base64') })),
+          });
+          return { ok: true };
+        } catch (err) {
+          log.error?.(`Gmail send failed: ${err.message}`);
+          return { ok: false };
+        }
+      }
       if (!env.RESEND_API_KEY) {
         log.info?.(`[mail:dev] to=${to} subject="${subject}"\n${text}`);
         return { skipped: true };
@@ -43,8 +66,12 @@ export function answerRows(lead) {
   return [
     ['Month', monthLabel(lead.month)],
     ['Option', OPTION_LABELS[lead.option] || lead.option],
+    ['Finish', finishName(lead.finish) || 'Picked with the date'],
+    ...(lead.option === 'resurface_tile' ? [['Tile', tileName(lead.tile, '', true) || 'Picked with the date'], ['Second choice tile', tileName(lead.tile2, '', true) || 'None']] : []),
     ['Condition', CONDITION_LABELS[lead.condition] || lead.condition],
-    ['Pool size', poolSize(lead)],
+    ...(lead.pool_size_unknown ? [] : [['Pool size', poolSize(lead)]]),
+    ['Spa', lead.spa ? 'Yes' : 'No'],
+    ['Price', quoteText(lead) + ' (upgrades priced at the visit)'],
     ['ZIP', `${lead.zip}${lead.county ? ` (${lead.county} County)` : ''}${lead.in_service_area ? '' : ' OUTSIDE SERVICE AREA'}`],
     ['Name', lead.name],
     ['Phone', lead.phone],
@@ -54,6 +81,16 @@ export function answerRows(lead) {
     ['UTM', Object.entries(lead.utm || {}).map(([k, v]) => `${k}=${v}`).join(', ') || 'none'],
   ];
 }
+
+// "Light blue quartz with Blue glass mosaic tile"
+// internal = true adds supplier codes, for emails to the owner.
+export const selectionText = (lead, internal = false) =>
+  [finishName(lead.finish), lead.option === 'resurface_tile' ? tileName(lead.tile, ' tile', internal) : '']
+    .filter(Boolean).join(' with ')
+  + (lead.option === 'resurface_tile' && lead.tile2 ? ` (second choice tile: ${tileName(lead.tile2, '', internal)})` : '');
+
+const visitLine = (booking) =>
+  `The owner meets you at the pool on or before ${prettyDate(visitBy(booking.slot_date))} to measure, confirm your finish and sign the service agreement. Work does not start without a signed agreement.`;
 
 const table = (rows) =>
   `<table cellpadding="6" style="border-collapse:collapse;font:15px/1.4 Arial,sans-serif">${rows
@@ -78,10 +115,26 @@ export const templates = {
   ownerBooked(lead, booking, adminUrl) {
     return {
       subject: `DATE RESERVED: ${prettyDate(booking.slot_date)} for ${lead.name}`,
-      text: `${lead.name} reserved ${prettyDate(booking.slot_date)}.\nStatus: ${STATUS_LABELS[booking.status]}\nPhone: ${lead.phone}\nReview the photos and call to confirm.\n${adminUrl}`,
+      text: `${lead.name} reserved ${prettyDate(booking.slot_date)}.\nStatus: ${STATUS_LABELS[booking.status]}\nPhone: ${lead.phone}\nPicked: ${selectionText(lead, true) || 'no finish picked'}\nSpa: ${lead.spa ? 'Yes' : 'No'}\nPrice: ${quoteText(lead)} (upgrades priced at the visit)\nAgreement visit due by: ${prettyDate(visitBy(booking.slot_date))}\nReview the photos and call to set the visit.\n${adminUrl}`,
       html: wrap(`<h2>Date reserved</h2><p><b>${h(lead.name)}</b> reserved <b>${h(prettyDate(booking.slot_date))}</b>.</p>
 <p>Status: ${h(STATUS_LABELS[booking.status])}. Phone: <a href="tel:${h(lead.phone)}">${h(lead.phone)}</a></p>
-<p>Review the photos and call to confirm.</p><p><a href="${h(adminUrl)}">Open in admin</a></p>`),
+<p>Picked: <b>${h(selectionText(lead, true) || 'no finish picked')}</b><br>Spa: ${lead.spa ? 'Yes' : 'No'}<br>Price: <b>${h(quoteText(lead))}</b> (upgrades priced at the visit)</p>
+<p>Agreement visit due by: <b>${h(prettyDate(visitBy(booking.slot_date)))}</b></p>
+<p>Review the photos and call to set the visit.</p><p><a href="${h(adminUrl)}">Open in admin</a></p>`),
+    };
+  },
+  // Sent to the owner a few days before the agreement visit is due: everything to confirm.
+  ownerUpcoming(lead, booking, adminUrl) {
+    const rows = [
+      ['Start date', prettyDate(booking.slot_date)],
+      ['Agreement visit due by', prettyDate(visitBy(booking.slot_date))],
+      ['Status', STATUS_LABELS[booking.status]],
+      ...answerRows(lead).filter(([k]) => k !== 'UTM'),
+    ];
+    return {
+      subject: `UPCOMING: ${lead.name}, starts ${prettyDate(booking.slot_date)}`,
+      text: `Confirm this job and set the agreement visit.\n\n${rows.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\nAdmin: ${adminUrl}`,
+      html: wrap(`<h2>Upcoming job</h2><p>Confirm this job and set the agreement visit.</p>${table(rows)}<p><a href="${h(adminUrl)}">Open in admin</a></p>`),
     };
   },
   customerLeadReceived(lead) {
@@ -99,11 +152,13 @@ export const templates = {
     const first = lead.name.split(' ')[0];
     const date = prettyDate(booking.slot_date);
     const gcal = googleCalendarUrl({ date: booking.slot_date, address: lead.address });
+    const pickedText = selectionText(lead);
+    const picked = (pickedText ? `Your pick: ${pickedText}.\n` : '') + `Your price: ${quoteText(lead)}. Due today: $0.\n`;
     return {
       subject: `Your date is reserved: ${date}`,
-      text: `Hi ${first},\n\nYour resurfacing start date is reserved: ${date}.\nStatus: Reserved, pending photo review.\n\nNext steps:\n1. The owner reviews your photos.\n2. The owner calls you ${SITE.callbackWindow} to confirm your date and answer questions.\n3. You review and sign the service agreement.\n\nYou pay nothing up front. The Material Cost payment is due only after draining and surface prep are complete.\n\nAdd to Google Calendar: ${gcal}\n\n${SITE.businessName}\n${SITE.phoneDisplay}`,
-      html: wrap(`<p>Hi ${h(first)},</p><p>Your resurfacing start date is reserved: <b>${h(date)}</b>.<br>Status: Reserved, pending photo review.</p>
-<p><b>Next steps</b></p><ol><li>The owner reviews your photos.</li><li>The owner calls you ${h(SITE.callbackWindow)} to confirm your date and answer questions.</li><li>You review and sign the service agreement.</li></ol>
+      text: `Hi ${first},\n\nYour resurfacing start date is reserved: ${date}.\nStatus: Reserved, pending photo review.\n${picked}\nNext steps:\n1. The owner reviews your photos.\n2. The owner calls you ${SITE.callbackWindow} to set a time for your agreement visit.\n3. ${visitLine(booking)}\n\nYou pay nothing up front. The Material Cost payment is due only after draining and surface prep are complete.\n\nAdd to Google Calendar: ${gcal}\n\n${SITE.businessName}\n${SITE.phoneDisplay}`,
+      html: wrap(`<p>Hi ${h(first)},</p><p>Your resurfacing start date is reserved: <b>${h(date)}</b>.<br>Status: Reserved, pending photo review.${pickedText ? `<br>Your pick: ${h(pickedText)}.` : ''}<br>Your price: <b>${h(quoteText(lead))}</b>. Due today: $0.</p>
+<p><b>Next steps</b></p><ol><li>The owner reviews your photos.</li><li>The owner calls you ${h(SITE.callbackWindow)} to set a time for your agreement visit.</li><li>${h(visitLine(booking))}</li></ol>
 <p>You pay nothing up front. The Material Cost payment is due only after draining and surface prep are complete.</p>
 <p><a href="${h(gcal)}">Add to Google Calendar</a>. The attached file adds the date to Apple or Outlook calendars.</p>`),
       attachments: [
@@ -115,16 +170,16 @@ export const templates = {
     const date = prettyDate(booking.slot_date);
     return {
       subject: `Your date is confirmed: ${date}`,
-      text: `Hi ${lead.name.split(' ')[0]},\n\nThe owner reviewed your photos. Your start date is confirmed: ${date}.\n\n${SITE.businessName}\n${SITE.phoneDisplay}`,
-      html: wrap(`<p>Hi ${h(lead.name.split(' ')[0])},</p><p>The owner reviewed your photos. Your start date is confirmed: <b>${h(date)}</b>.</p>`),
+      text: `Hi ${lead.name.split(' ')[0]},\n\nThe owner reviewed your photos. Your start date is confirmed: ${date}.\n\n${visitLine(booking)}\n\n${SITE.businessName}\n${SITE.phoneDisplay}`,
+      html: wrap(`<p>Hi ${h(lead.name.split(' ')[0])},</p><p>The owner reviewed your photos. Your start date is confirmed: <b>${h(date)}</b>.</p><p>${h(visitLine(booking))}</p>`),
     };
   },
   customerRescheduled(lead, booking) {
     const date = prettyDate(booking.slot_date);
     return {
       subject: `Your new start date: ${date}`,
-      text: `Hi ${lead.name.split(' ')[0]},\n\nYour start date moved to ${date}.\n\n${SITE.businessName}\n${SITE.phoneDisplay}`,
-      html: wrap(`<p>Hi ${h(lead.name.split(' ')[0])},</p><p>Your start date moved to <b>${h(date)}</b>.</p>`),
+      text: `Hi ${lead.name.split(' ')[0]},\n\nYour start date moved to ${date}.\n\n${visitLine(booking)}\n\n${SITE.businessName}\n${SITE.phoneDisplay}`,
+      html: wrap(`<p>Hi ${h(lead.name.split(' ')[0])},</p><p>Your start date moved to <b>${h(date)}</b>.</p><p>${h(visitLine(booking))}</p>`),
       attachments: [
         { filename: 'pool-resurfacing.ics', content: Buffer.from(bookingIcs({ id: booking.id, date: booking.slot_date, address: lead.address })).toString('base64') },
       ],
@@ -146,8 +201,8 @@ export const templates = {
     const area = inq.in_service_area ? '' : ' Your ZIP code is outside our usual service area, and we still review every request.';
     return {
       subject: 'We received your estimate request',
-      text: `Hi ${first},\n\nWe received your ${svc} request.${area} We contact you ${SITE.callbackWindow} by ${inq.contact_pref}.\n\nNeed us sooner: call ${SITE.phoneDisplay}.\n\n${SITE.businessName}`,
-      html: wrap(`<p>Hi ${h(first)},</p><p>We received your ${h(svc)} request.${h(area)} We contact you ${h(SITE.callbackWindow)} by ${h(inq.contact_pref)}.</p>
+      text: `Hi ${first},\n\nWe received your ${svc} request.${area} We will ${inq.contact_pref === 'email' ? 'email' : 'call'} you ${SITE.callbackWindow}.\n\nNeed us sooner: call ${SITE.phoneDisplay}.\n\n${SITE.businessName}`,
+      html: wrap(`<p>Hi ${h(first)},</p><p>We received your ${h(svc)} request.${h(area)} We will ${inq.contact_pref === 'email' ? 'email' : 'call'} you ${h(SITE.callbackWindow)}.</p>
 <p>Need us sooner: call <a href="tel:${h(SITE.phoneE164)}">${h(SITE.phoneDisplay)}</a>.</p>`),
     };
   },
@@ -155,9 +210,9 @@ export const templates = {
     const date = prettyDate(booking.slot_date);
     return {
       subject: `Reminder: your pool resurfacing starts ${date}`,
-      text: `Hi ${lead.name.split(' ')[0]},\n\nYour pool resurfacing starts ${date}.\n\nBefore we arrive:\n[PLACEHOLDER: prep steps, for example clear the deck, unlock the gate, keep pets inside]\n\nQuestions: call ${SITE.phoneDisplay}.\n\n${SITE.businessName}`,
+      text: `Hi ${lead.name.split(' ')[0]},\n\nYour pool resurfacing starts ${date}.\n\nBefore we arrive:\n- Move patio furniture, grills and planters away from the pool. Chipping out the old finish makes dust. We cover what stays, but moving it is best.\n- Leave the gate unlocked, and make sure we can use an outside water spigot and a power outlet.\n- Keep pets inside while we work.\n\nQuestions: call ${SITE.phoneDisplay}.\n\n${SITE.businessName}`,
       html: wrap(`<p>Hi ${h(lead.name.split(' ')[0])},</p><p>Your pool resurfacing starts <b>${h(date)}</b>.</p>
-<p><b>Before we arrive</b><br>[PLACEHOLDER: prep steps, for example clear the deck, unlock the gate, keep pets inside]</p>
+<p><b>Before we arrive</b></p><ul><li>Move patio furniture, grills and planters away from the pool. Chipping out the old finish makes dust. We cover what stays, but moving it is best.</li><li>Leave the gate unlocked, and make sure we can use an outside water spigot and a power outlet.</li><li>Keep pets inside while we work.</li></ul>
 <p>Questions: call <a href="tel:${h(SITE.phoneE164)}">${h(SITE.phoneDisplay)}</a>.</p>`),
     };
   },

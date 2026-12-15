@@ -4,6 +4,7 @@
 databases:
   - name: revive-pool-db
     plan: basic-256mb
+    region: ohio # must match the services, or they cannot reach it
     databaseName: pool
     user: pool
 
@@ -17,7 +18,14 @@ services:
     buildCommand: npm ci --omit=dev
     startCommand: npm start
     healthCheckPath: /healthz
+    # Customer photos live on this disk, so they survive restarts and updates.
+    disk:
+      name: uploads
+      mountPath: /var/data
+      sizeGB: 1
     envVars:
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
@@ -30,28 +38,19 @@ services:
         value: https://reviveservicesflorida.com
       - key: CANONICAL_HOST
         value: reviveservicesflorida.com
-      - key: RESEND_API_KEY
-        sync: false
-      - key: MAIL_FROM
+      # Email goes out through the business Gmail account.
+      - key: GMAIL_ADDRESS
+        value: reviveservices23@gmail.com
+      - key: GMAIL_APP_PASSWORD
         sync: false
       - key: OWNER_EMAIL
         value: reviveservices23@gmail.com
-      - key: REPLY_TO
-        sync: false
-      - key: R2_ACCOUNT_ID
-        sync: false
-      - key: R2_ACCESS_KEY_ID
-        sync: false
-      - key: R2_SECRET_ACCESS_KEY
-        sync: false
-      - key: R2_BUCKET
-        sync: false
       - key: META_PIXEL_ID
         value: '1024975880050403' # public ID, not a secret
       - key: META_CAPI_TOKEN
         sync: false
 
-  # 48-hour reminder emails. 14:00 UTC = 9:00 AM Eastern in winter.
+  # Daily reminders: customer 48 hours before the start, owner job summary before each agreement visit. 14:00 UTC = 9:00 AM Eastern in winter.
   - type: cron
     name: revive-pool-reminders
     runtime: node
@@ -65,9 +64,11 @@ services:
         value: production
       - key: DATABASE_URL
         fromDatabase: { name: revive-pool-db, property: connectionString }
-      - key: RESEND_API_KEY
+      - key: GMAIL_ADDRESS
+        value: reviveservices23@gmail.com
+      - key: GMAIL_APP_PASSWORD
         sync: false
-      - key: MAIL_FROM
-        sync: false
-      - key: REPLY_TO
-        sync: false
+      - key: OWNER_EMAIL
+        value: reviveservices23@gmail.com
+      - key: PUBLIC_URL
+        value: https://reviveservicesflorida.com

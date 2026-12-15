@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Landing page, questionnaire and booking system for the Revive Services quartz resurfacing offer.",
   "engines": {
-    "node": ">=20"
+    "node": "22.x"
   },
   "scripts": {
     "start": "node src/index.js",
@@ -21,6 +21,7 @@
     "aws4fetch": "^1.0.20",
     "fastify": "^5.2.0",
     "heic2any": "^0.0.4",
+    "nodemailer": "^6.10.1",
     "pg": "^8.13.0"
   }
 }

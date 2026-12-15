@@ -221,3 +221,12 @@ test('job photos: every image exists, has alt text and size, and carries no GPS 
   const county = (await get('/service-areas/volusia-county/')).payload;
   assert.match(county, /Recent work in Volusia County/);
 });
+
+test('every form carries the call and email consent notice and offers no text option', async () => {
+  const pages = [...SERVICES.map((s) => `/${s.slug}/estimate/`), '/pool-resurfacing-special/'];
+  for (const url of pages) {
+    const html = (await get(url)).payload;
+    assert.match(html, /agree that Revive Services[^<]* may call you at the number you gave and email you/, url);
+    assert.ok(!/value="text"/i.test(html), `${url} has no text-message option`);
+  }
+});

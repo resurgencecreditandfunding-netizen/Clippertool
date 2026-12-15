@@ -478,11 +478,11 @@ ${photos.max > 0 ? `<fieldset class="step" data-field="photos" data-type="photos
 <div class="field"><label for="address">Project address${addressRequired ? '' : ' (optional)'}</label><input id="address" name="address" autocomplete="street-address"${addressRequired ? ' required' : ''}></div>
 <div class="field"><label for="message">${h(messageLabel)}</label><textarea id="message" name="message" maxlength="2000"></textarea></div>
 <p style="font-weight:700;margin:10px 0 4px">Best way to reach you</p>
-<div class="inline">${[['call', 'Call'], ['text', 'Text'], ['email', 'Email']].map(([v, l], i) => `<label class="opt"><input type="radio" name="contactPref" value="${v}"${i === 0 ? ' checked' : ''}><span>${l}</span></label>`).join('')}</div>
+<div class="inline">${[['call', 'Call'], ['email', 'Email']].map(([v, l], i) => `<label class="opt"><input type="radio" name="contactPref" value="${v}"${i === 0 ? ' checked' : ''}><span>${l}</span></label>`).join('')}</div>
 <div class="hp" aria-hidden="true"><label for="company">Company</label><input id="company" name="company" tabindex="-1" autocomplete="off"></div>
 <p class="err" data-err></p>
 <div class="actions"><button type="submit" class="btn btn-g btn-block" data-submit>Get my free estimate</button></div>
-<p class="consent">By submitting, you agree that ${h(SITE.businessName)} may contact you by phone, text or email about your project. Message and data rates may apply. [PLACEHOLDER: have your attorney confirm this consent wording]</p>
+<p class="consent">By submitting, you agree that ${h(SITE.businessName)} may call you at the number you gave and email you about your request and our services. Consent is not a condition of purchase. You can ask us to stop at any time.</p>
 </fieldset>
 </form>
 <noscript><p class="note">This form needs JavaScript. Call <a href="${tel}">${h(SITE.phoneDisplay)}</a> or email <a href="mailto:${h(SITE.email)}">${h(SITE.email)}</a> for your estimate.</p></noscript>`;

@@ -14,7 +14,7 @@
 <meta property="og:url" content="{{CANONICAL}}">
 <link rel="preconnect" href="https://connect.facebook.net" crossorigin>
 <script>
-window.SITE={pixelId:"{{PIXEL_ID}}",phone:"{{PHONE}}",avail:{{AVAIL_JSON}}};
+window.SITE={pixelId:"{{PIXEL_ID}}",phone:"{{PHONE}}",avail:{{AVAIL_JSON}},prices:{{PRICES_JSON}}};
 !function(f){if(f.fbq)return;var n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[]}(window);
 </script>
 <style>
@@ -58,6 +58,7 @@ a{color:var(--teal-d)}
 .pic figcaption{font-size:.88rem;color:var(--muted);margin-top:6px;line-height:1.35}
 @media(max-width:759px){.gal>.pic:first-child:nth-last-child(odd){grid-column:1/-1}.gal>.pic:first-child:nth-last-child(odd) img{aspect-ratio:4/3}}
 .links{display:grid;gap:10px;margin-top:14px}
+.consent{font-size:.82rem;color:var(--muted);margin-top:10px;line-height:1.4}
 .reviews{display:grid;gap:12px;margin-top:14px}.review{margin:0;background:#fff;border:1px solid #dde3e8;border-radius:var(--r);padding:16px}.review .stars{color:#b8860b;letter-spacing:2px}.review p{margin:6px 0 8px}.review figcaption{font-size:.9rem;color:var(--muted)}.rating{font-weight:800}
 section.band{padding:34px 0;border-top:1px solid var(--line)}
 section.alt{background:var(--bg)}
@@ -136,6 +137,52 @@ footer a{color:#fff}
 @media(min-width:768px){.sticky{display:none}h1{font-size:2.4rem}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 [hidden]{display:none!important}
+
+/* Finish and tile picker */
+.mock{position:relative;height:190px;border-radius:12px;overflow:hidden;border:1px solid var(--line);margin:6px 0 8px;background:#ddd}
+.mk-coping{position:absolute;inset:0 0 auto 0;height:22px;background:linear-gradient(#e8e2d6,#d6cdbd);box-shadow:0 2px 3px rgba(0,0,0,.18);z-index:3}
+.mk-tile{position:absolute;left:0;right:0;top:22px;height:0;background-color:var(--c,#2f7fb5);background-size:cover;background-position:center;z-index:2;transition:height .25s}
+.mk-tile.on{height:34px}
+.mk-tile.img{background-size:auto 100%;background-repeat:repeat-x;background-position:0 0}
+.mk-tile.img::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(235,235,228,.9) 1.5px,transparent 1.5px);background-size:34px 100%}
+.mk-tile.img.glass{background-size:auto 200%}
+.mk-tile.img.glass::after{display:none}
+.owner{margin:18px 0 0;display:grid;gap:12px;align-items:center}
+.owner-quote{font-size:1.08rem;margin:0 0 6px}
+.owner-name{margin:0;color:var(--muted)}
+#pick .step{display:block}
+.pickdate{font-weight:700;color:var(--teal-d);margin:0 0 6px}
+.sumt{width:100%;border-collapse:collapse;margin:6px 0 10px}
+.sumt td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.sumt td:last-child{text-align:right;font-weight:700;padding-left:12px}
+.sumtot,.sumdue{display:flex;justify-content:space-between;gap:12px;font-size:1.15rem;font-weight:800;padding:10px 0}
+.sumdue{color:var(--teal-d);border-top:1px solid var(--line)}
+.owner img{width:100%;max-width:280px;height:auto;border-radius:14px}
+@media(min-width:700px){.owner{grid-template-columns:280px 1fr}}
+.mk-tile.sq{background-image:linear-gradient(90deg,rgba(255,255,255,.35) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.35) 1px,transparent 1px);background-size:11px 11px}
+.mk-finish{position:absolute;inset:22px 0 0 0;background-color:var(--c,#9fd3e6);background-size:cover;background-position:center;transition:background-color .25s}
+.mk-finish.sp{background-image:radial-gradient(rgba(255,255,255,.45) .6px,transparent 1px),radial-gradient(rgba(0,0,0,.16) .7px,transparent 1.1px),radial-gradient(rgba(255,255,255,.3) .8px,transparent 1.2px),radial-gradient(rgba(0,0,0,.1) .6px,transparent 1px);background-size:7px 9px,11px 7px,17px 13px,5px 6px;background-position:0 0,3px 5px,8px 2px,2px 3px}
+.mk-water{position:absolute;inset:44px 0 0 0;z-index:2;pointer-events:none;transition:opacity .3s;
+  background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.18) 45%,transparent 60%),linear-gradient(rgba(64,170,210,.28),rgba(10,70,110,.42));background-size:250% 100%,100% 100%;animation:mk 6s ease-in-out infinite alternate}
+.mk-water::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:rgba(255,255,255,.7)}
+.mock.dry .mk-water{opacity:0}
+@keyframes mk{from{background-position:100% 0,0 0}to{background-position:0 0,0 0}}
+@media (prefers-reduced-motion:reduce){.mk-water{animation:none}}
+.mk-label{font-weight:700;margin:0 0 8px;min-height:1.5em}
+.mk-view{display:flex;gap:8px;margin-bottom:14px}
+.mk-v{flex:1;font:inherit;font-size:.9rem;padding:8px;border-radius:99px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.mk-v[aria-pressed=true]{border-color:var(--teal);background:var(--sky);font-weight:700}
+.lbl{font-weight:700;margin:12px 0 6px}
+.sw{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.swb{font:inherit;font-size:.82rem;line-height:1.25;text-align:center;background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 6px 8px;cursor:pointer;color:var(--ink);touch-action:manipulation}
+.swb i{display:block;aspect-ratio:1;border-radius:8px;margin-bottom:6px;background-color:var(--c);background-size:cover;background-position:center;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.swb em{display:block;font-style:normal;font-size:.72rem;font-weight:700;color:var(--muted);margin-top:2px}
+.sw-more{margin-top:10px}
+.mk-all{display:block;width:100%;margin-top:10px;font:inherit;font-weight:700;padding:10px;border-radius:12px;border:2px dashed var(--line);background:#fff;color:var(--teal);cursor:pointer}
+.tile2{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:12px}
+.tile2 select{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:#fff}
+.sub{font-size:.88rem;color:var(--muted);margin:10px 0 6px}
+.swb[aria-pressed=true]{border-color:var(--teal);background:var(--sky);font-weight:700}
 </style>
 </head>
 <body>
@@ -176,11 +223,14 @@ footer a{color:#fff}
     <h2>Why dates are limited</h2>
     <p>The owner supervises and works every job in person. One crew led by the owner finishes a set number of pools each month. That is why each month has a fixed number of start dates.</p>
     <ul class="list">
-      <li>More than 20 years resurfacing pools in Central Florida.</li>
+      <li>More than 20 years in pool construction in Central Florida.</li>
       <li>A streamlined process: drain, surface prep, quartz finish, new tile if you choose it, final walk-through.</li>
       <li>The owner is on site for every job, from prep to the final walk-through.</li>
     </ul>
-    <div class="placeholder">PLACEHOLDER: owner photo and one or two sentences in the owner's own words. Confirm the process steps above match how you work.</div>
+    <figure class="owner">
+      <img src="/img/owner.webp" width="600" height="682" alt="Otis Wellon, owner of {{BUSINESS}}, at a client's pool" loading="lazy">
+      <figcaption><p class="owner-quote">"I'm Otis Wellon. I've worked in pool construction in Central Florida for over 20 years. I streamlined and simplified my process to cut out the middleman, and I pass the savings on to you."</p><p class="owner-name"><b>Otis Wellon</b>, owner</p></figcaption>
+    </figure>
   </div>
 </section>
 
@@ -223,7 +273,7 @@ footer a{color:#fff}
 <section class="band" id="reserve">
   <div class="wrap">
     <h2>Reserve your date</h2>
-    <p>Answer 8 short questions, then pick your start date.</p>
+    <p>Answer a few short questions, pick your start date, then pick your finish. You see your price before you lock it in.</p>
     <div class="q" id="q">
       <div class="progress" aria-hidden="true"><i id="bar"></i></div>
       <div class="stepcount"><button type="button" class="back" id="back" hidden>Back</button><span id="count" aria-live="polite"></span></div>
@@ -245,6 +295,14 @@ footer a{color:#fff}
         </div>
       </div>
 
+      <div class="step" data-step="spa">
+        <h3>Does your pool have an attached spa</h3>
+        <div class="opts" data-name="spa">
+          <button type="button" class="opt" data-value="no"><b>No spa</b></button>
+          <button type="button" class="opt" data-value="yes"><b>Yes, it has a spa</b><small>Adds $400, or $550 with the tile option.</small></button>
+        </div>
+      </div>
+
       <div class="step" data-step="condition">
         <h3>What does your pool surface look like now</h3>
         <div class="opts" data-name="condition">
@@ -252,21 +310,6 @@ footer a{color:#fff}
           <button type="button" class="opt" data-value="chipping"><b>Chipping or delamination</b></button>
           <button type="button" class="opt" data-value="bare"><b>Bare spots</b></button>
           <button type="button" class="opt" data-value="unsure"><b>Not sure</b></button>
-        </div>
-      </div>
-
-      <div class="step" data-step="size">
-        <h3>Approximate pool size</h3>
-        <p class="hint" style="text-align:left">Measure the longest and widest points. A rough number is fine.</p>
-        <div class="row2">
-          <div class="field"><label for="len">Length (ft)</label><input id="len" inputmode="decimal" autocomplete="off" placeholder="30"></div>
-          <div class="field"><label for="wid">Width (ft)</label><input id="wid" inputmode="decimal" autocomplete="off" placeholder="15"></div>
-        </div>
-        <p class="note" id="sizeNote" hidden></p>
-        <p class="err" id="sizeErr"></p>
-        <div class="actions">
-          <button type="button" class="btn btn-cta" id="sizeNext">Next</button>
-          <button type="button" class="btn btn-alt" id="sizeUnsure">Not sure</button>
         </div>
       </div>
 
@@ -296,6 +339,7 @@ footer a{color:#fff}
         <div class="hp" aria-hidden="true"><label for="company">Company</label><input id="company" tabindex="-1" autocomplete="off"></div>
         <p class="err" id="contactErr"></p>
         <div class="actions"><button type="button" class="btn btn-cta" id="contactNext">Next</button></div>
+        <p class="consent">By submitting, you agree that {{BUSINESS}} may call you at the number you gave and email you about your request and our services. Consent is not a condition of purchase. You can ask us to stop at any time.</p>
       </div>
 
       <div class="step" data-step="path">
@@ -305,6 +349,7 @@ footer a{color:#fff}
           <button type="button" class="opt" data-path="estimate"><b>Request an in-person estimate first</b><small>The owner calls to set a time to see your pool.</small></button>
         </div>
         <p class="err" id="submitErr"></p>
+        <p class="consent">By submitting, you agree that {{BUSINESS}} may call you at the number you gave and email you about your request and our services. Consent is not a condition of purchase. You can ask us to stop at any time.</p>
       </div>
 
       <div class="step" data-step="submitting"><p class="big" style="font-weight:700">Sending your details.</p></div>
@@ -313,15 +358,37 @@ footer a{color:#fff}
     <!-- 6. SCHEDULER -->
     <div class="q" id="sched" hidden>
       <h3 id="schedTitle">Pick your start date</h3>
-      <p class="hint" style="text-align:left">One job per date. Tap an open date, then reserve it.</p>
+      <p class="hint" style="text-align:left">One job per date. Tap an open date.</p>
       <div class="legend"><span><i style="background:#fff;border:2px solid var(--teal)"></i>Open</span><span><i style="background:#eef1f3"></i>Unavailable</span><span><i style="background:var(--bg);border:1px dashed #9fb6c2"></i>Opening soon</span></div>
       <div class="cal" id="cal" aria-live="polite"></div>
       <div id="noDates" hidden>
         <p class="note warn" id="noDatesMsg"></p>
         <div class="opts" id="otherMonths"></div>
       </div>
+      <p class="err" id="schedErr"></p>
+      <div class="actions"><button type="button" class="btn btn-cta" id="schedNext" disabled>Pick a date</button></div>
+    </div>
+
+    <!-- 6b. FINISH AND TILE -->
+    <div class="q" id="pick" hidden>
+      <p class="pickdate" id="pickDate"></p>
+      {{FINISH_PICKER}}
+      <div class="actions"><button type="button" class="btn btn-alt" id="pickBack">Change my date</button></div>
+    </div>
+
+    <!-- 6c. SUMMARY -->
+    <div class="q" id="sum" hidden>
+      <h3>Your summary</h3>
+      <table class="sumt" id="sumTable"></table>
+      <p class="note" id="sumUp" hidden>Your pick includes an upgrade. The owner gives you the difference at your visit.</p>
+      <div class="sumtot"><span>Your price</span><b id="sumTotal"></b></div>
+      <div class="sumdue"><span>Due today to lock in your date</span><b>$0</b></div>
+      <p class="hint" style="text-align:left">Nothing is due until the pool is drained and surface prep is done. You sign the service agreement at your visit, before any work starts.</p>
       <p class="err" id="bookErr"></p>
-      <div class="actions"><button type="button" class="btn btn-cta" id="bookBtn" disabled>Pick a date</button></div>
+      <div class="actions">
+        <button type="button" class="btn btn-cta" id="bookBtn">Lock in my date</button>
+        <button type="button" class="btn btn-alt" id="sumBack">Change my picks</button>
+      </div>
     </div>
 
     <!-- 7. CONFIRMATION -->
@@ -330,11 +397,12 @@ footer a{color:#fff}
         <p class="big">Your date is reserved</p>
         <p style="font-size:1.15rem;font-weight:700" id="doneDate"></p>
         <p><span class="badge">Reserved, pending photo review</span></p>
+        <p id="donePick" hidden></p>
         <h3>Next steps</h3>
         <ol class="steps">
           <li>The owner reviews your photos.</li>
-          <li>The owner calls you to confirm your date and answer your questions.</li>
-          <li>You review and sign the service agreement.</li>
+          <li>The owner calls you to set a time for your agreement visit.</li>
+          <li>The owner meets you at the pool <span id="doneVisit">3 days before your start date</span> to measure, show you the real samples and sign the service agreement. Work does not start without a signed agreement.</li>
           <li>You pay nothing until draining and surface prep are complete.</li>
         </ol>
         <p>A confirmation email is on its way.</p>
@@ -357,41 +425,69 @@ footer a{color:#fff}
   </div>
 </section>
 
-<!-- 8. FAQ: fill in every PLACEHOLDER before launch -->
+<!-- 8. FAQ -->
 <section class="band alt" id="faq">
   <div class="wrap">
     <h2>Details</h2>
     <details>
       <summary>What is included</summary>
-      <p>Both prices include quartz finish material and labor. The tile option includes new tile up to 110 linear feet.</p>
+      <p>Both prices include materials and labor:</p>
       <ul>
-        <li>Chip-out of the old surface: [PLACEHOLDER: included or not included]</li>
-        <li>Acid wash: [PLACEHOLDER: included or not included]</li>
-        <li>Permits: [PLACEHOLDER: included, not included, or not required]</li>
-        <li>Refill water: [PLACEHOLDER: paid by the homeowner or included]</li>
-        <li>Startup chemicals: [PLACEHOLDER: included or not included]</li>
+        <li>Draining the pool</li>
+        <li>Chipping out the loose, hollow and damaged areas of the old finish</li>
+        <li>The bonding agent</li>
+        <li>Your quartz finish</li>
+        <li>An acid wash the same day to expose the finish, then we start filling the pool</li>
+        <li>With the tile option: removing the old tile and installing the tile you pick, up to 110 linear feet</li>
       </ul>
+      <p>The pool refills from your hose, so the water is on your water bill.</p>
+      <p>This is a resurfacing offer. Pool startup and startup chemicals are not included. You can add them for $250 on pools up to 450 sq ft. Larger pools are quoted at your visit.</p>
+    </details>
+    <details>
+      <summary>Pools with a spa</summary>
+      <p>An attached spa adds $400 with resurfacing only, or $550 with the tile option. The $550 covers the spa's tile too, glass tile included.</p>
     </details>
     <details>
       <summary>Pools larger than 450 sq ft</summary>
-      <p>The $3,999 and $5,599 prices cover pools up to 450 sq ft of surface. For a larger pool, the owner reviews your photos and gives you the price for the extra area before you sign anything. [PLACEHOLDER: price per extra sq ft, if you publish one]</p>
+      <p>The $3,999 and $5,599 prices cover pools up to 450 sq ft of surface. For a larger pool, the owner reviews your photos and gives you the price for the extra area before you sign anything.</p>
     </details>
     <details>
       <summary>Tile beyond 110 linear feet</summary>
-      <p>The tile option covers up to 110 linear feet. The owner quotes any extra tile before you sign. [PLACEHOLDER: price per extra linear foot, if you publish one]</p>
+      <p>The tile option covers up to 110 linear feet. The owner quotes any extra tile before you sign.</p>
+    </details>
+    <details>
+      <summary>Finish choices and warranty</summary>
+      <p>Both prices include a Florida Gem Stucco quartz finish on a white base: Sky Blue, Double Sky Blue, Blue Gem, Aqua Clear, Aqua Gem, White Gem, Bone Gem or French Silver. Tinted base finishes such as Azure, Hawaiian, Emerald Sea and Lagoon are an upgrade. The owner gives you the difference at your agreement visit.</p>
+      <p>The tile option includes the 6 x 6 tile you pick, glossy or matte. Glass tile is an upgrade, and the owner gives you the difference at your agreement visit.</p>
+      <p>Warranty: 20-year manufacturer material warranty on the finish, plus our 1-year labor warranty.</p>
+    </details>
+    <details>
+      <summary>Before we arrive</summary>
+      <ul>
+        <li>Move patio furniture, grills and planters away from the pool. Chipping out the old finish makes dust. We cover what stays, but moving it is best.</li>
+        <li>Leave the gate unlocked, and make sure we can use an outside water spigot and a power outlet.</li>
+        <li>Keep pets inside while we work.</li>
+      </ul>
     </details>
     <details>
       <summary>How long the job takes</summary>
-      <p>[PLACEHOLDER: number] working days from drain to refill. Rain and cure time can add days. The owner tells you the plan for your pool on the confirmation call.</p>
+      <p>Up to 7 working days from drain to refill with new tile, and less for resurfacing only. We work most Saturdays. Steady rain can add 2 to 3 days.</p>
+      <ol>
+        <li>We drain the pool. With the tile option, we remove the old tile.</li>
+        <li>Surface prep: we find and repair loose, hollow and damaged areas in the old finish.</li>
+        <li>We apply the bonding agent, a 2 to 3 hour job, and let it cure for 24 hours.</li>
+        <li>In one day, 4 to 6 hours: we apply the new finish, acid wash it to expose the quartz, and start filling the pool.</li>
+      </ol>
     </details>
     <details>
       <summary>When you pay</summary>
       <ol>
         <li>Reserve your date: $0.</li>
-        <li>Material Cost: due only after draining and surface prep are complete. [PLACEHOLDER: amount or percentage]</li>
-        <li>Balance: [PLACEHOLDER: when the balance is due, for example on completion]</li>
+        <li>Sign the service agreement at your visit: $0.</li>
+        <li>Materials: due after the pool is drained and surface prep is done. This covers the finish and the bonding agent.</li>
+        <li>Balance: due on resurfacing day, when we start filling the pool.</li>
       </ol>
-      <p>The service agreement lists every milestone. You sign it before work starts.</p>
+      <p>The bonding agent is the first thing the manufacturer checks on a warranty claim, so it goes on every pool. The service agreement lists every payment, and you sign it before work starts.</p>
     </details>
     <details>
       <summary>What happens after you reserve</summary>
@@ -410,7 +506,7 @@ footer a{color:#fff}
   <div class="wrap">
     <p><b>{{BUSINESS}}</b>{{LICENSE_LINE}}<br><a href="tel:{{PHONE_E164}}">{{PHONE}}</a></p>
     <p>Promotion runs January to March 2027 for start dates in that window. Pricing applies to pools up to 450 sq ft and tile up to 110 linear feet. Final terms are in the service agreement.</p>
-    <p>We use your details only to contact you about your pool. [PLACEHOLDER: link to your privacy policy]</p>
+    <p>We use your details only to contact you about your pool. <a href="/privacy/">Privacy policy</a></p>
   </div>
 </footer>
 

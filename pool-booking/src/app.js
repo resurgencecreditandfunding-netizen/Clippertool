@@ -17,7 +17,11 @@ import { fbcFromClick } from './meta.js';
 import { bookingIcs, googleCalendarUrl } from './ics.js';
 import { buildSite } from './site/index.js';
 import { pic, gallery, reviewsHtml } from './site/render.js';
+import { finishPicker } from './site/picker.js';
 import { OFFER_HERO, SIGN_PHOTOS } from '../config/projects.js';
+import { FINISHES, TILES, finishName, tileName } from '../config/finishes.js';
+import { PRICES, quote, quoteText } from './pricing.js';
+import { visitBy } from './schedule.js';
 import { validateInquiry, inquiryRows, INQUIRY_STATUSES, serviceNames } from './inquiries.js';
 import {
   CONDITION_LABELS, OPTION_LABELS, STATUS_LABELS, escapeHtml, hmac, prettyDate, randomToken, safeEqual, todayIn,
@@ -135,11 +139,13 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
       .replaceAll('{{SITE_URL}}', escapeHtml(publicUrl))
       .replaceAll('{{CANONICAL}}', escapeHtml(`${publicUrl}/pool-resurfacing-special/`))
       .replace('{{REVIEWS}}', reviewsHtml())
+      .replace('{{FINISH_PICKER}}', finishPicker())
       .replace('{{SIGN_GALLERY}}', gallery(SIGN_PHOTOS['pool-renovation']))
       .replaceAll('{{GOOGLE_REVIEWS}}', escapeHtml(SITE.googleReviews))
       .replaceAll('{{GOOGLE_WRITE_REVIEW}}', escapeHtml(SITE.googleWriteReview))
       .replace('{{OFFER_HERO}}', OFFER_HERO.map(([k, label], i) => `<figure>${pic(k, { eager: i === 0, caption: false, sizes: '(min-width:700px) 330px, 46vw' }).replace(/^<figure class="pic">|<\/figure>$/g, '')}<figcaption>${escapeHtml(label)}</figcaption></figure>`).join(''))
-      .replaceAll('{{AVAIL_JSON}}', JSON.stringify(avail).replace(/</g, '\\u003c'));
+      .replaceAll('{{AVAIL_JSON}}', JSON.stringify(avail).replace(/</g, '\\u003c'))
+      .replaceAll('{{PRICES_JSON}}', JSON.stringify(PRICES));
     for (const a of avail) html = html.replaceAll(`{{AVAIL:${a.month}}}`, escapeHtml(line(a)));
     pageCache = { at: Date.now(), html };
     return html;
@@ -230,10 +236,8 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
     if (!isPromoMonth(b.month)) errs.push('month');
     if (!OPTION_LABELS[b.option]) errs.push('option');
     if (!CONDITION_LABELS[b.condition]) errs.push('condition');
-    const unknown = Boolean(b.poolSizeUnknown);
-    const L = Number(b.poolLength);
-    const W = Number(b.poolWidth);
-    if (!unknown && !(L >= 5 && L <= 120 && W >= 5 && W <= 80)) errs.push('poolSize');
+    // Finish and tile are picked after the date, at booking. Pool size comes from the photos.
+    const unknown = true, L = null, W = null;
     if (!/^\d{5}$/.test(String(b.zip || ''))) errs.push('zip');
     if (!Array.isArray(b.photos) || b.photos.length < 3 || b.photos.length > 5 || !b.photos.every((k) => PHOTO_KEY.test(k))) errs.push('photos');
     if (String(b.name || '').trim().length < 2) errs.push('name');
@@ -270,12 +274,13 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
     const eventId = `lead.${id}`;
     const { rows } = await db.query(
       `insert into leads (id, token, month, option, condition, pool_length, pool_width, pool_size_unknown, zip, county,
-        in_service_area, photos, name, phone, email, address, wants_estimate, utm, meta)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19) returning *`,
+        in_service_area, photos, name, phone, email, address, wants_estimate, utm, meta, finish, tile, tile2, spa)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23) returning *`,
       [id, token, b.month, b.option, b.condition, unknown ? null : L, unknown ? null : W, unknown, b.zip, zip.county,
         zip.inArea, JSON.stringify(b.photos), b.name.trim(), b.phone.trim(), b.email.trim().toLowerCase(), b.address.trim(),
         Boolean(b.wantsEstimate) || !zip.inArea, JSON.stringify(utm),
-        JSON.stringify({ ip: m.ip, ua: m.ua, fbp: m.fbp, fbc: m.fbc, leadEventId: eventId })],
+        JSON.stringify({ ip: m.ip, ua: m.ua, fbp: m.fbp, fbc: m.fbc, leadEventId: eventId }),
+        null, null, null, b.spa === true],
     );
     const lead = rows[0];
 
@@ -297,9 +302,22 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
   app.post('/api/bookings', async (req, reply) => {
     if (!bookLimit(req.ip)) return reply.code(429).send({ error: 'rate_limited', message: 'Too many requests. Wait a few minutes.' });
     const b = req.body || {};
+    // The finish and tile are picked after the date, and sent with the booking.
+    const pre = (await db.query('select option from leads where id = $1', [String(b.leadId || '')]).catch(() => ({ rows: [] }))).rows[0];
+    if (pre) {
+      const errs = [];
+      if (!FINISHES.some((f) => f.key === b.finish)) errs.push('finish');
+      if (pre.option === 'resurface_tile' && !TILES.some((t) => t.key === b.tile)) errs.push('tile');
+      if (errs.length) return reply.code(400).send({ error: 'invalid', fields: errs, message: 'Pick your finish' + (errs.includes('tile') ? ' and tile' : '') + '.' });
+    }
     const booking = await reserveSlot(db, { leadId: b.leadId, token: b.token, date: b.date, today: today() });
     invalidatePage();
-    const lead = (await db.query('select * from leads where id = $1', [booking.lead_id])).rows[0];
+    const withTile = pre?.option === 'resurface_tile';
+    const lead = (await db.query('update leads set finish = $2, tile = $3, tile2 = $4 where id = $1 returning *', [
+      booking.lead_id, b.finish,
+      withTile ? b.tile : null,
+      withTile && b.tile2 !== b.tile && TILES.some((t) => t.key === b.tile2) ? b.tile2 : null,
+    ])).rows[0];
     const m = reqMeta(req, b);
     const eventId = `schedule.${booking.id}`;
     await Promise.allSettled([
@@ -312,7 +330,8 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
       }),
     ]);
     return {
-      booking: { id: booking.id, date: booking.slot_date, prettyDate: prettyDate(booking.slot_date), status: booking.status, statusLabel: STATUS_LABELS[booking.status] },
+      booking: { id: booking.id, date: booking.slot_date, prettyDate: prettyDate(booking.slot_date), visitBy: prettyDate(visitBy(booking.slot_date)), status: booking.status, statusLabel: STATUS_LABELS[booking.status] },
+      quote: quote(lead),
       eventId,
       icsUrl: `/api/bookings/${booking.id}/ics?token=${encodeURIComponent(b.token)}`,
       googleUrl: googleCalendarUrl({ date: booking.slot_date, address: lead.address }),
@@ -478,6 +497,7 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
           answers: answerRows(r),
           photoUrls: r.photos.map((k) => signPhoto(k, 24 * 3600, false)),
           statusLabel: r.booking_status ? STATUS_LABELS[r.booking_status] : null,
+          visitBy: r.slot_date && r.booking_status !== 'released' ? prettyDate(visitBy(r.slot_date)) : null,
         })),
       };
     });
@@ -545,11 +565,11 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
     admin.get('/api/admin/export.csv', async (req, reply) => {
       const { rows } = await db.query(leadsQuery);
       const cols = ['created_at', 'name', 'phone', 'email', 'address', 'zip', 'county', 'in_service_area', 'month', 'option', 'condition',
-        'pool_length', 'pool_width', 'pool_size_unknown', 'wants_estimate', 'slot_date', 'booking_status', ...UTM_KEYS, 'photo_links', 'admin_notes'];
+        'price', 'spa', 'wants_estimate', 'finish', 'tile', 'tile2', 'slot_date', 'visit_by', 'booking_status', ...UTM_KEYS, 'photo_links', 'admin_notes'];
       const cell = csvCell;
       const lines = [cols.join(',')];
       for (const r of rows) {
-        const rec = { ...r, ...r.utm, photo_links: r.photos.map((k) => signPhoto(k, 30 * 24 * 3600)).join(' ') };
+        const rec = { ...r, ...r.utm, finish: finishName(r.finish), tile: tileName(r.tile, '', true), tile2: tileName(r.tile2, '', true), price: quoteText(r), visit_by: r.slot_date && r.booking_status !== 'released' ? visitBy(r.slot_date) : '', photo_links: r.photos.map((k) => signPhoto(k, 30 * 24 * 3600)).join(' ') };
         lines.push(cols.map((c) => cell(rec[c])).join(','));
       }
       return reply.type('text/csv; charset=utf-8')

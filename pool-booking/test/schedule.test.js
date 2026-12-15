@@ -119,7 +119,9 @@ test('booked and blocked days look identical to visitors', () => {
 test('minimum notice makes near dates unavailable', () => {
   const v = buildMonth('2027-02', { ...OPEN_ALL, pattern: 2, minLeadDays: 3 }, { today: '2027-02-01' });
   assert.equal(dayStatus(v, '2027-02-02'), 'unavailable');
-  assert.equal(dayStatus(v, '2027-02-04'), 'open');
+  // Never under 5 days, so the agreement visit fits before the start date.
+  assert.equal(dayStatus(v, '2027-02-04'), 'unavailable');
+  assert.equal(dayStatus(v, '2027-02-09'), 'open');
 });
 
 test('phased release shows only the next N weeks', () => {
@@ -174,4 +176,16 @@ test('soon status takes priority over blocked and booked in unreleased weeks', (
   });
   assert.equal(dayStatus(v, '2027-03-30'), 'soon');
   assert.equal(dayStatus(v, '2027-03-25'), 'soon');
+});
+
+test('agreement visit deadline is 3 days before the start, never on a Sunday', async () => {
+  const { visitBy } = await import('../src/schedule.js');
+  assert.equal(visitBy('2027-01-14'), '2027-01-11'); // Thursday -> Monday
+  assert.equal(visitBy('2027-01-12'), '2027-01-09'); // Tuesday -> Saturday
+  assert.equal(visitBy('2027-01-13'), '2027-01-09'); // Wednesday -> Sunday, moved to Saturday
+});
+
+test('special order tiles stay within the cap', async () => {
+  const { TILES, SPECIAL_ORDER_MAX } = await import('../config/finishes.js');
+  assert.ok(TILES.filter((t) => t.special).length <= SPECIAL_ORDER_MAX);
 });

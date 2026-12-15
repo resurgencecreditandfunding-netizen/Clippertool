@@ -55,11 +55,11 @@ export const SERVICES = [
       ['Refill and walk-through', 'We walk the finished pool with you before we leave.'],
     ],
     faqs: [
-      ['How long does pool resurfacing take?', '[PLACEHOLDER: number] working days from drain to refill for most pools. Weather and cure time can add days. You get the plan for your pool with your quote.'],
+      ['How long does pool resurfacing take?', 'Up to 7 working days from drain to refill with new tile, and less for resurfacing only. We work most Saturdays. Steady rain can add 2 to 3 days. The finish itself goes on in one day, after the bonding agent cures for 24 hours.'],
       ['How often does a pool need resurfacing?', 'Most plaster finishes need resurfacing every 7 to 12 years. Quartz finishes usually last longer. Water chemistry and use change the timeline.'],
       ['Can you resurface a pool without replacing the tile?', 'Yes. You can resurface only, or add new tile in the same project. Doing both at once avoids draining the pool twice.'],
       ['Do I need to be home during the work?', 'No. We need gate access, water and power. We tell you before we arrive and when each stage is done.'],
-      ['When do I pay?', 'Payment milestones are written in the service agreement. [PLACEHOLDER: describe your standard pool payment schedule]'],
+      ['When do I pay?', 'Nothing is due when you sign. Materials are due after the pool is drained and surface prep is done, and the balance is due on resurfacing day, when we start filling the pool. Every payment is written in the service agreement.'],
     ],
     form: {
       heading: 'Get a free pool renovation estimate',

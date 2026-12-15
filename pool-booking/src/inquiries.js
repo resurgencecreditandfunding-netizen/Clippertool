@@ -30,7 +30,7 @@ export function validateInquiry(b) {
   const addressRequired = b.service !== 'general';
   if (addressRequired && String(b.address || '').trim().length < 5) errs.push('address');
   if (String(b.message || '').length > 2000) errs.push('message');
-  const contactPref = ['call', 'text', 'email'].includes(b.contactPref) ? b.contactPref : 'call';
+  const contactPref = ['call', 'email'].includes(b.contactPref) ? b.contactPref : 'call';
   return { errs, svc, answers, photos: ph, contactPref };
 }
 
