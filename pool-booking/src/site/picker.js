@@ -36,6 +36,11 @@ export function finishPicker() {
           <p class="lbl">Tile</p>
           ${group(TILES, 'tile', 'Included: 6 x 6 porcelain tile', 'Glass tile: extra cost, quoted at your visit', TILES_SHOWN)}
           ${TILES.some((t) => t.extra) ? '' : '<p class="sub">Glass tile is also available at extra cost. Ask at your visit.</p>'}
+          <div class="tile2" id="tile2Box" hidden>
+            <label class="lbl" for="tile2">Second choice tile (recommended)</label>
+            <p class="sub">This tile is imported, and tariffs and shipping delays can change what is in stock by your start date. If your first pick is not available, we tell you before ordering and use your second choice.</p>
+            <select id="tile2"><option value="">No second choice</option>${TILES.map((t) => `<option value="${h(t.key)}">${h(t.name)}${t.extra ? ' (extra cost)' : ''}</option>`).join('')}</select>
+          </div>
         </div>
         <p class="hint" style="text-align:left">Florida Gem Stucco quartz finishes: 20-year manufacturer material warranty, plus our 1-year labor warranty. Screens show color differently. The owner brings the real samples to your agreement visit, and you can change your pick until then.</p>
         <p class="err" id="finishErr"></p>

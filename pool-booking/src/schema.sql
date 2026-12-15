@@ -72,3 +72,4 @@ create index if not exists inquiries_created_idx on inquiries (created_at desc);
 -- Finish and tile picked on the resurfacing special.
 alter table leads add column if not exists finish text;
 alter table leads add column if not exists tile text;
+alter table leads add column if not exists tile2 text;

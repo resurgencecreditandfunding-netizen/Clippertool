@@ -66,7 +66,7 @@ export function answerRows(lead) {
     ['Month', monthLabel(lead.month)],
     ['Option', OPTION_LABELS[lead.option] || lead.option],
     ['Finish', finishName(lead.finish) || 'Not picked'],
-    ...(lead.option === 'resurface_tile' ? [['Tile', tileName(lead.tile) || 'Not picked']] : []),
+    ...(lead.option === 'resurface_tile' ? [['Tile', tileName(lead.tile) || 'Not picked'], ['Second choice tile', tileName(lead.tile2) || 'None']] : []),
     ['Condition', CONDITION_LABELS[lead.condition] || lead.condition],
     ['Pool size', poolSize(lead)],
     ['ZIP', `${lead.zip}${lead.county ? ` (${lead.county} County)` : ''}${lead.in_service_area ? '' : ' OUTSIDE SERVICE AREA'}`],
@@ -82,7 +82,8 @@ export function answerRows(lead) {
 // "Light blue quartz with Blue glass mosaic tile"
 export const selectionText = (lead) =>
   [finishName(lead.finish), lead.option === 'resurface_tile' ? tileName(lead.tile, ' tile') : '']
-    .filter(Boolean).join(' with ');
+    .filter(Boolean).join(' with ')
+  + (lead.option === 'resurface_tile' && lead.tile2 ? ` (second choice tile: ${tileName(lead.tile2)})` : '');
 
 const visitLine = (booking) =>
   `The owner meets you at the pool on or before ${prettyDate(visitBy(booking.slot_date))} to measure, confirm your finish and sign the service agreement. Work does not start without a signed agreement.`;

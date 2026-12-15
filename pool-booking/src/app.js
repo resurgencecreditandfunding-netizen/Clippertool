@@ -276,13 +276,14 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
     const eventId = `lead.${id}`;
     const { rows } = await db.query(
       `insert into leads (id, token, month, option, condition, pool_length, pool_width, pool_size_unknown, zip, county,
-        in_service_area, photos, name, phone, email, address, wants_estimate, utm, meta, finish, tile)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21) returning *`,
+        in_service_area, photos, name, phone, email, address, wants_estimate, utm, meta, finish, tile, tile2)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22) returning *`,
       [id, token, b.month, b.option, b.condition, unknown ? null : L, unknown ? null : W, unknown, b.zip, zip.county,
         zip.inArea, JSON.stringify(b.photos), b.name.trim(), b.phone.trim(), b.email.trim().toLowerCase(), b.address.trim(),
         Boolean(b.wantsEstimate) || !zip.inArea, JSON.stringify(utm),
         JSON.stringify({ ip: m.ip, ua: m.ua, fbp: m.fbp, fbc: m.fbc, leadEventId: eventId }),
-        b.finish, b.option === 'resurface_tile' ? b.tile : null],
+        b.finish, b.option === 'resurface_tile' ? b.tile : null,
+        b.option === 'resurface_tile' && b.tile2 !== b.tile && TILES.some((t) => t.key === b.tile2) ? b.tile2 : null],
     );
     const lead = rows[0];
 
@@ -553,11 +554,11 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
     admin.get('/api/admin/export.csv', async (req, reply) => {
       const { rows } = await db.query(leadsQuery);
       const cols = ['created_at', 'name', 'phone', 'email', 'address', 'zip', 'county', 'in_service_area', 'month', 'option', 'condition',
-        'pool_length', 'pool_width', 'pool_size_unknown', 'wants_estimate', 'finish', 'tile', 'slot_date', 'visit_by', 'booking_status', ...UTM_KEYS, 'photo_links', 'admin_notes'];
+        'pool_length', 'pool_width', 'pool_size_unknown', 'wants_estimate', 'finish', 'tile', 'tile2', 'slot_date', 'visit_by', 'booking_status', ...UTM_KEYS, 'photo_links', 'admin_notes'];
       const cell = csvCell;
       const lines = [cols.join(',')];
       for (const r of rows) {
-        const rec = { ...r, ...r.utm, finish: finishName(r.finish), tile: tileName(r.tile), visit_by: r.slot_date && r.booking_status !== 'released' ? visitBy(r.slot_date) : '', photo_links: r.photos.map((k) => signPhoto(k, 30 * 24 * 3600)).join(' ') };
+        const rec = { ...r, ...r.utm, finish: finishName(r.finish), tile: tileName(r.tile), tile2: tileName(r.tile2), visit_by: r.slot_date && r.booking_status !== 'released' ? visitBy(r.slot_date) : '', photo_links: r.photos.map((k) => signPhoto(k, 30 * 24 * 3600)).join(' ') };
         lines.push(cols.map((c) => cell(rec[c])).join(','));
       }
       return reply.type('text/csv; charset=utf-8')

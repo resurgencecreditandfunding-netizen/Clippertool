@@ -127,7 +127,7 @@
   function pickedBtn(kind) { return state.a[kind] ? $('[data-' + kind + '="' + state.a[kind] + '"]') : null; }
   function setupFinish() {
     var t = withTile();
-    if (!t) delete state.a.tile;
+    if (!t) { delete state.a.tile; delete state.a.tile2; }
     $('#finishTitle').textContent = t ? 'Pick your finish and tile' : 'Pick your finish';
     $('#tilePick').hidden = !t;
     renderFinish();
@@ -141,6 +141,11 @@
     paint($('#mkFinish'), f, 'sp');
     paint($('#mkTile'), t, 'sq');
     $('#mkTile').classList.toggle('on', withTile());
+    // Second choice: any tile but the first pick.
+    if (state.a.tile2 && state.a.tile2 === state.a.tile) delete state.a.tile2;
+    $('#tile2Box').hidden = !t;
+    $$('#tile2 option').forEach(function (o) { o.disabled = Boolean(o.value) && o.value === state.a.tile; });
+    $('#tile2').value = state.a.tile2 || '';
     var parts = [];
     if (f) parts.push(f.getAttribute('data-label'));
     if (t) parts.push(t.getAttribute('data-label'));
@@ -154,6 +159,10 @@
   });
   $$('[data-tile]').forEach(function (b) {
     b.addEventListener('click', function () { state.a.tile = b.getAttribute('data-tile'); renderFinish(); save(); });
+  });
+  $('#tile2').addEventListener('change', function () {
+    if (this.value) state.a.tile2 = this.value; else delete state.a.tile2;
+    save();
   });
   $$('.mk-v').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -304,7 +313,7 @@
     var a = state.a;
     $$('.step', q).forEach(function (el) { el.classList.toggle('on', el.getAttribute('data-step') === 'submitting'); });
     post('/api/leads', {
-      month: a.month, option: a.option, condition: a.condition, finish: a.finish, tile: a.tile,
+      month: a.month, option: a.option, condition: a.condition, finish: a.finish, tile: a.tile, tile2: a.tile2,
       poolLength: a.poolLength, poolWidth: a.poolWidth, poolSizeUnknown: Boolean(a.poolSizeUnknown),
       zip: a.zip, photos: state.photos.filter(function (p) { return p.key; }).map(function (p) { return p.key; }),
       name: a.name, phone: a.phone, email: a.email, address: a.address,
@@ -432,7 +441,8 @@
       $('#doneDate').textContent = state.booking.booking.prettyDate;
       if (state.booking.booking.visitBy) $('#doneVisit').textContent = 'on or before ' + state.booking.booking.visitBy;
       var lab = $('#mkLabel').textContent;
-      if (state.a.finish && lab) { $('#donePick').hidden = false; $('#donePick').textContent = 'Your pick: ' + lab; }
+      var t2 = state.a.tile2 && $('#tile2 option[value="' + state.a.tile2 + '"]');
+      if (state.a.finish && lab) { $('#donePick').hidden = false; $('#donePick').textContent = 'Your pick: ' + lab + (t2 ? ' (second choice tile: ' + t2.textContent + ')' : ''); }
       $('#icsLink').href = state.booking.icsUrl;
       $('#gcalLink').href = state.booking.googleUrl;
     }
