@@ -15,8 +15,9 @@ import { CONDITION_LABELS, OPTION_LABELS, STATUS_LABELS, escapeHtml as h, pretty
 export function createMailer(env = process.env, { fetchImpl = fetch, log = console, transport } = {}) {
   const outbox = [];
   const gmail = env.GMAIL_ADDRESS && env.GMAIL_APP_PASSWORD
-    ? transport || nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: env.GMAIL_ADDRESS, pass: env.GMAIL_APP_PASSWORD.replace(/\s+/g, '') } })
+    ? transport || nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, connectionTimeout: 15000, greetingTimeout: 15000, socketTimeout: 30000, auth: { user: env.GMAIL_ADDRESS, pass: env.GMAIL_APP_PASSWORD.replace(/\s+/g, '') } })
     : null;
+  log.info?.(gmail ? `Email: sending through Gmail as ${env.GMAIL_ADDRESS}` : env.RESEND_API_KEY ? 'Email: sending through Resend' : 'Email: NOT CONFIGURED, messages are only printed to this log');
   return {
     outbox, // kept for tests
     async send({ to, subject, text, html, attachments }) {
@@ -33,6 +34,7 @@ export function createMailer(env = process.env, { fetchImpl = fetch, log = conso
             replyTo: env.REPLY_TO || undefined,
             attachments: (attachments || []).map((a) => ({ filename: a.filename, content: Buffer.from(a.content, 'base64') })),
           });
+          log.info?.(`Email sent: "${subject}"`);
           return { ok: true };
         } catch (err) {
           log.error?.(`Gmail send failed: ${err.message}`);

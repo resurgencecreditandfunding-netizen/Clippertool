@@ -26,7 +26,8 @@ test('without credentials, email is only logged', async () => {
   const lines = [];
   const mailer = createMailer({}, { log: { info: (m) => lines.push(m) } });
   assert.deepEqual(await mailer.send({ to: 'a@x.com', subject: 's', text: 't' }), { skipped: true });
-  assert.equal(lines.length, 1);
+  assert.equal(lines.length, 2);
+  assert.match(lines[0], /NOT CONFIGURED/);
 });
 
 test('supplier codes show to the owner only', async () => {
