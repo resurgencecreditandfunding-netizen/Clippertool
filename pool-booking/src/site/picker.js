@@ -32,7 +32,8 @@ export function finishPicker() {
         ${group(FINISHES, 'finish', 'Included in your price: white base quartz', 'Tinted base quartz: extra cost, quoted at your visit')}
         <div id="tilePick" hidden>
           <p class="lbl">Tile</p>
-          ${group(TILES, 'tile', 'Included: 6 x 6 tile, glossy or matte', 'Glass tile: extra cost, quoted at your visit')}
+          ${group(TILES, 'tile', 'Included: 6 x 6 porcelain tile', 'Glass tile: extra cost, quoted at your visit')}
+          ${TILES.some((t) => t.extra) ? '' : '<p class="sub">Glass tile is also available at extra cost. Ask at your visit.</p>'}
         </div>
         <p class="hint" style="text-align:left">Florida Gem Stucco quartz finishes: 20-year manufacturer material warranty, plus our 1-year labor warranty. Screens show color differently. The owner brings the real samples to your agreement visit, and you can change your pick until then.</p>
         <p class="err" id="finishErr"></p>

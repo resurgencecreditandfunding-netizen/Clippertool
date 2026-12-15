@@ -24,7 +24,7 @@ async function uploadPhotos(n = 3) {
 }
 
 const leadBody = (photos, over = {}) => ({
-  month: '2027-03', option: 'resurface_tile', finish: 'fg-sky-blue', tile: 't-glass', condition: 'chipping', poolLength: 30, poolWidth: 15, poolSizeUnknown: false,
+  month: '2027-03', option: 'resurface_tile', finish: 'fg-sky-blue', tile: 'ts-deep-water', condition: 'chipping', poolLength: 30, poolWidth: 15, poolSizeUnknown: false,
   zip: '32789', photos, name: 'Jane Q Doe', phone: '(407) 555-0100', email: 'Jane@Example.com', address: '100 Park Ave, Winter Park',
   wantsEstimate: false, utm: { utm_source: 'facebook', utm_campaign: 'q1-resurface', fbclid: 'ABC' }, fbclidAt: 1700000000000,
   pageUrl: 'https://pool.example.com/?utm_source=facebook', ...over,
@@ -60,7 +60,7 @@ test('full booking flow: photos, lead, schedule, emails, CAPI dedup ids, ICS', a
   assert.match(owner.subject, /NEW LEAD: Jane Q Doe/);
   assert.match(owner.text, /Quartz resurfacing plus new tile/);
   assert.match(owner.text, /Finish: Sky Blue/);
-  assert.match(owner.text, /Tile: Glass mosaic \(extra cost\)/);
+  assert.match(owner.text, /Tile: Deep Water/);
   assert.equal((owner.text.match(/https:\/\/pool\.example\.com\/p\/uploads\//g) || []).length, 3);
 
   // Lead event: same id the browser uses, hashed user data, fbp/fbc.
@@ -85,7 +85,7 @@ test('full booking flow: photos, lead, schedule, emails, CAPI dedup ids, ICS', a
   const cust = ctx.mailer.outbox.find((m) => m.to === 'jane@example.com');
   assert.match(cust.subject, /Your date is reserved/);
   assert.equal(cust.attachments[0].filename, 'pool-resurfacing.ics');
-  assert.match(cust.text, /Your pick: Sky Blue with Glass mosaic tile \(extra cost\)/);
+  assert.match(cust.text, /Your pick: Sky Blue with Deep Water tile/);
   // Agreement visit deadline: 3 days before the start date, never a Sunday.
   const due = new Date(date + 'T00:00:00Z'); due.setUTCDate(due.getUTCDate() - 3);
   if (due.getUTCDay() === 0) due.setUTCDate(due.getUTCDate() - 1);

@@ -13,7 +13,7 @@
 //
 // Finishes: Florida Gem Stucco quartz finishes. Swatch photos from the
 // manufacturer's color chart, cropped into public/img/finishes/.
-// Tiles: TEMPORARY stand-ins until the Tile Supply (Winter Park) photos arrive.
+// Tiles: 6 x 6 porcelain from Tile Supply Inc. (Winter Park), cropped from their catalog.
 
 export const VISIT_DAYS_BEFORE = 3; // the agreement is signed in person this many days before the start date
 
@@ -35,10 +35,19 @@ export const FINISHES = [
 ];
 
 export const TILES = [
-  { key: 't-blue-gloss', name: '6 x 6 blue, glossy', swatch: '#2f7fb5', img: null },
-  { key: 't-blue-matte', name: '6 x 6 blue, matte', swatch: '#3d7ea6', img: null },
-  { key: 't-gray-matte', name: '6 x 6 gray, matte', swatch: '#7d8388', img: null },
-  { key: 't-glass', name: 'Glass mosaic', swatch: '#4fb3b0', img: null, extra: true },
+  // 6 x 6 porcelain from Tile Supply (Winter Park): included in the tile option.
+  { key: 'ts-deep-water', name: 'Deep Water', swatch: '#091953', img: 'ts-deep-water.webp' },
+  { key: 'ts-atlantico', name: 'Atlantico', swatch: '#081655', img: 'ts-atlantico.webp' },
+  { key: 'ts-star-orion', name: 'Star Orion', swatch: '#143442', img: 'ts-star-orion.webp' },
+  { key: 'ts-ay-620', name: 'AY-620', swatch: '#153a54', img: 'ts-ay-620.webp' },
+  { key: 'ts-ay-621', name: 'AY-621', swatch: '#1a5460', img: 'ts-ay-621.webp' },
+  { key: 'ts-ay-622', name: 'AY-622', swatch: '#254341', img: 'ts-ay-622.webp' },
+  { key: 'ts-ay-623', name: 'AY-623', swatch: '#4c585f', img: 'ts-ay-623.webp' },
+  { key: 'ts-ay-624', name: 'AY-624', swatch: '#4c6275', img: 'ts-ay-624.webp' },
+  { key: 'ts-bb-646', name: 'BB-646', swatch: '#334e60', img: 'ts-bb-646.webp' },
+  { key: 'ts-bb-647', name: 'BB-647', swatch: '#1b3541', img: 'ts-bb-647.webp' },
+  { key: 'ts-bb-648', name: 'BB-648', swatch: '#2c3531', img: 'ts-bb-648.webp' },
+  // Glass tile is extra cost. Add entries here with `extra: true` once you have photos.
 ];
 
 const label = (x, suffix = '') => (x ? x.name + suffix + (x.extra ? ' (extra cost)' : '') : '');

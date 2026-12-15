@@ -122,6 +122,7 @@
     el.style.setProperty('--c', btn ? btn.getAttribute('data-c') : '');
     el.style.backgroundImage = img ? 'url(' + img + ')' : '';
     el.classList.toggle(plainClass, Boolean(btn) && !img);
+    el.classList.toggle('img', Boolean(img));
   }
   function pickedBtn(kind) { return state.a[kind] ? $('[data-' + kind + '="' + state.a[kind] + '"]') : null; }
   function setupFinish() {

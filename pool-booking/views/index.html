@@ -143,6 +143,8 @@ footer a{color:#fff}
 .mk-coping{position:absolute;inset:0 0 auto 0;height:22px;background:linear-gradient(#e8e2d6,#d6cdbd);box-shadow:0 2px 3px rgba(0,0,0,.18);z-index:3}
 .mk-tile{position:absolute;left:0;right:0;top:22px;height:0;background-color:var(--c,#2f7fb5);background-size:cover;background-position:center;z-index:2;transition:height .25s}
 .mk-tile.on{height:34px}
+.mk-tile.img{background-size:auto 100%;background-repeat:repeat-x;background-position:0 0}
+.mk-tile.img::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(235,235,228,.9) 1.5px,transparent 1.5px);background-size:34px 100%}
 .mk-tile.sq{background-image:linear-gradient(90deg,rgba(255,255,255,.35) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.35) 1px,transparent 1px);background-size:11px 11px}
 .mk-finish{position:absolute;inset:22px 0 0 0;background-color:var(--c,#9fd3e6);background-size:cover;background-position:center;transition:background-color .25s}
 .mk-finish.sp{background-image:radial-gradient(rgba(255,255,255,.45) .6px,transparent 1px),radial-gradient(rgba(0,0,0,.16) .7px,transparent 1.1px),radial-gradient(rgba(255,255,255,.3) .8px,transparent 1.2px),radial-gradient(rgba(0,0,0,.1) .6px,transparent 1px);background-size:7px 9px,11px 7px,17px 13px,5px 6px;background-position:0 0,3px 5px,8px 2px,2px 3px}
