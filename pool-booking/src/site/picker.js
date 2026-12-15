@@ -1,5 +1,5 @@
 // Finish and tile picker for the resurfacing special (offer page step "finish").
-import { FINISHES, TILES, TILES_SHOWN } from '../../config/finishes.js';
+import { FINISHES, TILES, TILES_SHOWN, GLASS_PER_SQFT } from '../../config/finishes.js';
 import { escapeHtml as h } from '../util.js';
 
 // Small file for the swatch; the full one loads in the preview on tap.
@@ -35,7 +35,7 @@ export function finishPicker() {
         ${group(FINISHES, 'finish', 'Included in your price: white base quartz', 'Tinted base quartz: extra cost, quoted at your visit')}
         <div id="tilePick" hidden>
           <p class="lbl">Tile</p>
-          ${group(TILES, 'tile', 'Included: 6 x 6 porcelain tile', 'Glass tile: extra cost, quoted at your visit', TILES_SHOWN)}
+          ${group(TILES, 'tile', 'Included: 6 x 6 porcelain tile', `Glass tile: extra cost, $${GLASS_PER_SQFT.toFixed(2)} per sq ft for tile and installation. The owner measures it at your visit.`, TILES_SHOWN)}
           ${TILES.some((t) => t.extra) ? '' : '<p class="sub">Glass tile is also available at extra cost. Ask at your visit.</p>'}
           <div class="tile2" id="tile2Box" hidden>
             <label class="lbl" for="tile2">Second choice tile (recommended)</label>

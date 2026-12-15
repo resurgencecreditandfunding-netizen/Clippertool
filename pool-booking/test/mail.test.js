@@ -28,3 +28,10 @@ test('without credentials, email is only logged', async () => {
   assert.deepEqual(await mailer.send({ to: 'a@x.com', subject: 's', text: 't' }), { skipped: true });
   assert.equal(lines.length, 1);
 });
+
+test('supplier codes show to the owner only', async () => {
+  const { selectionText } = await import('../src/mail.js');
+  const lead = { finish: 'fg-sky-blue', option: 'resurface_tile', tile: 'tsg-gg-82348-b18', tile2: 'ts-atlantico' };
+  assert.equal(selectionText(lead), 'Sky Blue with Aqua Blend 1x2 tile (extra cost) (second choice tile: Atlantico)');
+  assert.match(selectionText(lead, true), /Aqua Blend 1x2 tile \[GG-82348-B18\] \(extra cost\)/);
+});

@@ -558,7 +558,7 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
       const cell = csvCell;
       const lines = [cols.join(',')];
       for (const r of rows) {
-        const rec = { ...r, ...r.utm, finish: finishName(r.finish), tile: tileName(r.tile), tile2: tileName(r.tile2), visit_by: r.slot_date && r.booking_status !== 'released' ? visitBy(r.slot_date) : '', photo_links: r.photos.map((k) => signPhoto(k, 30 * 24 * 3600)).join(' ') };
+        const rec = { ...r, ...r.utm, finish: finishName(r.finish), tile: tileName(r.tile, '', true), tile2: tileName(r.tile2, '', true), visit_by: r.slot_date && r.booking_status !== 'released' ? visitBy(r.slot_date) : '', photo_links: r.photos.map((k) => signPhoto(k, 30 * 24 * 3600)).join(' ') };
         lines.push(cols.map((c) => cell(rec[c])).join(','));
       }
       return reply.type('text/csv; charset=utf-8')

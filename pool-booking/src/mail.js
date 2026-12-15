@@ -66,7 +66,7 @@ export function answerRows(lead) {
     ['Month', monthLabel(lead.month)],
     ['Option', OPTION_LABELS[lead.option] || lead.option],
     ['Finish', finishName(lead.finish) || 'Not picked'],
-    ...(lead.option === 'resurface_tile' ? [['Tile', tileName(lead.tile) || 'Not picked'], ['Second choice tile', tileName(lead.tile2) || 'None']] : []),
+    ...(lead.option === 'resurface_tile' ? [['Tile', tileName(lead.tile, '', true) || 'Not picked'], ['Second choice tile', tileName(lead.tile2, '', true) || 'None']] : []),
     ['Condition', CONDITION_LABELS[lead.condition] || lead.condition],
     ['Pool size', poolSize(lead)],
     ['ZIP', `${lead.zip}${lead.county ? ` (${lead.county} County)` : ''}${lead.in_service_area ? '' : ' OUTSIDE SERVICE AREA'}`],
@@ -80,10 +80,11 @@ export function answerRows(lead) {
 }
 
 // "Light blue quartz with Blue glass mosaic tile"
-export const selectionText = (lead) =>
-  [finishName(lead.finish), lead.option === 'resurface_tile' ? tileName(lead.tile, ' tile') : '']
+// internal = true adds supplier codes, for emails to the owner.
+export const selectionText = (lead, internal = false) =>
+  [finishName(lead.finish), lead.option === 'resurface_tile' ? tileName(lead.tile, ' tile', internal) : '']
     .filter(Boolean).join(' with ')
-  + (lead.option === 'resurface_tile' && lead.tile2 ? ` (second choice tile: ${tileName(lead.tile2)})` : '');
+  + (lead.option === 'resurface_tile' && lead.tile2 ? ` (second choice tile: ${tileName(lead.tile2, '', internal)})` : '');
 
 const visitLine = (booking) =>
   `The owner meets you at the pool on or before ${prettyDate(visitBy(booking.slot_date))} to measure, confirm your finish and sign the service agreement. Work does not start without a signed agreement.`;
@@ -111,10 +112,10 @@ export const templates = {
   ownerBooked(lead, booking, adminUrl) {
     return {
       subject: `DATE RESERVED: ${prettyDate(booking.slot_date)} for ${lead.name}`,
-      text: `${lead.name} reserved ${prettyDate(booking.slot_date)}.\nStatus: ${STATUS_LABELS[booking.status]}\nPhone: ${lead.phone}\nPicked: ${selectionText(lead) || 'no finish picked'}\nAgreement visit due by: ${prettyDate(visitBy(booking.slot_date))}\nReview the photos and call to set the visit.\n${adminUrl}`,
+      text: `${lead.name} reserved ${prettyDate(booking.slot_date)}.\nStatus: ${STATUS_LABELS[booking.status]}\nPhone: ${lead.phone}\nPicked: ${selectionText(lead, true) || 'no finish picked'}\nAgreement visit due by: ${prettyDate(visitBy(booking.slot_date))}\nReview the photos and call to set the visit.\n${adminUrl}`,
       html: wrap(`<h2>Date reserved</h2><p><b>${h(lead.name)}</b> reserved <b>${h(prettyDate(booking.slot_date))}</b>.</p>
 <p>Status: ${h(STATUS_LABELS[booking.status])}. Phone: <a href="tel:${h(lead.phone)}">${h(lead.phone)}</a></p>
-<p>Picked: <b>${h(selectionText(lead) || 'no finish picked')}</b></p>
+<p>Picked: <b>${h(selectionText(lead, true) || 'no finish picked')}</b></p>
 <p>Agreement visit due by: <b>${h(prettyDate(visitBy(booking.slot_date)))}</b></p>
 <p>Review the photos and call to set the visit.</p><p><a href="${h(adminUrl)}">Open in admin</a></p>`),
     };
