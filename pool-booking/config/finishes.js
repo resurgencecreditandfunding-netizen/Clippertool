@@ -18,6 +18,24 @@
 // Tiles: 6 x 6 porcelain from Tile Supply Inc. (Winter Park), cropped from their catalog.
 
 export const GLASS_PER_SQFT = 32.5; // glass tile price per square foot, tile and installation
+// Glass is priced as an upgrade: the customer pays only the difference over the included
+// porcelain. Set this to what the included porcelain is worth per square foot installed,
+// and the page shows the dollar difference. Until it is set, the page explains the credit
+// without a number.
+export const PORCELAIN_CREDIT_PER_SQFT = null;
+export const TILE_LINE_HEIGHT_FT = 0.5; // a 6 inch tile line
+export const TILE_LINE_MAX_FT = 110; // linear feet covered by the special
+
+const money = (n) => '$' + (Number.isInteger(n) ? n.toLocaleString('en-US') : n.toFixed(2));
+// One sentence on glass pricing, used by the picker and the FAQ.
+export function glassNote() {
+  if (PORCELAIN_CREDIT_PER_SQFT == null) {
+    return `Glass tile is an upgrade: you pay only the difference between glass (${money(GLASS_PER_SQFT)} per sq ft, tile and installation) and the porcelain already in your price. The owner measures and quotes it at your visit.`;
+  }
+  const diff = GLASS_PER_SQFT - PORCELAIN_CREDIT_PER_SQFT;
+  const full = Math.round(diff * TILE_LINE_HEIGHT_FT * TILE_LINE_MAX_FT / 10) * 10;
+  return `Glass tile is an upgrade: you pay only the difference over the porcelain already in your price, ${money(diff)} per sq ft. That is about ${money(full)} more for a full ${TILE_LINE_MAX_FT} linear foot tile line. The owner measures and confirms it at your visit.`;
+}
 
 export const VISIT_DAYS_BEFORE = 3; // the agreement is signed in person this many days before the start date
 
