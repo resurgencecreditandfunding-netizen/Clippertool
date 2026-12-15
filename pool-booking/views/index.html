@@ -147,6 +147,9 @@ footer a{color:#fff}
 .mk-tile.img::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(235,235,228,.9) 1.5px,transparent 1.5px);background-size:34px 100%}
 .mk-tile.img.glass{background-size:auto 200%}
 .mk-tile.img.glass::after{display:none}
+.owner{margin:18px 0 0;display:grid;gap:12px;align-items:center}
+.owner img{width:100%;max-width:280px;height:auto;border-radius:14px}
+@media(min-width:700px){.owner{grid-template-columns:280px 1fr}}
 .mk-tile.sq{background-image:linear-gradient(90deg,rgba(255,255,255,.35) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.35) 1px,transparent 1px);background-size:11px 11px}
 .mk-finish{position:absolute;inset:22px 0 0 0;background-color:var(--c,#9fd3e6);background-size:cover;background-position:center;transition:background-color .25s}
 .mk-finish.sp{background-image:radial-gradient(rgba(255,255,255,.45) .6px,transparent 1px),radial-gradient(rgba(0,0,0,.16) .7px,transparent 1.1px),radial-gradient(rgba(255,255,255,.3) .8px,transparent 1.2px),radial-gradient(rgba(0,0,0,.1) .6px,transparent 1px);background-size:7px 9px,11px 7px,17px 13px,5px 6px;background-position:0 0,3px 5px,8px 2px,2px 3px}
@@ -215,7 +218,10 @@ footer a{color:#fff}
       <li>A streamlined process: drain, surface prep, quartz finish, new tile if you choose it, final walk-through.</li>
       <li>The owner is on site for every job, from prep to the final walk-through.</li>
     </ul>
-    <div class="placeholder">PLACEHOLDER: owner photo and one or two sentences in the owner's own words. Confirm the process steps above match how you work.</div>
+    <figure class="owner">
+      <img src="/img/owner.webp" width="600" height="682" alt="The owner of {{BUSINESS}} at a client's pool" loading="lazy">
+      <figcaption><div class="placeholder">PLACEHOLDER: one or two sentences in the owner's own words, and the owner's first name.</div></figcaption>
+    </figure>
   </div>
 </section>
 
