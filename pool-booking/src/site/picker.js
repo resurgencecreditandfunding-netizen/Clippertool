@@ -6,14 +6,15 @@ import { escapeHtml as h } from '../util.js';
 const small = (img) => img.replace(/\.webp$/, '-sm.webp');
 const bg = (x) => (x.img ? `background-image:url(/img/finishes/${h(small(x.img))});` : '') + `--c:${h(x.swatch)}`;
 
-const swatches = (list, kind) => list.map((x) => `<button type="button" class="swb${kind === 'tile' ? ' tl' : ''}" data-${kind}="${h(x.key)}" data-label="${h(x.name)}${kind === 'tile' ? ' tile' : ''}${x.extra ? ' (extra cost)' : ''}" data-img="${x.img ? `/img/finishes/${h(x.img)}` : ''}" data-c="${h(x.swatch)}" aria-pressed="false"><i style="${bg(x)}"></i><span>${h(x.name)}</span>${x.extra ? '<em>Extra cost</em>' : x.popular ? '<em>Most popular</em>' : ''}</button>`).join('');
+const swatches = (list, kind) => list.map((x) => `<button type="button" class="swb${kind === 'tile' ? ' tl' : ''}" data-${kind}="${h(x.key)}" data-label="${h(x.name)}${kind === 'tile' ? ' tile' : ''}${x.extra ? ' (extra cost)' : ''}" data-img="${x.img ? `/img/finishes/${h(x.img)}` : ''}" data-c="${h(x.swatch)}"${x.glass ? ' data-glass="1"' : ''} aria-pressed="false"><i style="${bg(x)}"></i><span>${h(x.name)}</span>${x.extra ? '<em>Extra cost</em>' : x.popular ? '<em>Most popular</em>' : ''}</button>`).join('');
 
 const group = (list, kind, inc, ext, shown = 0) => {
   const a = list.filter((x) => !x.extra), b = list.filter((x) => x.extra);
   const more = shown && a.length > shown;
   return `<p class="sub">${inc}</p><div class="sw">${swatches(more ? a.slice(0, shown) : a, kind)}</div>`
     + (more ? `<div class="sw sw-more" id="${kind}More" hidden>${swatches(a.slice(shown), kind)}</div><button type="button" class="mk-all" data-more="${kind}More">See all ${a.length} tiles</button>` : '')
-    + (b.length ? `<p class="sub">${ext}</p><div class="sw">${swatches(b, kind)}</div>` : '');
+    + (b.length && shown ? `<p class="sub">${ext}</p><div class="sw sw-more" id="${kind}Extra" hidden>${swatches(b, kind)}</div><button type="button" class="mk-all" data-more="${kind}Extra">Show ${b.length} glass tiles</button>` : '')
+    + (b.length && !shown ? `<p class="sub">${ext}</p><div class="sw">${swatches(b, kind)}</div>` : '');
 };
 
 export function finishPicker() {

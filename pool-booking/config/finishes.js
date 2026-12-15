@@ -74,7 +74,20 @@ export const TILES = [
   { key: 'ts-rialto', name: 'Rialto', swatch: '#07264b', img: 'ts-rialto.webp' },
   { key: 'ts-villanova', name: 'Villanova', swatch: '#254e68', img: 'ts-villanova.webp' },
   { key: 'ts-waves-cobalt', name: 'Waves Cobalt', swatch: '#43727d', img: 'ts-waves-cobalt.webp' },
-  // Glass tile is extra cost. Add entries here with `extra: true` once you have photos.
+  // Glass mosaic sheets from Tile Supply: extra cost. Special order sheets are left out on purpose.
+  { key: 'tsg-gw-823-48t5', name: 'GW-823-48T5', swatch: '#6c998b', img: 'tsg-gw-823-48t5.webp', extra: true, glass: true },
+  { key: 'tsg-gw-8m-2348t5', name: 'GW-8M-2348T5', swatch: '#699486', img: 'tsg-gw-8m-2348t5.webp', extra: true, glass: true },
+  { key: 'tsg-ballad-1x1', name: 'Ballad 1x1', swatch: '#6b8fbb', img: 'tsg-ballad-1x1.webp', extra: true, glass: true },
+  { key: 'tsg-ballad-1x2', name: 'Ballad 1x2', swatch: '#7391b8', img: 'tsg-ballad-1x2.webp', extra: true, glass: true },
+  { key: 'tsg-bermuda-1x2', name: 'Bermuda 1x2', swatch: '#606981', img: 'tsg-bermuda-1x2.webp', extra: true, glass: true },
+  { key: 'tsg-bermuda-random', name: 'Bermuda Random', swatch: '#576288', img: 'tsg-bermuda-random.webp', extra: true, glass: true },
+  { key: 'tsg-gg-82323-b18', name: 'GG-82323-B18', swatch: '#6da7c2', img: 'tsg-gg-82323-b18.webp', extra: true, glass: true },
+  { key: 'tsg-gg-82348-b18', name: 'GG-82348-B18', swatch: '#67a4c0', img: 'tsg-gg-82348-b18.webp', extra: true, glass: true },
+  { key: 'tsg-gg-8m2348-b18', name: 'GG-8M2348-B18', swatch: '#5f9ab6', img: 'tsg-gg-8m2348-b18.webp', extra: true, glass: true },
+  { key: 'tsg-magic-1x2', name: 'Magic 1x2', swatch: '#596168', img: 'tsg-magic-1x2.webp', extra: true, glass: true },
+  { key: 'tsg-mystic-1x2', name: 'Mystic 1x2', swatch: '#51729a', img: 'tsg-mystic-1x2.webp', extra: true, glass: true },
+  { key: 'tsg-sailboat-1x1', name: 'Sailboat 1x1', swatch: '#606361', img: 'tsg-sailboat-1x1.webp', extra: true, glass: true },
+  { key: 'tsg-sailboat-1x2', name: 'Sailboat 1x2', swatch: '#5d615c', img: 'tsg-sailboat-1x2.webp', extra: true, glass: true },
 ];
 
 const label = (x, suffix = '') => (x ? x.name + suffix + (x.extra ? ' (extra cost)' : '') : '');

@@ -141,6 +141,7 @@
     paint($('#mkFinish'), f, 'sp');
     paint($('#mkTile'), t, 'sq');
     $('#mkTile').classList.toggle('on', withTile());
+    $('#mkTile').classList.toggle('glass', Boolean(t && t.getAttribute('data-glass')));
     // Second choice: any tile but the first pick.
     if (state.a.tile2 && state.a.tile2 === state.a.tile) delete state.a.tile2;
     $('#tile2Box').hidden = !t;
