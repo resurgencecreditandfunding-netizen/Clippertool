@@ -34,11 +34,27 @@ export const FINISHES = [
   { key: 'fg-lagoon', name: 'Lagoon', swatch: '#3f3e3c', img: 'fg-lagoon.webp', extra: true },
 ];
 
+// The first TILES_SHOWN show at once; the rest open with "See all tiles".
+export const TILES_SHOWN = 9;
+
 export const TILES = [
   // 6 x 6 porcelain from Tile Supply (Winter Park): included in the tile option.
   { key: 'ts-deep-water', name: 'Deep Water', swatch: '#091953', img: 'ts-deep-water.webp' },
   { key: 'ts-atlantico', name: 'Atlantico', swatch: '#081655', img: 'ts-atlantico.webp' },
+  { key: 'ts-fusion-cobalt', name: 'Fusion Cobalt', swatch: '#28335e', img: 'ts-fusion-cobalt.webp' },
+  { key: 'ts-indiano-arruzo', name: 'Indiano Arruzo', swatch: '#2f6e9c', img: 'ts-indiano-arruzo.webp' },
+  { key: 'ts-gothic-aqua', name: 'Gothic Aqua', swatch: '#09607f', img: 'ts-gothic-aqua.webp' },
+  { key: 'ts-gothic-blue', name: 'Gothic Blue', swatch: '#1f4171', img: 'ts-gothic-blue.webp' },
+  { key: 'ts-gothic-spruce', name: 'Gothic Spruce', swatch: '#1c4555', img: 'ts-gothic-spruce.webp' },
+  { key: 'ts-fusion-denim', name: 'Fusion Denim', swatch: '#1f3a56', img: 'ts-fusion-denim.webp' },
   { key: 'ts-star-orion', name: 'Star Orion', swatch: '#143442', img: 'ts-star-orion.webp' },
+  { key: 'ts-lake-tahoe', name: 'Lake Tahoe', swatch: '#3c5d69', img: 'ts-lake-tahoe.webp' },
+  { key: 'ts-lake-havasu', name: 'Lake Havasu', swatch: '#2f4952', img: 'ts-lake-havasu.webp' },
+  { key: 'ts-gemini', name: 'Gemini', swatch: '#576d65', img: 'ts-gemini.webp' },
+  { key: 'ts-georgiana', name: 'Georgiana', swatch: '#6c644e', img: 'ts-georgiana.webp' },
+  { key: 'ts-himalaya-nepal', name: 'Himalaya Nepal', swatch: '#72756b', img: 'ts-himalaya-nepal.webp' },
+  { key: 'ts-himalaya-tibet', name: 'Himalaya Tibet', swatch: '#47636d', img: 'ts-himalaya-tibet.webp' },
+  { key: 'ts-mountain-alps', name: 'Mountain Alps', swatch: '#495766', img: 'ts-mountain-alps.webp' },
   { key: 'ts-ay-620', name: 'AY-620', swatch: '#153a54', img: 'ts-ay-620.webp' },
   { key: 'ts-ay-621', name: 'AY-621', swatch: '#1a5460', img: 'ts-ay-621.webp' },
   { key: 'ts-ay-622', name: 'AY-622', swatch: '#254341', img: 'ts-ay-622.webp' },

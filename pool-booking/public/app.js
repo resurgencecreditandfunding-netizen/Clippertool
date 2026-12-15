@@ -136,6 +136,8 @@
     var f = pickedBtn('finish'), t = withTile() ? pickedBtn('tile') : null;
     $$('[data-finish]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === f)); });
     $$('[data-tile]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === t)); });
+    // A saved pick from the hidden part of the list opens it.
+    if (t && t.parentNode.hidden) { t.parentNode.hidden = false; var mb = $('[data-more="' + t.parentNode.id + '"]'); if (mb) mb.hidden = true; }
     paint($('#mkFinish'), f, 'sp');
     paint($('#mkTile'), t, 'sq');
     $('#mkTile').classList.toggle('on', withTile());
@@ -159,6 +161,9 @@
       mock.classList.toggle('dry', dry);
       $$('.mk-v').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
     });
+  });
+  $$('.mk-all').forEach(function (b) {
+    b.addEventListener('click', function () { $('#' + b.getAttribute('data-more')).hidden = false; b.hidden = true; });
   });
   $('#finishNext').addEventListener('click', function () { next(); });
 

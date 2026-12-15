@@ -1,5 +1,5 @@
 // Finish and tile picker for the resurfacing special (offer page step "finish").
-import { FINISHES, TILES } from '../../config/finishes.js';
+import { FINISHES, TILES, TILES_SHOWN } from '../../config/finishes.js';
 import { escapeHtml as h } from '../util.js';
 
 // Small file for the swatch; the full one loads in the preview on tap.
@@ -8,9 +8,11 @@ const bg = (x) => (x.img ? `background-image:url(/img/finishes/${h(small(x.img))
 
 const swatches = (list, kind) => list.map((x) => `<button type="button" class="swb${kind === 'tile' ? ' tl' : ''}" data-${kind}="${h(x.key)}" data-label="${h(x.name)}${kind === 'tile' ? ' tile' : ''}${x.extra ? ' (extra cost)' : ''}" data-img="${x.img ? `/img/finishes/${h(x.img)}` : ''}" data-c="${h(x.swatch)}" aria-pressed="false"><i style="${bg(x)}"></i><span>${h(x.name)}</span>${x.extra ? '<em>Extra cost</em>' : x.popular ? '<em>Most popular</em>' : ''}</button>`).join('');
 
-const group = (list, kind, inc, ext) => {
+const group = (list, kind, inc, ext, shown = 0) => {
   const a = list.filter((x) => !x.extra), b = list.filter((x) => x.extra);
-  return `<p class="sub">${inc}</p><div class="sw">${swatches(a, kind)}</div>`
+  const more = shown && a.length > shown;
+  return `<p class="sub">${inc}</p><div class="sw">${swatches(more ? a.slice(0, shown) : a, kind)}</div>`
+    + (more ? `<div class="sw sw-more" id="${kind}More" hidden>${swatches(a.slice(shown), kind)}</div><button type="button" class="mk-all" data-more="${kind}More">See all ${a.length} tiles</button>` : '')
     + (b.length ? `<p class="sub">${ext}</p><div class="sw">${swatches(b, kind)}</div>` : '');
 };
 
@@ -32,7 +34,7 @@ export function finishPicker() {
         ${group(FINISHES, 'finish', 'Included in your price: white base quartz', 'Tinted base quartz: extra cost, quoted at your visit')}
         <div id="tilePick" hidden>
           <p class="lbl">Tile</p>
-          ${group(TILES, 'tile', 'Included: 6 x 6 porcelain tile', 'Glass tile: extra cost, quoted at your visit')}
+          ${group(TILES, 'tile', 'Included: 6 x 6 porcelain tile', 'Glass tile: extra cost, quoted at your visit', TILES_SHOWN)}
           ${TILES.some((t) => t.extra) ? '' : '<p class="sub">Glass tile is also available at extra cost. Ask at your visit.</p>'}
         </div>
         <p class="hint" style="text-align:left">Florida Gem Stucco quartz finishes: 20-year manufacturer material warranty, plus our 1-year labor warranty. Screens show color differently. The owner brings the real samples to your agreement visit, and you can change your pick until then.</p>
