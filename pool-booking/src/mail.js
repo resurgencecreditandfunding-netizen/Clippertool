@@ -81,7 +81,7 @@ export function answerRows(lead) {
 
 // "Light blue quartz with Blue glass mosaic tile"
 export const selectionText = (lead) =>
-  [finishName(lead.finish), lead.option === 'resurface_tile' && tileName(lead.tile) ? `${tileName(lead.tile)} tile` : '']
+  [finishName(lead.finish), lead.option === 'resurface_tile' ? tileName(lead.tile, ' tile') : '']
     .filter(Boolean).join(' with ');
 
 const visitLine = (booking) =>

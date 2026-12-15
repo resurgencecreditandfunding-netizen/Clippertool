@@ -140,7 +140,7 @@
     $('#mkTile').classList.toggle('on', withTile());
     var parts = [];
     if (f) parts.push(f.getAttribute('data-label'));
-    if (t) parts.push(t.getAttribute('data-label') + ' tile');
+    if (t) parts.push(t.getAttribute('data-label'));
     $('#mkLabel').textContent = parts.length ? parts.join(' with ') : 'Tap a color to see it';
     var need = !f ? 'Pick a finish' : withTile() && !t ? 'Pick a tile' : '';
     $('#finishNext').disabled = Boolean(need);
