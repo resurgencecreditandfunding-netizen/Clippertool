@@ -4,6 +4,7 @@
 databases:
   - name: revive-pool-db
     plan: basic-256mb
+    region: ohio # must match the services, or they cannot reach it
     databaseName: pool
     user: pool
 
