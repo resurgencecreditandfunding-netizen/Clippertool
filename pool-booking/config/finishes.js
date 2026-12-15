@@ -21,6 +21,8 @@
 // difference at the agreement visit. Owner reference: glass is $32.50 per sq ft installed,
 // and the customer pays only the difference over the included porcelain.
 
+export const SPECIAL_ORDER_MAX = 3; // most special order tiles the picker offers
+
 export const VISIT_DAYS_BEFORE = 3; // the agreement is signed in person this many days before the start date
 
 export const FINISHES = [
@@ -80,7 +82,7 @@ export const TILES = [
   { key: 'ts-rialto', name: 'Rialto', swatch: '#07264b', img: 'ts-rialto.webp' },
   { key: 'ts-villanova', name: 'Villanova', swatch: '#254e68', img: 'ts-villanova.webp' },
   { key: 'ts-waves-cobalt', name: 'Waves Cobalt', swatch: '#43727d', img: 'ts-waves-cobalt.webp' },
-  // Glass mosaic sheets from Tile Supply: upgrade. Special order sheets are left out for now.
+  // Glass mosaic sheets from Tile Supply: upgrade.
   { key: 'tsg-gw-823-48t5', name: 'Teal Amber Brick', code: 'GW-823-48T5', swatch: '#6c998b', img: 'tsg-gw-823-48t5.webp', extra: true, glass: true },
   { key: 'tsg-gw-8m-2348t5', name: 'Teal Amber Random', code: 'GW-8M-2348T5', swatch: '#699486', img: 'tsg-gw-8m-2348t5.webp', extra: true, glass: true },
   { key: 'tsg-ballad-1x1', name: 'Ballad 1x1', swatch: '#6b8fbb', img: 'tsg-ballad-1x1.webp', extra: true, glass: true },
@@ -94,10 +96,14 @@ export const TILES = [
   { key: 'tsg-mystic-1x2', name: 'Mystic 1x2', swatch: '#51729a', img: 'tsg-mystic-1x2.webp', extra: true, glass: true },
   { key: 'tsg-sailboat-1x1', name: 'Sailboat 1x1', swatch: '#606361', img: 'tsg-sailboat-1x1.webp', extra: true, glass: true },
   { key: 'tsg-sailboat-1x2', name: 'Sailboat 1x2', swatch: '#5d615c', img: 'tsg-sailboat-1x2.webp', extra: true, glass: true },
+  // Special order glass (`special: true`): longer lead time. Keep to SPECIAL_ORDER_MAX so it fits the schedule.
+  { key: 'tsg-magic-2x2', name: 'Magic 2x2', swatch: '#636868', img: 'tsg-magic-2x2.webp', extra: true, glass: true, special: true },
+  { key: 'tsg-marvel-1x1', name: 'Marvel 1x1', swatch: '#6ea0ba', img: 'tsg-marvel-1x1.webp', extra: true, glass: true, special: true },
+  { key: 'tsg-mystic-2x2', name: 'Mystic 2x2', swatch: '#6888a4', img: 'tsg-mystic-2x2.webp', extra: true, glass: true, special: true },
 ];
 
 const label = (x, suffix = '', internal = false) =>
-  (x ? x.name + suffix + (internal && x.code ? ` [${x.code}]` : '') + (x.extra ? ' (upgrade)' : '') : '');
+  (x ? x.name + suffix + (internal && x.code ? ` [${x.code}]` : '') + (internal && x.special ? ' [special order]' : '') + (x.extra ? ' (upgrade)' : '') : '');
 export const finishName = (k) => label(FINISHES.find((f) => f.key === k));
 // internal = true adds the supplier code, for the owner only.
 export const tileName = (k, suffix, internal) => label(TILES.find((t) => t.key === k), suffix, internal);

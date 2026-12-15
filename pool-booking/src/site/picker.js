@@ -6,7 +6,7 @@ import { escapeHtml as h } from '../util.js';
 const small = (img) => img.replace(/\.webp$/, '-sm.webp');
 const bg = (x) => (x.img ? `background-image:url(/img/finishes/${h(small(x.img))});` : '') + `--c:${h(x.swatch)}`;
 
-const swatches = (list, kind) => list.map((x) => `<button type="button" class="swb${kind === 'tile' ? ' tl' : ''}" data-${kind}="${h(x.key)}" data-label="${h(x.name)}${kind === 'tile' ? ' tile' : ''}${x.extra ? ' (upgrade)' : ''}" data-img="${x.img ? `/img/finishes/${h(x.img)}` : ''}" data-c="${h(x.swatch)}"${x.glass ? ' data-glass="1"' : ''} aria-pressed="false"><i style="${bg(x)}"></i><span>${h(x.name)}</span>${x.extra ? '<em>Upgrade</em>' : x.popular ? '<em>Most popular</em>' : ''}</button>`).join('');
+const swatches = (list, kind) => list.map((x) => `<button type="button" class="swb${kind === 'tile' ? ' tl' : ''}" data-${kind}="${h(x.key)}" data-label="${h(x.name)}${kind === 'tile' ? ' tile' : ''}${x.extra ? ' (upgrade)' : ''}" data-img="${x.img ? `/img/finishes/${h(x.img)}` : ''}" data-c="${h(x.swatch)}"${x.glass ? ' data-glass="1"' : ''} aria-pressed="false"><i style="${bg(x)}"></i><span>${h(x.name)}</span>${x.special ? '<em>Special order</em>' : x.extra ? '<em>Upgrade</em>' : x.popular ? '<em>Most popular</em>' : ''}</button>`).join('');
 
 const group = (list, kind, inc, ext, shown = 0) => {
   const a = list.filter((x) => !x.extra), b = list.filter((x) => x.extra);
@@ -35,12 +35,12 @@ export function finishPicker() {
         ${group(FINISHES, 'finish', 'Included in your price: white base quartz', 'Tinted base quartz: an upgrade. The owner gives you the difference at your visit.')}
         <div id="tilePick" hidden>
           <p class="lbl">Tile</p>
-          ${group(TILES, 'tile', 'Included: 6 x 6 porcelain tile', 'Glass tile: an upgrade. The owner gives you the difference at your visit.', TILES_SHOWN)}
+          ${group(TILES, 'tile', 'Included: 6 x 6 porcelain tile', 'Glass tile: an upgrade. The owner gives you the difference at your visit.' + (TILES.some((t) => t.special) ? ' Special order sheets take longer to arrive, so pick a second choice with them.' : ''), TILES_SHOWN)}
           ${TILES.some((t) => t.extra) ? '' : '<p class="sub">Glass tile is also available as an upgrade. Ask at your visit.</p>'}
           <div class="tile2" id="tile2Box" hidden>
             <label class="lbl" for="tile2">Second choice tile (recommended)</label>
             <p class="sub">This tile is imported, and tariffs and shipping delays can change what is in stock by your start date. If your first pick is not available, we tell you before ordering and use your second choice.</p>
-            <select id="tile2"><option value="">No second choice</option>${TILES.map((t) => `<option value="${h(t.key)}">${h(t.name)}${t.extra ? ' (upgrade)' : ''}</option>`).join('')}</select>
+            <select id="tile2"><option value="">No second choice</option>${TILES.map((t) => `<option value="${h(t.key)}">${h(t.name)}${t.extra ? ' (upgrade)' : ''}${t.special ? ' (special order)' : ''}</option>`).join('')}</select>
           </div>
         </div>
         <p class="hint" style="text-align:left">Florida Gem Stucco quartz finishes: 20-year manufacturer material warranty, plus our 1-year labor warranty. Screens show color differently. The owner brings the real samples to your agreement visit, and you can change your pick until then.</p>

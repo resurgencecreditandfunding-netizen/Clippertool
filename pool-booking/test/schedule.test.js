@@ -184,3 +184,8 @@ test('agreement visit deadline is 3 days before the start, never on a Sunday', a
   assert.equal(visitBy('2027-01-12'), '2027-01-09'); // Tuesday -> Saturday
   assert.equal(visitBy('2027-01-13'), '2027-01-09'); // Wednesday -> Sunday, moved to Saturday
 });
+
+test('special order tiles stay within the cap', async () => {
+  const { TILES, SPECIAL_ORDER_MAX } = await import('../config/finishes.js');
+  assert.ok(TILES.filter((t) => t.special).length <= SPECIAL_ORDER_MAX);
+});
