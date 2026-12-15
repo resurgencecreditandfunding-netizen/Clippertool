@@ -193,9 +193,9 @@ export const templates = {
     const date = prettyDate(booking.slot_date);
     return {
       subject: `Reminder: your pool resurfacing starts ${date}`,
-      text: `Hi ${lead.name.split(' ')[0]},\n\nYour pool resurfacing starts ${date}.\n\nBefore we arrive:\n[PLACEHOLDER: prep steps, for example clear the deck, unlock the gate, keep pets inside]\n\nQuestions: call ${SITE.phoneDisplay}.\n\n${SITE.businessName}`,
+      text: `Hi ${lead.name.split(' ')[0]},\n\nYour pool resurfacing starts ${date}.\n\nBefore we arrive:\n- Move patio furniture, grills and planters away from the pool. Chipping out the old finish makes dust. We cover what stays, but moving it is best.\n- Leave the gate unlocked, and make sure we can use an outside water spigot and a power outlet.\n- Keep pets inside while we work.\n\nQuestions: call ${SITE.phoneDisplay}.\n\n${SITE.businessName}`,
       html: wrap(`<p>Hi ${h(lead.name.split(' ')[0])},</p><p>Your pool resurfacing starts <b>${h(date)}</b>.</p>
-<p><b>Before we arrive</b><br>[PLACEHOLDER: prep steps, for example clear the deck, unlock the gate, keep pets inside]</p>
+<p><b>Before we arrive</b></p><ul><li>Move patio furniture, grills and planters away from the pool. Chipping out the old finish makes dust. We cover what stays, but moving it is best.</li><li>Leave the gate unlocked, and make sure we can use an outside water spigot and a power outlet.</li><li>Keep pets inside while we work.</li></ul>
 <p>Questions: call <a href="tel:${h(SITE.phoneE164)}">${h(SITE.phoneDisplay)}</a>.</p>`),
     };
   },
