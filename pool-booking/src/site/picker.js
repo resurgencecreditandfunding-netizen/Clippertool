@@ -2,9 +2,11 @@
 import { FINISHES, TILES } from '../../config/finishes.js';
 import { escapeHtml as h } from '../util.js';
 
-const bg = (x) => (x.img ? `background-image:url(/img/finishes/${h(x.img)});` : '') + `--c:${h(x.swatch)}`;
+// Small file for the swatch; the full one loads in the preview on tap.
+const small = (img) => img.replace(/\.webp$/, '-sm.webp');
+const bg = (x) => (x.img ? `background-image:url(/img/finishes/${h(small(x.img))});` : '') + `--c:${h(x.swatch)}`;
 
-const swatches = (list, kind) => list.map((x) => `<button type="button" class="swb${kind === 'tile' ? ' tl' : ''}" data-${kind}="${h(x.key)}" data-label="${h(x.name)}${kind === 'tile' ? ' tile' : ''}${x.extra ? ' (extra cost)' : ''}" data-img="${x.img ? `/img/finishes/${h(x.img)}` : ''}" data-c="${h(x.swatch)}" aria-pressed="false"><i style="${bg(x)}"></i><span>${h(x.name)}</span>${x.extra ? '<em>Extra cost</em>' : ''}</button>`).join('');
+const swatches = (list, kind) => list.map((x) => `<button type="button" class="swb${kind === 'tile' ? ' tl' : ''}" data-${kind}="${h(x.key)}" data-label="${h(x.name)}${kind === 'tile' ? ' tile' : ''}${x.extra ? ' (extra cost)' : ''}" data-img="${x.img ? `/img/finishes/${h(x.img)}` : ''}" data-c="${h(x.swatch)}" aria-pressed="false"><i style="${bg(x)}"></i><span>${h(x.name)}</span>${x.extra ? '<em>Extra cost</em>' : x.popular ? '<em>Most popular</em>' : ''}</button>`).join('');
 
 const group = (list, kind, inc, ext) => {
   const a = list.filter((x) => !x.extra), b = list.filter((x) => x.extra);
@@ -26,13 +28,13 @@ export function finishPicker() {
           <button type="button" class="mk-v" data-view="wet" aria-pressed="true">Under water</button>
           <button type="button" class="mk-v" data-view="dry" aria-pressed="false">Dry sample</button>
         </div>
-        <p class="lbl">Finish</p>
-        ${group(FINISHES, 'finish', 'Included in your price', 'Tinted finishes: extra cost, quoted at your visit')}
+        <p class="lbl">Quartz finish</p>
+        ${group(FINISHES, 'finish', 'Included in your price: white base quartz', 'Tinted base quartz: extra cost, quoted at your visit')}
         <div id="tilePick" hidden>
           <p class="lbl">Tile</p>
           ${group(TILES, 'tile', 'Included: 6 x 6 tile, glossy or matte', 'Glass tile: extra cost, quoted at your visit')}
         </div>
-        <p class="hint" style="text-align:left">Screens show color differently. The owner brings the real samples to your agreement visit, and you can change your pick until then.</p>
+        <p class="hint" style="text-align:left">Florida Gem Stucco quartz finishes: 20-year manufacturer material warranty, plus our 1-year labor warranty. Screens show color differently. The owner brings the real samples to your agreement visit, and you can change your pick until then.</p>
         <p class="err" id="finishErr"></p>
         <div class="actions"><button type="button" class="btn btn-cta" id="finishNext" disabled>Pick a finish</button></div>
       </div>`;

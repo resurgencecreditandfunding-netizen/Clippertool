@@ -6,22 +6,32 @@
 // `name` is what the customer sees and what lands on the lead record.
 //
 // Included in the offer price: white base finishes, and 6 x 6 tile (glossy or matte).
-// Extra cost (`extra: true`): tinted finishes (gray, black, blue) and glass tile.
+// Extra cost (`extra: true`): tinted base finishes and glass tile.
+// `popular: true` shows a "Most popular" tag.
 // The picker shows extras in their own group, marked "Extra cost", and the lead
 // record and emails flag them so you quote them at the agreement visit.
 //
-// TEMPORARY: the names below are stand-ins. Replace them with the real
-// Florida Gem and Marquis Marblite colors and the Tile Supply (Winter Park) tiles.
+// Finishes: Florida Gem Stucco quartz finishes. Swatch photos from the
+// manufacturer's color chart, cropped into public/img/finishes/.
+// Tiles: TEMPORARY stand-ins until the Tile Supply (Winter Park) photos arrive.
 
 export const VISIT_DAYS_BEFORE = 3; // the agreement is signed in person this many days before the start date
 
 export const FINISHES = [
-  { key: 'f-white', name: 'White', swatch: '#eef1f2', img: null },
-  { key: 'f-white-blue', name: 'White with blue accents', swatch: '#cfe6ee', img: null },
-  { key: 'f-white-tan', name: 'White with tan accents', swatch: '#e8dfcf', img: null },
-  { key: 'f-gray', name: 'Gray tint', swatch: '#8f9aa1', img: null, extra: true },
-  { key: 'f-black', name: 'Black tint', swatch: '#2b3035', img: null, extra: true },
-  { key: 'f-blue', name: 'Blue tint', swatch: '#3f88b8', img: null, extra: true },
+  // White base: included in the offer price.
+  { key: 'fg-sky-blue', name: 'Sky Blue', swatch: '#b9bcb6', img: 'fg-sky-blue.webp', popular: true },
+  { key: 'fg-double-sky-blue', name: 'Double Sky Blue', swatch: '#b1bbbe', img: 'fg-double-sky-blue.webp', popular: true },
+  { key: 'fg-blue-gem', name: 'Blue Gem', swatch: '#a8b7b9', img: 'fg-blue-gem.webp' },
+  { key: 'fg-aqua-clear', name: 'Aqua Clear', swatch: '#adbfb1', img: 'fg-aqua-clear.webp' },
+  { key: 'fg-aqua-gem', name: 'Aqua Gem', swatch: '#aebcb4', img: 'fg-aqua-gem.webp' },
+  { key: 'fg-white-gem', name: 'White Gem', swatch: '#b7b4a3', img: 'fg-white-gem.webp' },
+  { key: 'fg-bone-gem', name: 'Bone Gem', swatch: '#b9bdb0', img: 'fg-bone-gem.webp' },
+  { key: 'fg-french-silver', name: 'French Silver', swatch: '#85837c', img: 'fg-french-silver.webp' },
+  // Tinted base: extra cost.
+  { key: 'fg-azure', name: 'Azure', swatch: '#4f8d9f', img: 'fg-azure.webp', extra: true },
+  { key: 'fg-hawaiian', name: 'Hawaiian', swatch: '#66999d', img: 'fg-hawaiian.webp', extra: true },
+  { key: 'fg-emerald-sea', name: 'Emerald Sea', swatch: '#8fae97', img: 'fg-emerald-sea.webp', extra: true },
+  { key: 'fg-lagoon', name: 'Lagoon', swatch: '#3f3e3c', img: 'fg-lagoon.webp', extra: true },
 ];
 
 export const TILES = [
