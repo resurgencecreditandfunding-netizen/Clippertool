@@ -6,36 +6,20 @@
 // `name` is what the customer sees and what lands on the lead record.
 //
 // Included in the offer price: white base finishes, and 6 x 6 tile (glossy or matte).
-// Extra cost (`extra: true`): tinted base finishes and glass tile.
+// Upgrades (`extra: true`): tinted base finishes and glass tile.
 // `popular: true` shows a "Most popular" tag.
 // `code`: the supplier's item code, when the customer-facing name is ours. Only you see it
 // (lead emails to you, the admin page and the CSV export).
-// The picker shows extras in their own group, marked "Extra cost", and the lead
+// The picker shows extras in their own group, marked "Upgrade", and the lead
 // record and emails flag them so you quote them at the agreement visit.
 //
 // Finishes: Florida Gem Stucco quartz finishes. Swatch photos from the
 // manufacturer's color chart, cropped into public/img/finishes/.
 // Tiles: 6 x 6 porcelain from Tile Supply Inc. (Winter Park), cropped from their catalog.
 
-export const GLASS_PER_SQFT = 32.5; // glass tile price per square foot, tile and installation
-// Glass is priced as an upgrade: the customer pays only the difference over the included
-// porcelain. Set this to what the included porcelain is worth per square foot installed,
-// and the page shows the dollar difference. Until it is set, the page explains the credit
-// without a number.
-export const PORCELAIN_CREDIT_PER_SQFT = null;
-export const TILE_LINE_HEIGHT_FT = 0.5; // a 6 inch tile line
-export const TILE_LINE_MAX_FT = 110; // linear feet covered by the special
-
-const money = (n) => '$' + (Number.isInteger(n) ? n.toLocaleString('en-US') : n.toFixed(2));
-// One sentence on glass pricing, used by the picker and the FAQ.
-export function glassNote() {
-  if (PORCELAIN_CREDIT_PER_SQFT == null) {
-    return `Glass tile is an upgrade: you pay only the difference between glass (${money(GLASS_PER_SQFT)} per sq ft, tile and installation) and the porcelain already in your price. The owner measures and quotes it at your visit.`;
-  }
-  const diff = GLASS_PER_SQFT - PORCELAIN_CREDIT_PER_SQFT;
-  const full = Math.round(diff * TILE_LINE_HEIGHT_FT * TILE_LINE_MAX_FT / 10) * 10;
-  return `Glass tile is an upgrade: you pay only the difference over the porcelain already in your price, ${money(diff)} per sq ft. That is about ${money(full)} more for a full ${TILE_LINE_MAX_FT} linear foot tile line. The owner measures and confirms it at your visit.`;
-}
+// Upgrades (tinted finishes, glass tile) show no price on the site. The owner gives the
+// difference at the agreement visit. Owner reference: glass is $32.50 per sq ft installed,
+// and the customer pays only the difference over the included porcelain.
 
 export const VISIT_DAYS_BEFORE = 3; // the agreement is signed in person this many days before the start date
 
@@ -49,7 +33,7 @@ export const FINISHES = [
   { key: 'fg-white-gem', name: 'White Gem', swatch: '#b7b4a3', img: 'fg-white-gem.webp' },
   { key: 'fg-bone-gem', name: 'Bone Gem', swatch: '#b9bdb0', img: 'fg-bone-gem.webp' },
   { key: 'fg-french-silver', name: 'French Silver', swatch: '#85837c', img: 'fg-french-silver.webp' },
-  // Tinted base: extra cost.
+  // Tinted base: upgrade.
   { key: 'fg-azure', name: 'Azure', swatch: '#4f8d9f', img: 'fg-azure.webp', extra: true },
   { key: 'fg-hawaiian', name: 'Hawaiian', swatch: '#66999d', img: 'fg-hawaiian.webp', extra: true },
   { key: 'fg-emerald-sea', name: 'Emerald Sea', swatch: '#8fae97', img: 'fg-emerald-sea.webp', extra: true },
@@ -96,7 +80,7 @@ export const TILES = [
   { key: 'ts-rialto', name: 'Rialto', swatch: '#07264b', img: 'ts-rialto.webp' },
   { key: 'ts-villanova', name: 'Villanova', swatch: '#254e68', img: 'ts-villanova.webp' },
   { key: 'ts-waves-cobalt', name: 'Waves Cobalt', swatch: '#43727d', img: 'ts-waves-cobalt.webp' },
-  // Glass mosaic sheets from Tile Supply: extra cost. Special order sheets are left out on purpose.
+  // Glass mosaic sheets from Tile Supply: upgrade. Special order sheets are left out for now.
   { key: 'tsg-gw-823-48t5', name: 'Teal Amber Brick', code: 'GW-823-48T5', swatch: '#6c998b', img: 'tsg-gw-823-48t5.webp', extra: true, glass: true },
   { key: 'tsg-gw-8m-2348t5', name: 'Teal Amber Random', code: 'GW-8M-2348T5', swatch: '#699486', img: 'tsg-gw-8m-2348t5.webp', extra: true, glass: true },
   { key: 'tsg-ballad-1x1', name: 'Ballad 1x1', swatch: '#6b8fbb', img: 'tsg-ballad-1x1.webp', extra: true, glass: true },
@@ -113,7 +97,7 @@ export const TILES = [
 ];
 
 const label = (x, suffix = '', internal = false) =>
-  (x ? x.name + suffix + (internal && x.code ? ` [${x.code}]` : '') + (x.extra ? ' (extra cost)' : '') : '');
+  (x ? x.name + suffix + (internal && x.code ? ` [${x.code}]` : '') + (x.extra ? ' (upgrade)' : '') : '');
 export const finishName = (k) => label(FINISHES.find((f) => f.key === k));
 // internal = true adds the supplier code, for the owner only.
 export const tileName = (k, suffix, internal) => label(TILES.find((t) => t.key === k), suffix, internal);

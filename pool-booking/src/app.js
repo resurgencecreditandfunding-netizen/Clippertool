@@ -19,7 +19,7 @@ import { buildSite } from './site/index.js';
 import { pic, gallery, reviewsHtml } from './site/render.js';
 import { finishPicker } from './site/picker.js';
 import { OFFER_HERO, SIGN_PHOTOS } from '../config/projects.js';
-import { FINISHES, TILES, finishName, tileName, glassNote } from '../config/finishes.js';
+import { FINISHES, TILES, finishName, tileName } from '../config/finishes.js';
 import { visitBy } from './schedule.js';
 import { validateInquiry, inquiryRows, INQUIRY_STATUSES, serviceNames } from './inquiries.js';
 import {
@@ -139,7 +139,6 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
       .replaceAll('{{CANONICAL}}', escapeHtml(`${publicUrl}/pool-resurfacing-special/`))
       .replace('{{REVIEWS}}', reviewsHtml())
       .replace('{{FINISH_PICKER}}', finishPicker())
-      .replace('{{GLASS_NOTE}}', escapeHtml(glassNote()))
       .replace('{{SIGN_GALLERY}}', gallery(SIGN_PHOTOS['pool-renovation']))
       .replaceAll('{{GOOGLE_REVIEWS}}', escapeHtml(SITE.googleReviews))
       .replaceAll('{{GOOGLE_WRITE_REVIEW}}', escapeHtml(SITE.googleWriteReview))
