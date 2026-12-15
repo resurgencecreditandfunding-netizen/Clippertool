@@ -17,7 +17,7 @@ export function createMailer(env = process.env, { fetchImpl = fetch, log = conso
   const gmail = env.GMAIL_ADDRESS && env.GMAIL_APP_PASSWORD
     ? transport || nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, connectionTimeout: 15000, greetingTimeout: 15000, socketTimeout: 30000, auth: { user: env.GMAIL_ADDRESS, pass: env.GMAIL_APP_PASSWORD.replace(/\s+/g, '') } })
     : null;
-  log.info?.(gmail ? `Email: sending through Gmail as ${env.GMAIL_ADDRESS}` : env.RESEND_API_KEY ? 'Email: sending through Resend' : 'Email: NOT CONFIGURED, messages are only printed to this log');
+  log.info?.(gmail ? `Email: sending through Gmail as ${env.GMAIL_ADDRESS}` : env.RESEND_API_KEY ? 'Email: sending through Resend' : `Email: NOT CONFIGURED (missing ${['GMAIL_ADDRESS', 'GMAIL_APP_PASSWORD'].filter((k) => !env[k]).join(' and ')}), messages are only printed to this log`);
   return {
     outbox, // kept for tests
     async send({ to, subject, text, html, attachments }) {
