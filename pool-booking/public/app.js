@@ -6,7 +6,7 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var SITE = window.SITE || {};
   var STORE = 'rv-q-v1';
-  var STEPS = ['month', 'option', 'condition', 'size', 'zip', 'photos', 'contact', 'path'];
+  var STEPS = ['month', 'option', 'finish', 'condition', 'size', 'zip', 'photos', 'contact', 'path'];
   var MONTH_LABEL = { '2027-01': 'January', '2027-02': 'February', '2027-03': 'March' };
 
   // ---------- Attribution (UTM + fbclid), last non-empty touch wins ----------
@@ -87,6 +87,7 @@
     $('#bar').style.width = Math.round((state.step / steps.length) * 100) + '%';
     $('#count').textContent = 'Step ' + (state.step + 1) + ' of ' + steps.length;
     $('#back').hidden = state.step === 0;
+    if (name === 'finish') setupFinish();
     if (name === 'contact') $('#contactNext').textContent = state.a.inArea === false ? 'Send my details' : 'Next';
     save();
   }
@@ -112,6 +113,53 @@
     var name = group.getAttribute('data-name');
     $$('.opt', group).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-value') === state.a[name])); });
   }
+
+  // ---------- Finish and tile picker ----------
+  var mock = $('#mock');
+  function withTile() { return state.a.option === 'resurface_tile'; }
+  function paint(el, btn, plainClass) {
+    var img = btn && btn.getAttribute('data-img');
+    el.style.setProperty('--c', btn ? btn.getAttribute('data-c') : '');
+    el.style.backgroundImage = img ? 'url(' + img + ')' : '';
+    el.classList.toggle(plainClass, Boolean(btn) && !img);
+  }
+  function pickedBtn(kind) { return state.a[kind] ? $('[data-' + kind + '="' + state.a[kind] + '"]') : null; }
+  function setupFinish() {
+    var t = withTile();
+    if (!t) delete state.a.tile;
+    $('#finishTitle').textContent = t ? 'Pick your finish and tile' : 'Pick your finish';
+    $('#tilePick').hidden = !t;
+    renderFinish();
+  }
+  function renderFinish() {
+    var f = pickedBtn('finish'), t = withTile() ? pickedBtn('tile') : null;
+    $$('[data-finish]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === f)); });
+    $$('[data-tile]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === t)); });
+    paint($('#mkFinish'), f, 'sp');
+    paint($('#mkTile'), t, 'sq');
+    $('#mkTile').classList.toggle('on', withTile());
+    var parts = [];
+    if (f) parts.push(f.getAttribute('data-label'));
+    if (t) parts.push(t.getAttribute('data-label') + ' tile');
+    $('#mkLabel').textContent = parts.length ? parts.join(' with ') : 'Tap a color to see it';
+    var need = !f ? 'Pick a finish' : withTile() && !t ? 'Pick a tile' : '';
+    $('#finishNext').disabled = Boolean(need);
+    $('#finishNext').textContent = need || 'Next';
+  }
+  $$('[data-finish]').forEach(function (b) {
+    b.addEventListener('click', function () { state.a.finish = b.getAttribute('data-finish'); renderFinish(); save(); });
+  });
+  $$('[data-tile]').forEach(function (b) {
+    b.addEventListener('click', function () { state.a.tile = b.getAttribute('data-tile'); renderFinish(); save(); });
+  });
+  $$('.mk-v').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var dry = b.getAttribute('data-view') === 'dry';
+      mock.classList.toggle('dry', dry);
+      $$('.mk-v').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    });
+  });
+  $('#finishNext').addEventListener('click', function () { next(); });
 
   // Size
   function sizeNote() {
@@ -250,7 +298,7 @@
     var a = state.a;
     $$('.step', q).forEach(function (el) { el.classList.toggle('on', el.getAttribute('data-step') === 'submitting'); });
     post('/api/leads', {
-      month: a.month, option: a.option, condition: a.condition,
+      month: a.month, option: a.option, condition: a.condition, finish: a.finish, tile: a.tile,
       poolLength: a.poolLength, poolWidth: a.poolWidth, poolSizeUnknown: Boolean(a.poolSizeUnknown),
       zip: a.zip, photos: state.photos.filter(function (p) { return p.key; }).map(function (p) { return p.key; }),
       name: a.name, phone: a.phone, email: a.email, address: a.address,
@@ -267,6 +315,7 @@
       var f = e.data && e.data.fields;
       $('#submitErr').textContent = e.message + (f ? ' (' + f.join(', ') + ')' : '');
       if (f && f.indexOf('photos') > -1) show(STEPS.indexOf('photos'));
+      else if (f && (f.indexOf('finish') > -1 || f.indexOf('tile') > -1)) show(STEPS.indexOf('finish'));
       else if (state.a.inArea === false) $('#contactErr').textContent = e.message;
     }).then(function () { submitting = false; });
   }
@@ -375,6 +424,9 @@
     $('#doneOut').hidden = L.next !== 'out_of_area';
     if (state.booking) {
       $('#doneDate').textContent = state.booking.booking.prettyDate;
+      if (state.booking.booking.visitBy) $('#doneVisit').textContent = 'on or before ' + state.booking.booking.visitBy;
+      var lab = $('#mkLabel').textContent;
+      if (state.a.finish && lab) { $('#donePick').hidden = false; $('#donePick').textContent = 'Your pick: ' + lab; }
       $('#icsLink').href = state.booking.icsUrl;
       $('#gcalLink').href = state.booking.googleUrl;
     }
@@ -400,6 +452,7 @@
     fields.forEach(function (f) { if (state.a[f]) $('#' + f).value = state.a[f]; });
     state.photos = (state.photos || []).filter(function (p) { return p.key; });
     renderPhotos();
+    setupFinish();
     if (state.lead && route()) return;
     show(state.step || 0);
   })();

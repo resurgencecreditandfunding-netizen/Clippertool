@@ -17,7 +17,10 @@ import { fbcFromClick } from './meta.js';
 import { bookingIcs, googleCalendarUrl } from './ics.js';
 import { buildSite } from './site/index.js';
 import { pic, gallery, reviewsHtml } from './site/render.js';
+import { finishPicker } from './site/picker.js';
 import { OFFER_HERO, SIGN_PHOTOS } from '../config/projects.js';
+import { FINISHES, TILES, finishName, tileName } from '../config/finishes.js';
+import { visitBy } from './schedule.js';
 import { validateInquiry, inquiryRows, INQUIRY_STATUSES, serviceNames } from './inquiries.js';
 import {
   CONDITION_LABELS, OPTION_LABELS, STATUS_LABELS, escapeHtml, hmac, prettyDate, randomToken, safeEqual, todayIn,
@@ -135,6 +138,7 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
       .replaceAll('{{SITE_URL}}', escapeHtml(publicUrl))
       .replaceAll('{{CANONICAL}}', escapeHtml(`${publicUrl}/pool-resurfacing-special/`))
       .replace('{{REVIEWS}}', reviewsHtml())
+      .replace('{{FINISH_PICKER}}', finishPicker())
       .replace('{{SIGN_GALLERY}}', gallery(SIGN_PHOTOS['pool-renovation']))
       .replaceAll('{{GOOGLE_REVIEWS}}', escapeHtml(SITE.googleReviews))
       .replaceAll('{{GOOGLE_WRITE_REVIEW}}', escapeHtml(SITE.googleWriteReview))
@@ -230,6 +234,8 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
     if (!isPromoMonth(b.month)) errs.push('month');
     if (!OPTION_LABELS[b.option]) errs.push('option');
     if (!CONDITION_LABELS[b.condition]) errs.push('condition');
+    if (!FINISHES.some((f) => f.key === b.finish)) errs.push('finish');
+    if (b.option === 'resurface_tile' && !TILES.some((t) => t.key === b.tile)) errs.push('tile');
     const unknown = Boolean(b.poolSizeUnknown);
     const L = Number(b.poolLength);
     const W = Number(b.poolWidth);
@@ -270,12 +276,13 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
     const eventId = `lead.${id}`;
     const { rows } = await db.query(
       `insert into leads (id, token, month, option, condition, pool_length, pool_width, pool_size_unknown, zip, county,
-        in_service_area, photos, name, phone, email, address, wants_estimate, utm, meta)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19) returning *`,
+        in_service_area, photos, name, phone, email, address, wants_estimate, utm, meta, finish, tile)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21) returning *`,
       [id, token, b.month, b.option, b.condition, unknown ? null : L, unknown ? null : W, unknown, b.zip, zip.county,
         zip.inArea, JSON.stringify(b.photos), b.name.trim(), b.phone.trim(), b.email.trim().toLowerCase(), b.address.trim(),
         Boolean(b.wantsEstimate) || !zip.inArea, JSON.stringify(utm),
-        JSON.stringify({ ip: m.ip, ua: m.ua, fbp: m.fbp, fbc: m.fbc, leadEventId: eventId })],
+        JSON.stringify({ ip: m.ip, ua: m.ua, fbp: m.fbp, fbc: m.fbc, leadEventId: eventId }),
+        b.finish, b.option === 'resurface_tile' ? b.tile : null],
     );
     const lead = rows[0];
 
@@ -312,7 +319,7 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
       }),
     ]);
     return {
-      booking: { id: booking.id, date: booking.slot_date, prettyDate: prettyDate(booking.slot_date), status: booking.status, statusLabel: STATUS_LABELS[booking.status] },
+      booking: { id: booking.id, date: booking.slot_date, prettyDate: prettyDate(booking.slot_date), visitBy: prettyDate(visitBy(booking.slot_date)), status: booking.status, statusLabel: STATUS_LABELS[booking.status] },
       eventId,
       icsUrl: `/api/bookings/${booking.id}/ics?token=${encodeURIComponent(b.token)}`,
       googleUrl: googleCalendarUrl({ date: booking.slot_date, address: lead.address }),
@@ -478,6 +485,7 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
           answers: answerRows(r),
           photoUrls: r.photos.map((k) => signPhoto(k, 24 * 3600, false)),
           statusLabel: r.booking_status ? STATUS_LABELS[r.booking_status] : null,
+          visitBy: r.slot_date && r.booking_status !== 'released' ? prettyDate(visitBy(r.slot_date)) : null,
         })),
       };
     });
@@ -545,11 +553,11 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
     admin.get('/api/admin/export.csv', async (req, reply) => {
       const { rows } = await db.query(leadsQuery);
       const cols = ['created_at', 'name', 'phone', 'email', 'address', 'zip', 'county', 'in_service_area', 'month', 'option', 'condition',
-        'pool_length', 'pool_width', 'pool_size_unknown', 'wants_estimate', 'slot_date', 'booking_status', ...UTM_KEYS, 'photo_links', 'admin_notes'];
+        'pool_length', 'pool_width', 'pool_size_unknown', 'wants_estimate', 'finish', 'tile', 'slot_date', 'visit_by', 'booking_status', ...UTM_KEYS, 'photo_links', 'admin_notes'];
       const cell = csvCell;
       const lines = [cols.join(',')];
       for (const r of rows) {
-        const rec = { ...r, ...r.utm, photo_links: r.photos.map((k) => signPhoto(k, 30 * 24 * 3600)).join(' ') };
+        const rec = { ...r, ...r.utm, finish: finishName(r.finish), tile: tileName(r.tile), visit_by: r.slot_date && r.booking_status !== 'released' ? visitBy(r.slot_date) : '', photo_links: r.photos.map((k) => signPhoto(k, 30 * 24 * 3600)).join(' ') };
         lines.push(cols.map((c) => cell(rec[c])).join(','));
       }
       return reply.type('text/csv; charset=utf-8')

@@ -24,7 +24,7 @@ async function uploadPhotos(n = 3) {
 }
 
 const leadBody = (photos, over = {}) => ({
-  month: '2027-03', option: 'resurface_tile', condition: 'chipping', poolLength: 30, poolWidth: 15, poolSizeUnknown: false,
+  month: '2027-03', option: 'resurface_tile', finish: 'q-medium-blue', tile: 't-blue-glass', condition: 'chipping', poolLength: 30, poolWidth: 15, poolSizeUnknown: false,
   zip: '32789', photos, name: 'Jane Q Doe', phone: '(407) 555-0100', email: 'Jane@Example.com', address: '100 Park Ave, Winter Park',
   wantsEstimate: false, utm: { utm_source: 'facebook', utm_campaign: 'q1-resurface', fbclid: 'ABC' }, fbclidAt: 1700000000000,
   pageUrl: 'https://pool.example.com/?utm_source=facebook', ...over,
@@ -59,6 +59,8 @@ test('full booking flow: photos, lead, schedule, emails, CAPI dedup ids, ICS', a
   const owner = ctx.mailer.outbox.find((m) => m.to === 'owner@example.com');
   assert.match(owner.subject, /NEW LEAD: Jane Q Doe/);
   assert.match(owner.text, /Quartz resurfacing plus new tile/);
+  assert.match(owner.text, /Finish: Medium blue quartz/);
+  assert.match(owner.text, /Tile: Blue glass mosaic/);
   assert.equal((owner.text.match(/https:\/\/pool\.example\.com\/p\/uploads\//g) || []).length, 3);
 
   // Lead event: same id the browser uses, hashed user data, fbp/fbc.
@@ -83,6 +85,15 @@ test('full booking flow: photos, lead, schedule, emails, CAPI dedup ids, ICS', a
   const cust = ctx.mailer.outbox.find((m) => m.to === 'jane@example.com');
   assert.match(cust.subject, /Your date is reserved/);
   assert.equal(cust.attachments[0].filename, 'pool-resurfacing.ics');
+  assert.match(cust.text, /Your pick: Medium blue quartz with Blue glass mosaic tile/);
+  // Agreement visit deadline: 3 days before the start date, never a Sunday.
+  const due = new Date(date + 'T00:00:00Z'); due.setUTCDate(due.getUTCDate() - 3);
+  if (due.getUTCDay() === 0) due.setUTCDate(due.getUTCDate() - 1);
+  const dueLabel = due.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  assert.ok(cust.text.includes(`on or before ${dueLabel} to measure`), cust.text);
+  assert.equal(booking.booking.visitBy, dueLabel);
+  const ownerB = ctx.mailer.outbox.find((m) => /DATE RESERVED/.test(m.subject));
+  assert.ok(ownerB.text.includes(`Agreement visit due by: ${dueLabel}`));
 
   const ics = await ctx.app.inject(booking.icsUrl);
   assert.equal(ics.statusCode, 200);
@@ -121,6 +132,10 @@ test('validation: photos 3 to 5, contact fields, sizes', async () => {
   const three = await uploadPhotos(3);
   res = await ctx.app.inject({ method: 'POST', url: '/api/leads', payload: leadBody(three, { phone: '123', email: 'x', poolLength: 2 }) });
   assert.deepEqual(json(res).fields.sort(), ['email', 'phone', 'poolSize']);
+  res = await ctx.app.inject({ method: 'POST', url: '/api/leads', payload: leadBody(three, { finish: 'nope', tile: undefined }) });
+  assert.deepEqual(json(res).fields.sort(), ['finish', 'tile']);
+  res = await ctx.app.inject({ method: 'POST', url: '/api/leads', payload: leadBody(three, { option: 'resurface', tile: undefined }) });
+  assert.equal(res.statusCode, 200, 'resurfacing only needs no tile');
   res = await ctx.app.inject({ method: 'POST', url: '/api/leads', payload: leadBody(['uploads/../../etc/passwd', ...three]) });
   assert.equal(res.statusCode, 400);
   res = await ctx.app.inject({ method: 'POST', url: '/api/photos', headers: { 'content-type': 'image/jpeg' }, payload: Buffer.alloc(3000, 1) });

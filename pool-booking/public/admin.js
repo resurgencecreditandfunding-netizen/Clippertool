@@ -157,6 +157,7 @@
       var el = document.createElement('div'); el.className = 'lead'; el.id = 'lead-' + l.id;
       var pills = '';
       if (l.booking_status) pills += '<span class="pill ' + l.booking_status + '">' + esc(l.statusLabel) + (l.slot_date ? ': ' + esc(l.slot_date) : '') + '</span> ';
+      if (l.visitBy) pills += '<span class="pill">Agreement visit by ' + esc(l.visitBy) + '</span> ';
       if (!l.in_service_area) pills += '<span class="pill out">Outside service area</span> ';
       else if (l.wants_estimate && !l.booking_status) pills += '<span class="pill est">Estimate request</span> ';
       else if (!l.booking_status) pills += '<span class="pill">No date picked</span> ';

@@ -55,5 +55,5 @@ export const BASE_MONTH_CONFIG = {
   releaseThreshold: 2,
   releaseOn: {}, // { "2027-01-18": "2027-01-04" } week start -> date it opens
   releasedHighWater: 0, // managed by the system; reset in admin
-  minLeadDays: 3,
+  minLeadDays: 5, // never below 5: the agreement visit is 3 days before the start date
 };

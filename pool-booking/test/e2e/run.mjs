@@ -110,6 +110,8 @@ async function runFlow(browser, deviceName, email) {
   await page.click('[data-cta=hero]');
   await page.click('[data-step=month].on [data-value="2027-01"]');
   await page.click('[data-step=option].on [data-value="resurface"]');
+  await page.click('[data-step=finish].on [data-finish="q-dark-blue"]');
+  await page.click('#finishNext');
   await page.click('[data-step=condition].on [data-value="chipping"]');
   await page.fill('#len', '36'); await page.fill('#wid', '16');
   await page.waitForSelector('#sizeNote:not([hidden])');
