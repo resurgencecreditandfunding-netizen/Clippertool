@@ -8,6 +8,7 @@ import { monthLabel } from './calendar.js';
 import { bookingIcs, googleCalendarUrl } from './ics.js';
 import { inquiryRows, serviceNames } from './inquiries.js';
 import { finishName, tileName } from '../config/finishes.js';
+import { quoteText } from './pricing.js';
 import { visitBy } from './schedule.js';
 import { CONDITION_LABELS, OPTION_LABELS, STATUS_LABELS, escapeHtml as h, prettyDate } from './util.js';
 
@@ -65,11 +66,12 @@ export function answerRows(lead) {
   return [
     ['Month', monthLabel(lead.month)],
     ['Option', OPTION_LABELS[lead.option] || lead.option],
-    ['Finish', finishName(lead.finish) || 'Not picked'],
-    ...(lead.option === 'resurface_tile' ? [['Tile', tileName(lead.tile, '', true) || 'Not picked'], ['Second choice tile', tileName(lead.tile2, '', true) || 'None']] : []),
+    ['Finish', finishName(lead.finish) || 'Picked with the date'],
+    ...(lead.option === 'resurface_tile' ? [['Tile', tileName(lead.tile, '', true) || 'Picked with the date'], ['Second choice tile', tileName(lead.tile2, '', true) || 'None']] : []),
     ['Condition', CONDITION_LABELS[lead.condition] || lead.condition],
-    ['Pool size', poolSize(lead)],
-    ['Spa', lead.spa ? (lead.option === 'resurface_tile' ? 'Yes, add $550' : 'Yes, add $400') : 'No'],
+    ...(lead.pool_size_unknown ? [] : [['Pool size', poolSize(lead)]]),
+    ['Spa', lead.spa ? 'Yes' : 'No'],
+    ['Price', quoteText(lead) + ' (upgrades priced at the visit)'],
     ['ZIP', `${lead.zip}${lead.county ? ` (${lead.county} County)` : ''}${lead.in_service_area ? '' : ' OUTSIDE SERVICE AREA'}`],
     ['Name', lead.name],
     ['Phone', lead.phone],
@@ -113,12 +115,26 @@ export const templates = {
   ownerBooked(lead, booking, adminUrl) {
     return {
       subject: `DATE RESERVED: ${prettyDate(booking.slot_date)} for ${lead.name}`,
-      text: `${lead.name} reserved ${prettyDate(booking.slot_date)}.\nStatus: ${STATUS_LABELS[booking.status]}\nPhone: ${lead.phone}\nPicked: ${selectionText(lead, true) || 'no finish picked'}\nAgreement visit due by: ${prettyDate(visitBy(booking.slot_date))}\nReview the photos and call to set the visit.\n${adminUrl}`,
+      text: `${lead.name} reserved ${prettyDate(booking.slot_date)}.\nStatus: ${STATUS_LABELS[booking.status]}\nPhone: ${lead.phone}\nPicked: ${selectionText(lead, true) || 'no finish picked'}\nSpa: ${lead.spa ? 'Yes' : 'No'}\nPrice: ${quoteText(lead)} (upgrades priced at the visit)\nAgreement visit due by: ${prettyDate(visitBy(booking.slot_date))}\nReview the photos and call to set the visit.\n${adminUrl}`,
       html: wrap(`<h2>Date reserved</h2><p><b>${h(lead.name)}</b> reserved <b>${h(prettyDate(booking.slot_date))}</b>.</p>
 <p>Status: ${h(STATUS_LABELS[booking.status])}. Phone: <a href="tel:${h(lead.phone)}">${h(lead.phone)}</a></p>
-<p>Picked: <b>${h(selectionText(lead, true) || 'no finish picked')}</b></p>
+<p>Picked: <b>${h(selectionText(lead, true) || 'no finish picked')}</b><br>Spa: ${lead.spa ? 'Yes' : 'No'}<br>Price: <b>${h(quoteText(lead))}</b> (upgrades priced at the visit)</p>
 <p>Agreement visit due by: <b>${h(prettyDate(visitBy(booking.slot_date)))}</b></p>
 <p>Review the photos and call to set the visit.</p><p><a href="${h(adminUrl)}">Open in admin</a></p>`),
+    };
+  },
+  // Sent to the owner a few days before the agreement visit is due: everything to confirm.
+  ownerUpcoming(lead, booking, adminUrl) {
+    const rows = [
+      ['Start date', prettyDate(booking.slot_date)],
+      ['Agreement visit due by', prettyDate(visitBy(booking.slot_date))],
+      ['Status', STATUS_LABELS[booking.status]],
+      ...answerRows(lead).filter(([k]) => k !== 'UTM'),
+    ];
+    return {
+      subject: `UPCOMING: ${lead.name}, starts ${prettyDate(booking.slot_date)}`,
+      text: `Confirm this job and set the agreement visit.\n\n${rows.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\nAdmin: ${adminUrl}`,
+      html: wrap(`<h2>Upcoming job</h2><p>Confirm this job and set the agreement visit.</p>${table(rows)}<p><a href="${h(adminUrl)}">Open in admin</a></p>`),
     };
   },
   customerLeadReceived(lead) {
@@ -137,11 +153,11 @@ export const templates = {
     const date = prettyDate(booking.slot_date);
     const gcal = googleCalendarUrl({ date: booking.slot_date, address: lead.address });
     const pickedText = selectionText(lead);
-    const picked = pickedText ? `Your pick: ${pickedText}.\n` : '';
+    const picked = (pickedText ? `Your pick: ${pickedText}.\n` : '') + `Your price: ${quoteText(lead)}. Due today: $0.\n`;
     return {
       subject: `Your date is reserved: ${date}`,
       text: `Hi ${first},\n\nYour resurfacing start date is reserved: ${date}.\nStatus: Reserved, pending photo review.\n${picked}\nNext steps:\n1. The owner reviews your photos.\n2. The owner calls you ${SITE.callbackWindow} to set a time for your agreement visit.\n3. ${visitLine(booking)}\n\nYou pay nothing up front. The Material Cost payment is due only after draining and surface prep are complete.\n\nAdd to Google Calendar: ${gcal}\n\n${SITE.businessName}\n${SITE.phoneDisplay}`,
-      html: wrap(`<p>Hi ${h(first)},</p><p>Your resurfacing start date is reserved: <b>${h(date)}</b>.<br>Status: Reserved, pending photo review.${pickedText ? `<br>Your pick: ${h(pickedText)}.` : ''}</p>
+      html: wrap(`<p>Hi ${h(first)},</p><p>Your resurfacing start date is reserved: <b>${h(date)}</b>.<br>Status: Reserved, pending photo review.${pickedText ? `<br>Your pick: ${h(pickedText)}.` : ''}<br>Your price: <b>${h(quoteText(lead))}</b>. Due today: $0.</p>
 <p><b>Next steps</b></p><ol><li>The owner reviews your photos.</li><li>The owner calls you ${h(SITE.callbackWindow)} to set a time for your agreement visit.</li><li>${h(visitLine(booking))}</li></ol>
 <p>You pay nothing up front. The Material Cost payment is due only after draining and surface prep are complete.</p>
 <p><a href="${h(gcal)}">Add to Google Calendar</a>. The attached file adds the date to Apple or Outlook calendars.</p>`),

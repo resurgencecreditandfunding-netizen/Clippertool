@@ -49,7 +49,7 @@ services:
       - key: META_CAPI_TOKEN
         sync: false
 
-  # 48-hour reminder emails. 14:00 UTC = 9:00 AM Eastern in winter.
+  # Daily reminders: customer 48 hours before the start, owner job summary before each agreement visit. 14:00 UTC = 9:00 AM Eastern in winter.
   - type: cron
     name: revive-pool-reminders
     runtime: node
@@ -67,3 +67,7 @@ services:
         value: reviveservices23@gmail.com
       - key: GMAIL_APP_PASSWORD
         sync: false
+      - key: OWNER_EMAIL
+        value: reviveservices23@gmail.com
+      - key: PUBLIC_URL
+        value: https://reviveservicesflorida.com

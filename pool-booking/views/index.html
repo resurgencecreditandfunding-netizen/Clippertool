@@ -14,7 +14,7 @@
 <meta property="og:url" content="{{CANONICAL}}">
 <link rel="preconnect" href="https://connect.facebook.net" crossorigin>
 <script>
-window.SITE={pixelId:"{{PIXEL_ID}}",phone:"{{PHONE}}",avail:{{AVAIL_JSON}}};
+window.SITE={pixelId:"{{PIXEL_ID}}",phone:"{{PHONE}}",avail:{{AVAIL_JSON}},prices:{{PRICES_JSON}}};
 !function(f){if(f.fbq)return;var n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[]}(window);
 </script>
 <style>
@@ -150,8 +150,13 @@ footer a{color:#fff}
 .owner{margin:18px 0 0;display:grid;gap:12px;align-items:center}
 .owner-quote{font-size:1.08rem;margin:0 0 6px}
 .owner-name{margin:0;color:var(--muted)}
-.chk{display:flex;gap:10px;align-items:center;margin:12px 0 4px;font-weight:600;cursor:pointer}
-.chk input{width:22px;height:22px;accent-color:var(--teal)}
+#pick .step{display:block}
+.pickdate{font-weight:700;color:var(--teal-d);margin:0 0 6px}
+.sumt{width:100%;border-collapse:collapse;margin:6px 0 10px}
+.sumt td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.sumt td:last-child{text-align:right;font-weight:700;padding-left:12px}
+.sumtot,.sumdue{display:flex;justify-content:space-between;gap:12px;font-size:1.15rem;font-weight:800;padding:10px 0}
+.sumdue{color:var(--teal-d);border-top:1px solid var(--line)}
 .owner img{width:100%;max-width:280px;height:auto;border-radius:14px}
 @media(min-width:700px){.owner{grid-template-columns:280px 1fr}}
 .mk-tile.sq{background-image:linear-gradient(90deg,rgba(255,255,255,.35) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.35) 1px,transparent 1px);background-size:11px 11px}
@@ -268,7 +273,7 @@ footer a{color:#fff}
 <section class="band" id="reserve">
   <div class="wrap">
     <h2>Reserve your date</h2>
-    <p>Answer a few short questions, pick your finish, then pick your start date.</p>
+    <p>Answer a few short questions, pick your start date, then pick your finish. You see your price before you lock it in.</p>
     <div class="q" id="q">
       <div class="progress" aria-hidden="true"><i id="bar"></i></div>
       <div class="stepcount"><button type="button" class="back" id="back" hidden>Back</button><span id="count" aria-live="polite"></span></div>
@@ -290,7 +295,13 @@ footer a{color:#fff}
         </div>
       </div>
 
-      {{FINISH_PICKER}}
+      <div class="step" data-step="spa">
+        <h3>Does your pool have an attached spa</h3>
+        <div class="opts" data-name="spa">
+          <button type="button" class="opt" data-value="no"><b>No spa</b></button>
+          <button type="button" class="opt" data-value="yes"><b>Yes, it has a spa</b><small>Adds $400, or $550 with the tile option.</small></button>
+        </div>
+      </div>
 
       <div class="step" data-step="condition">
         <h3>What does your pool surface look like now</h3>
@@ -299,22 +310,6 @@ footer a{color:#fff}
           <button type="button" class="opt" data-value="chipping"><b>Chipping or delamination</b></button>
           <button type="button" class="opt" data-value="bare"><b>Bare spots</b></button>
           <button type="button" class="opt" data-value="unsure"><b>Not sure</b></button>
-        </div>
-      </div>
-
-      <div class="step" data-step="size">
-        <h3>Approximate pool size</h3>
-        <p class="hint" style="text-align:left">Measure the longest and widest points. A rough number is fine.</p>
-        <div class="row2">
-          <div class="field"><label for="len">Length (ft)</label><input id="len" inputmode="decimal" autocomplete="off" placeholder="30"></div>
-          <div class="field"><label for="wid">Width (ft)</label><input id="wid" inputmode="decimal" autocomplete="off" placeholder="15"></div>
-        </div>
-        <label class="chk"><input type="checkbox" id="spa"> My pool has an attached spa</label>
-        <p class="note" id="sizeNote" hidden></p>
-        <p class="err" id="sizeErr"></p>
-        <div class="actions">
-          <button type="button" class="btn btn-cta" id="sizeNext">Next</button>
-          <button type="button" class="btn btn-alt" id="sizeUnsure">Not sure</button>
         </div>
       </div>
 
@@ -363,15 +358,37 @@ footer a{color:#fff}
     <!-- 6. SCHEDULER -->
     <div class="q" id="sched" hidden>
       <h3 id="schedTitle">Pick your start date</h3>
-      <p class="hint" style="text-align:left">One job per date. Tap an open date, then reserve it.</p>
+      <p class="hint" style="text-align:left">One job per date. Tap an open date.</p>
       <div class="legend"><span><i style="background:#fff;border:2px solid var(--teal)"></i>Open</span><span><i style="background:#eef1f3"></i>Unavailable</span><span><i style="background:var(--bg);border:1px dashed #9fb6c2"></i>Opening soon</span></div>
       <div class="cal" id="cal" aria-live="polite"></div>
       <div id="noDates" hidden>
         <p class="note warn" id="noDatesMsg"></p>
         <div class="opts" id="otherMonths"></div>
       </div>
+      <p class="err" id="schedErr"></p>
+      <div class="actions"><button type="button" class="btn btn-cta" id="schedNext" disabled>Pick a date</button></div>
+    </div>
+
+    <!-- 6b. FINISH AND TILE -->
+    <div class="q" id="pick" hidden>
+      <p class="pickdate" id="pickDate"></p>
+      {{FINISH_PICKER}}
+      <div class="actions"><button type="button" class="btn btn-alt" id="pickBack">Change my date</button></div>
+    </div>
+
+    <!-- 6c. SUMMARY -->
+    <div class="q" id="sum" hidden>
+      <h3>Your summary</h3>
+      <table class="sumt" id="sumTable"></table>
+      <p class="note" id="sumUp" hidden>Your pick includes an upgrade. The owner gives you the difference at your visit.</p>
+      <div class="sumtot"><span>Your price</span><b id="sumTotal"></b></div>
+      <div class="sumdue"><span>Due today to lock in your date</span><b>$0</b></div>
+      <p class="hint" style="text-align:left">Nothing is due until the pool is drained and surface prep is done. You sign the service agreement at your visit, before any work starts.</p>
       <p class="err" id="bookErr"></p>
-      <div class="actions"><button type="button" class="btn btn-cta" id="bookBtn" disabled>Pick a date</button></div>
+      <div class="actions">
+        <button type="button" class="btn btn-cta" id="bookBtn">Lock in my date</button>
+        <button type="button" class="btn btn-alt" id="sumBack">Change my picks</button>
+      </div>
     </div>
 
     <!-- 7. CONFIRMATION -->
