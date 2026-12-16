@@ -94,8 +94,8 @@ export const SERVICES = [
       ['House demolition', 'Full teardown of single-family homes, including the slab when your plan calls for it.'],
       ['Mobile and manufactured homes', 'Removal of the home, skirting, steps and attached structures.'],
       ['Garages, sheds and barns', 'Detached outbuildings taken down and hauled away.'],
-      ['Swimming pool removal', 'Breakout and removal or fill of in-ground pools so you get usable yard space back. [PLACEHOLDER: confirm full removal, partial removal or both]'],
-      ['Commercial structures', 'Small commercial buildings. [PLACEHOLDER: confirm size limits]'],
+      ['Swimming pool removal', 'Breakout and removal or fill of in-ground pools so you get usable yard space back.'],
+      ['Commercial structures', 'Small commercial buildings.'],
       ['Haul-off and site cleanup', 'Debris removed from the property and the site left graded and clean.'],
     ],
     signs: [
@@ -108,16 +108,16 @@ export const SERVICES = [
     process: [
       ['Request an estimate', 'Tell us what needs to come down and send photos if you have them.'],
       ['Site visit', 'We walk the site, check access and note utilities, trees and nearby structures.'],
-      ['Written scope and quote', 'You get the price, the scope and the steps for permits and utility disconnects. [PLACEHOLDER: confirm who pulls demolition permits]'],
+      ['Written scope and quote', 'You get the price, the scope and the steps for permits and utility disconnects.'],
       ['Demolition and haul-off', 'We take the structure down and remove the debris.'],
       ['Final cleanup', 'We grade and clean the site and walk it with you.'],
     ],
     faqs: [
       ['Do I need a permit to demolish a house in Florida?', 'Most Central Florida counties and cities require a demolition permit, plus proof that utilities are disconnected. Rules differ by jurisdiction. We go over what your property needs during the estimate.'],
       ['Who disconnects the utilities?', 'Power, gas and water must be disconnected and capped before demolition. Your utility providers handle the disconnects. We tell you which ones to call and when.'],
-      ['How long does a house demolition take?', 'The teardown of a typical single-family home takes [PLACEHOLDER: number] days once permits and disconnects are in place. Haul-off and cleanup add time based on the debris.'],
+      ['How long does a house demolition take?', 'It depends on the size of the home, the permits and the utility disconnects. Your written quote gives the timeline before you approve it.'],
       ['Can you remove a swimming pool?', 'Yes. Pool removal is part of our demolition work. We explain the removal options and what each one means for future building on that spot.'],
-      ['What happens to the debris?', 'We haul it off the property. [PLACEHOLDER: describe recycling of concrete and metal, if you do it]'],
+      ['What happens to the debris?', 'We haul it off the property.'],
     ],
     form: {
       heading: 'Get a free demolition estimate',
@@ -152,7 +152,7 @@ export const SERVICES = [
       ['Kitchen tear-outs', 'Cabinets, countertops, backsplash, flooring and soffits removed and hauled away.'],
       ['Bathroom tear-outs', 'Tubs, showers, vanities, toilets, tile and drywall removed down to the framing or slab.'],
       ['Full interior gut-outs', 'Interiors stripped to the studs for a full remodel or after water damage.'],
-      ['Wall removal', 'Removal of non-load-bearing walls. Load-bearing walls need an engineer\'s plan first. [PLACEHOLDER: confirm whether you remove load-bearing walls with a plan]'],
+      ['Wall removal', 'Removal of non-load-bearing walls. Load-bearing walls need an engineer\'s plan first.'],
       ['Tile and flooring removal', 'Tile, wood, vinyl and carpet removed, with thinset ground down where the next floor needs it.'],
       ['Concrete and slab removal', 'Interior slab sections cut and removed for plumbing or layout changes.'],
     ],
@@ -167,7 +167,7 @@ export const SERVICES = [
       ['Request an estimate', 'Tell us what needs to come out and send photos.'],
       ['Walk-through', 'We mark what stays and what goes, and how we protect the rest of the home.'],
       ['Written scope and quote', 'You get the price and a clear list of what we remove.'],
-      ['Protection and demolition', 'We cover floors and openings, remove the marked items and keep dust contained. [PLACEHOLDER: confirm dust control methods]'],
+      ['Protection and demolition', 'We cover floors and openings, remove the marked items and keep dust contained.'],
       ['Haul-off and cleanup', 'Debris leaves the property and the space is broom clean.'],
     ],
     faqs: [
@@ -175,7 +175,7 @@ export const SERVICES = [
       ['Can I stay in the house during interior demolition?', 'Often yes. We contain dust and keep a clear path through the work area. Full gut-outs usually need the home empty.'],
       ['Do you work for general contractors?', 'Yes. We take selective demolition as a subcontractor and work to your schedule and scope.'],
       ['Do you haul away the debris?', 'Yes. Haul-off and a broom-clean finish are part of every selective demolition job.'],
-      ['How fast can you start?', 'Most jobs start [PLACEHOLDER: typical lead time] after you approve the quote.'],
+      ['How fast can you start?', 'Your quote includes a start date. Call 321-304-0312 if you have a deadline, and we tell you right away if we can meet it.'],
     ],
     form: {
       heading: 'Get a free selective demolition estimate',
@@ -214,7 +214,7 @@ export const SERVICES = [
       ['Patios', 'New patios and patio extensions for outdoor living space.'],
       ['Pool decks', 'New decks and replacement of cracked or lifting decks around the pool.'],
       ['Sidewalks and walkways', 'Front walks, side paths and garden walkways.'],
-      ['Slabs and pads', 'Slabs for sheds, equipment, carports and additions. [PLACEHOLDER: confirm structural foundation work]'],
+      ['Slabs and pads', 'Slabs for sheds, equipment, carports and additions.'],
       ['Removal and replacement', 'Old concrete broken out, hauled away and replaced in one project.'],
     ],
     signs: [
@@ -235,7 +235,7 @@ export const SERVICES = [
       ['How long before I can drive on a new driveway?', 'Foot traffic after about 24 hours. Cars after about 7 days. Heavy vehicles should wait longer. We give you exact times for your pour.'],
       ['Can you pour new concrete over my old driveway?', 'Sometimes. An overlay only works when the old slab is sound and the added height does not cause drainage or door problems. Cracked or sunken slabs should come out first.'],
       ['Do you remove the old concrete?', 'Yes. Removal and haul-off are part of our replacement jobs. That is one of the benefits of a contractor that also does demolition.'],
-      ['How thick should a driveway be?', 'A residential driveway is usually 4 inches thick, and thicker where heavy vehicles park. We set the thickness and reinforcement in your quote. [PLACEHOLDER: confirm your standard spec]'],
+      ['How thick should a driveway be?', 'A residential driveway is usually 4 inches thick, and thicker where heavy vehicles park. We set the thickness and reinforcement in your quote.'],
       ['Do I need a permit for a driveway?', 'Many Central Florida cities require a permit for driveways and aprons that meet the street. We go over the rules for your address during the estimate.'],
     ],
     form: {

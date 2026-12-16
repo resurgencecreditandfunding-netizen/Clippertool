@@ -98,6 +98,7 @@ ol.steps b{display:block}ol.steps span{color:var(--muted);font-size:.95rem}
 .review{margin:0;background:#fff;border:1px solid #dfe6e1;border-radius:var(--r);padding:18px}.review .stars{color:#b8860b;letter-spacing:2px;font-size:1.05rem}.review p{margin:8px 0 10px}.review figcaption{font-size:.9rem;color:var(--muted)}.rating{font-weight:800}
 @media(min-width:1000px){.gal4{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:759px){.gal>.pic:first-child:nth-last-child(odd){grid-column:1/-1}.gal>.pic:first-child:nth-last-child(odd) img{aspect-ratio:4/3}}
+.owner{margin:0 0 24px;display:grid;gap:12px}.owner img{width:100%;max-width:320px;height:auto;border-radius:var(--r)}.owner-quote{font-size:1.08rem;margin:0 0 6px}.owner-name{margin:0;color:var(--muted)}
 .placeholder{background:#fff8e1;border:2px dashed #c79a1a;border-radius:var(--r);padding:12px 14px;font-size:.95rem;color:#5a4300;margin:12px 0}
 details{border-bottom:1px solid var(--line)}
 summary{cursor:pointer;font-weight:700;padding:14px 32px 14px 0;list-style:none;position:relative}
@@ -407,7 +408,7 @@ ${SIGN_PHOTOS[s.slug] ? `<h3 style="margin-top:24px">When it is time to resurfac
 <h2>${h(base(s))} projects</h2>
 ${(SERVICE_PHOTOS[s.slug] || []).length
     ? `${gallery(SERVICE_PHOTOS[s.slug])}${projectLinks(projectsFor((p) => p.service === s.slug || SERVICE_PHOTOS[s.slug].some((k) => p.stages.some(([, ks]) => ks.includes(k)))))}`
-    : `<div class="grid g3"><div class="ph">PLACEHOLDER: before photo of a real ${h(base(s).toLowerCase())} job</div><div class="ph">PLACEHOLDER: after photo of the same job</div><div class="ph">PLACEHOLDER: another real project photo</div></div>`}
+    : `<p>Photos of recent ${h(base(s).toLowerCase())} jobs are coming soon. Call 321-304-0312 and we can describe similar jobs we have done.</p>`}
 </div></section>
 
 <section class="band"><div class="wrap narrow">
@@ -593,7 +594,7 @@ export function aboutPage(ctx) {
 <section class="hero"><div class="wrap">${crumbsHtml(crumbs)}<h1>About ${h(SITE.businessName)}</h1>
 <p class="lead">A Central Florida contractor for pool renovation, demolition and concrete.</p></div></section>
 <section class="band"><div class="wrap narrow">
-<div class="placeholder">PLACEHOLDER: the owner's story in their own words. How the business started, the work you are proud of, and why customers call you back. Add an owner photo.</div>
+<figure class="owner"><img src="/img/owner.webp" alt="Otis Wellon, owner of ${h(SITE.businessName)}, at a client's pool" width="600" height="682" loading="lazy" decoding="async"><figcaption><p class="owner-quote">"I'm Otis Wellon. I've worked in pool construction in Central Florida for over 20 years. I streamlined and simplified my process to cut out the middleman, and I pass the savings on to you."</p><p class="owner-name">Otis Wellon, owner</p></figcaption></figure>
 <h2>How we work</h2>
 <ul class="list"><li>${h(SITE.experience)}.</li><li>Every job gets a written scope and price before work starts.</li><li>We handle breakout, haul-off and the new work, so there is no gap between trades.</li><li>We leave the site clean and walk the finished job with you.</li></ul>
 ${SITE.license ? `<h2 style="margin-top:28px">License</h2><p>Florida license #${h(SITE.license)}.</p>` : ''}
@@ -637,8 +638,8 @@ export function privacyPage(ctx) {
   const body = `
 <section class="band"><div class="wrap narrow">
 <h1>Privacy policy</h1>
-<div class="placeholder">PLACEHOLDER: have an attorney review this policy before launch. Update the date below.</div>
-<p>Last updated: [DATE]</p>
+<!-- Owner: have an attorney review this policy. Update the date when it changes. -->
+<p>Last updated: December 16, 2026</p>
 <h2>What we collect</h2>
 <p>When you request an estimate or book a date, we collect your name, phone number, email, project address, ZIP code, your answers about the project and any photos you upload. We also record the page that sent you to us, including advertising parameters such as UTM tags.</p>
 <h2>How we use it</h2>

@@ -100,6 +100,7 @@ test('admin can book a date for an estimate lead', async () => {
 });
 
 test('weeks opened by the threshold stay open after a release', async () => {
+  await saveMonthConfig(db, '2027-03', { ...(await getMonthConfig(db, '2027-03')), shownDates: 0 });
   const leads = await Promise.all([1, 2, 3].map(() => insertLead(db)));
   const v0 = await loadMonth(db, '2027-03', TODAY);
   assert.equal(v0.releasedWeeks, 2);
@@ -139,4 +140,34 @@ test('owner gets one job summary two days before the agreement visit is due', as
   assert.match(m.text, /Agreement visit due by: Saturday, March 6, 2027/);
   assert.match(m.text, /Finish: Sky Blue/);
   assert.match(m.text, /Price: \$5,599 \+ \$550 spa = \$6,149/);
+});
+
+test('customers see 7 dates a month; booked ones count, the rest stay held back', async () => {
+  const v0 = await loadMonth(db, '2027-01', TODAY);
+  assert.equal(v0.openCount, 7);
+  const days = v0.weeks.flatMap((w) => w.days);
+  assert.ok(days.some((d) => d.status === 'held'), 'admin sees held-back dates');
+  // Pattern 3 in January: Mon, Wed, Fri, packed from the earliest week.
+  assert.ok(v0.openDates.every((d) => [1, 3, 5].includes(new Date(d + 'T00:00:00Z').getUTCDay())));
+  const held = days.find((d) => d.status === 'held').date;
+  await assert.rejects(reserve(await insertLead(db), held), (e) => e instanceof BookingError);
+  await reserve(await insertLead(db), v0.openDates[0]);
+  const v1 = await loadMonth(db, '2027-01', TODAY);
+  assert.equal(v1.openCount, 6, 'a booking uses one of the 7');
+  assert.equal(v1.openDates.includes(held), false);
+});
+
+test('hard limits: 3 jobs a week and 12 a month, even for the admin', async () => {
+  // Week of Jan 18, 2027: Mon, Wed, Fri booked by the admin, a 4th is refused.
+  for (const d of ['2027-01-18', '2027-01-20', '2027-01-22']) await adminBookLead(db, (await insertLead(db)).id, d);
+  await assert.rejects(adminBookLead(db, (await insertLead(db)).id, '2027-01-19'), (e) => e.code === 'week_full');
+  // Fill February to 12 across weeks (3 a week), then a 13th is refused anywhere in the month.
+  const feb = ['01', '03', '05', '08', '10', '12', '15', '17', '19', '22', '24', '26'].map((d) => `2027-02-${d}`);
+  for (const d of feb) await adminBookLead(db, (await insertLead(db)).id, d);
+  await assert.rejects(adminBookLead(db, (await insertLead(db)).id, '2027-02-27'), (e) => e.code === 'month_full');
+  const v = await loadMonth(db, '2027-02', TODAY);
+  assert.equal(v.openCount, 0, 'customers see nothing open in a full month');
+  // Rescheduling into a full week is refused too.
+  const b = await adminBookLead(db, (await insertLead(db)).id, '2027-03-02');
+  await assert.rejects(adminUpdateBooking(db, b.id, 'reschedule', { date: '2027-01-21' }), (e) => e.code === 'week_full');
 });

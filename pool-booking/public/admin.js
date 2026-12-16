@@ -58,6 +58,7 @@
     if (d.blocked) return ['auto', 'Blocked (auto)'];
     var c = d.manualUnblocked ? 'unblocked ' : '';
     if (d.tooSoon) return [c + 'past', 'Too soon/past'];
+    if (d.held) return [c + 'held', 'Held back'];
     if (!released) return [c + 'soon', 'Not released'];
     return [c + 'open', d.manualUnblocked ? 'Open (unblocked)' : 'Open'];
   }
@@ -65,7 +66,7 @@
   function renderCalendars() {
     var root = $('#tab-cal');
     root.innerHTML = '<p class="muted">Today: ' + esc(data.today) + '. Click a pattern day to block it or unblock it. Booked days cannot be toggled; manage them under Leads and bookings.</p>' +
-      '<div class="legend"><span class="d open">Open</span><span class="d booked">Booked</span><span class="d auto">Blocked (auto)</span><span class="d manual">Blocked (manual)</span><span class="d unblocked open">Unblocked by you</span><span class="d soon">Not released</span><span class="d past">Too soon or past</span></div>';
+      '<div class="legend"><span class="d open">Open</span><span class="d booked">Booked</span><span class="d auto">Blocked (auto)</span><span class="d manual">Blocked (manual)</span><span class="d unblocked open">Unblocked by you</span><span class="d held">Held back (open, not shown to customers)</span><span class="d soon">Not released</span><span class="d past">Too soon or past</span></div>';
     data.months.forEach(function (m) { root.appendChild(monthCard(m)); });
   }
 
@@ -76,12 +77,13 @@
     var blocked = v.weeks.reduce(function (n, w) { return n + w.days.filter(function (d) { return d.blocked; }).length; }, 0);
     var booked = v.weeks.reduce(function (n, w) { return n + w.days.filter(function (d) { return d.booked; }).length; }, 0);
     var html = '<h2>' + esc(m.label) + ' 2027</h2>' +
-      '<p class="muted">' + patternDays + ' pattern days. ' + blocked + ' blocked. ' + booked + ' booked. ' + v.openCount + ' open to customers now. ' + v.releasedWeeks + ' of ' + v.weeks.length + ' weeks released.</p>' +
+      '<p class="muted">' + patternDays + ' pattern days. ' + blocked + ' blocked. ' + booked + ' booked. ' + v.openCount + ' open to customers now. ' + (c.shownDates > 0 ? 'Customers see ' + c.shownDates + ' dates this month, booked ones included.' : v.releasedWeeks + ' of ' + v.weeks.length + ' weeks released.') + '</p>' +
       '<div class="grid">' +
       '<div><label>Weekly pattern</label><select name="pattern">' + [3, 2, 1, 0].map(function (p) { return opt(p, PATTERNS[p], c.pattern); }).join('') + '</select></div>' +
       '<div><label>Single day (pattern 1)</label><select name="singleDay">' + [1, 2, 3, 4, 5].map(function (d) { return opt(d, WD[d], c.singleDay); }).join('') + '</select></div>' +
       '<div><label>Block percent</label><input name="blockPercent" type="number" min="0" max="100" value="' + c.blockPercent + '"></div>' +
       '<div><label>Block seed</label><input name="blockSeed" value="' + esc(c.blockSeed) + '" placeholder="' + esc(m.key) + '"></div>' +
+      '<div><label>Dates shown to customers (max 12; 0 = use release rules)</label><input name="shownDates" type="number" min="0" max="12" value="' + c.shownDates + '"></div>' +
       '<div><label>Visible weeks (N)</label><input name="visibleWeeks" type="number" min="0" max="6" value="' + c.visibleWeeks + '"></div>' +
       '<div><label>Release when open dates below</label><input name="releaseThreshold" type="number" min="0" max="20" value="' + c.releaseThreshold + '"></div>' +
       '<div><label>Minimum notice (days)</label><input name="minLeadDays" type="number" min="0" max="30" value="' + c.minLeadDays + '"></div>' +
@@ -112,7 +114,7 @@
 
     $('[data-save]', card).addEventListener('click', function () {
       var body = {}, overrides = {}, releaseOn = {};
-      ['pattern', 'singleDay', 'blockPercent', 'visibleWeeks', 'releaseThreshold', 'minLeadDays'].forEach(function (n) { body[n] = Number($('[name=' + n + ']', card).value); });
+      ['pattern', 'singleDay', 'blockPercent', 'shownDates', 'visibleWeeks', 'releaseThreshold', 'minLeadDays'].forEach(function (n) { body[n] = Number($('[name=' + n + ']', card).value); });
       body.blockSeed = $('[name=blockSeed]', card).value.trim();
       $$('tr[data-week]', card).forEach(function (tr) {
         var wk = tr.dataset.week, ov = $('[name=ov]', tr).value, rel = $('[name=relOn]', tr).value;

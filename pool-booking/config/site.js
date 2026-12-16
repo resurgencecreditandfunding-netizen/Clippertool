@@ -9,7 +9,7 @@ export const SITE = {
   domain: 'reviveservicesflorida.com',
   url: 'https://reviveservicesflorida.com', // canonical site address; PUBLIC_URL overrides it
   hours: 'Monday to Friday, 8:00 AM to 5:00 PM. Saturday, 8:00 AM to 1:00 PM',
-  experience: 'More than 20 years in pool and construction work', // PLACEHOLDER: confirm wording
+  experience: 'More than 20 years in pool and construction work',
   // Google Business Profile. googleReviews opens the profile, googleWriteReview opens the review form.
   googleReviews: 'https://g.page/r/CfX5vq9PESu5EBE',
   googleWriteReview: 'https://g.page/r/CfX5vq9PESu5EBE/review',
@@ -37,6 +37,10 @@ export const MONTHS = [
 //   releaseThreshold: when open dates in the released weeks drop below this
 //                     number, the next week opens automatically
 //   minLeadDays: dates closer than this many days from today cannot be booked
+// Hard limits on jobs, for every booking path, customer and admin alike.
+export const MAX_JOBS_PER_MONTH = 12;
+export const MAX_JOBS_PER_WEEK = 3; // Monday to Sunday
+
 export const MONTH_DEFAULTS = {
   '2027-01': { pattern: 3, manualBlocks: ['2027-01-01'] }, // New Year's Day
   '2027-02': { pattern: 2 },
@@ -51,6 +55,7 @@ export const BASE_MONTH_CONFIG = {
   manualBlocks: [],
   manualUnblocks: [],
   weekOverrides: {}, // { "2027-01-11": { pattern: 1, singleDay: 2 } }
+  shownDates: 7, // dates customers see per month, booked ones included. 0 = no cap, use the release rules
   visibleWeeks: 2,
   releaseThreshold: 2,
   releaseOn: {}, // { "2027-01-18": "2027-01-04" } week start -> date it opens

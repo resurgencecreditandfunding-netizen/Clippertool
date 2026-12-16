@@ -1,8 +1,8 @@
 // Database-backed calendar: loads settings and bookings, runs the engine,
 // and performs bookings inside a locked transaction.
 
-import { MONTHS } from '../config/site.js';
-import { buildMonth, normalizeConfig, isIsoDate, dayStatus } from './schedule.js';
+import { MONTHS, MAX_JOBS_PER_MONTH, MAX_JOBS_PER_WEEK } from '../config/site.js';
+import { buildMonth, normalizeConfig, isIsoDate, dayStatus, mondayOf } from './schedule.js';
 import { tx } from './db.js';
 
 const BOOKING_LOCK = 774411; // pg advisory lock id shared by every booking write
@@ -71,6 +71,19 @@ export async function availabilitySummary(db, today) {
   return out;
 }
 
+// Hard job limits: no more than MAX_JOBS_PER_MONTH in a month or
+// MAX_JOBS_PER_WEEK in a Monday-to-Sunday week, whoever books.
+async function assertCapacity(c, date, excludeId = null) {
+  const { rows } = await c.query(
+    `select count(*) filter (where to_char(slot_date, 'YYYY-MM') = $1)::int as month,
+            count(*) filter (where slot_date between $2::date and $2::date + 6)::int as week
+       from bookings where status <> 'released' and ($3::uuid is null or id <> $3::uuid)`,
+    [date.slice(0, 7), mondayOf(date), excludeId],
+  );
+  if (rows[0].month >= MAX_JOBS_PER_MONTH) throw new BookingError('month_full', `That month already has ${MAX_JOBS_PER_MONTH} jobs.`);
+  if (rows[0].week >= MAX_JOBS_PER_WEEK) throw new BookingError('week_full', `That week already has ${MAX_JOBS_PER_WEEK} jobs.`);
+}
+
 const pushHistory = (action, extra = {}) => JSON.stringify([{ at: new Date().toISOString(), action, ...extra }]);
 
 /** Customer reserves a date. Serialized with an advisory lock; the unique index is the backstop. */
@@ -97,6 +110,9 @@ export async function reserveSlot(db, { leadId, token, date, today }) {
       if (dayStatus(view, date) !== 'open') {
         throw new BookingError('unavailable', 'That date was just taken. Pick another open date.');
       }
+      await assertCapacity(c, date).catch((e) => {
+        throw e instanceof BookingError ? new BookingError('unavailable', 'That date was just taken. Pick another open date.') : e;
+      });
       const { rows } = await c.query(
         `insert into bookings (lead_id, slot_date, status, history) values ($1, $2, 'reserved', $3) returning *`,
         [leadId, date, pushHistory('reserved', { by: 'customer' })],
@@ -137,6 +153,7 @@ export async function adminUpdateBooking(db, id, action, { date } = {}) {
           [date, id],
         );
         if (clash.rowCount) throw new BookingError('unavailable', 'Another job is already on that date.');
+        await assertCapacity(c, date, id);
         const newStatus = b.status === 'released' ? 'reserved' : b.status;
         sql = `update bookings set slot_date = $2, status = $3, reminder_sent_at = null, updated_at = now(),
                history = history || $4 where id = $1 returning *`;
@@ -164,6 +181,7 @@ export async function adminBookLead(db, leadId, date) {
       if (active.rowCount) throw new BookingError('already_booked', 'This lead already has a date. Reschedule it instead.');
       const clash = await c.query(`select 1 from bookings where slot_date = $1 and status <> 'released'`, [date]);
       if (clash.rowCount) throw new BookingError('unavailable', 'Another job is already on that date.');
+      await assertCapacity(c, date);
       const { rows } = await c.query(
         `insert into bookings (lead_id, slot_date, status, history) values ($1, $2, 'confirmed', $3) returning *`,
         [leadId, date, pushHistory('booked', { by: 'admin' })],

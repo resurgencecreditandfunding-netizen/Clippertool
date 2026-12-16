@@ -125,21 +125,21 @@ test('minimum notice makes near dates unavailable', () => {
 });
 
 test('phased release shows only the next N weeks', () => {
-  const v = buildMonth('2027-03', { pattern: 2, visibleWeeks: 2, releaseThreshold: 0 }, { today: TODAY });
+  const v = buildMonth('2027-03', { shownDates: 0, pattern: 2, visibleWeeks: 2, releaseThreshold: 0 }, { today: TODAY });
   assert.deepEqual(v.weeks.map((w) => w.released), [true, true, false, false, false]);
   assert.ok(v.weeks[2].days.filter((d) => d.slot).every((d) => d.status === 'soon'));
   assert.equal(v.openCount, 4);
 });
 
 test('N weeks count from the current week once the month starts', () => {
-  const v = buildMonth('2027-03', { pattern: 2, visibleWeeks: 2, releaseThreshold: 0, minLeadDays: 0 }, { today: '2027-03-10' });
+  const v = buildMonth('2027-03', { shownDates: 0, pattern: 2, visibleWeeks: 2, releaseThreshold: 0, minLeadDays: 0 }, { today: '2027-03-10' });
   // Week of Mar 1 is no longer first: the current week (Mar 8) and the next are released.
   assert.equal(v.releasedWeeks, 3);
   assert.equal(v.weeks[3].released, false);
 });
 
 test('threshold opens the next week when open dates run low', () => {
-  const cfg = { pattern: 2, visibleWeeks: 2, releaseThreshold: 2 };
+  const cfg = { shownDates: 0, pattern: 2, visibleWeeks: 2, releaseThreshold: 2 };
   const before = buildMonth('2027-03', cfg, { today: TODAY });
   assert.equal(before.releasedWeeks, 2);
   // Book 3 of the 4 visible dates: 1 open < threshold 2, so week 3 opens.
@@ -150,7 +150,7 @@ test('threshold opens the next week when open dates run low', () => {
 });
 
 test('threshold keeps opening weeks past fully blocked weeks', () => {
-  const cfg = { pattern: 2, visibleWeeks: 1, releaseThreshold: 2, weekOverrides: { '2027-03-08': { pattern: 0 } } };
+  const cfg = { shownDates: 0, pattern: 2, visibleWeeks: 1, releaseThreshold: 2, weekOverrides: { '2027-03-08': { pattern: 0 } } };
   const booked = new Set(['2027-03-02', '2027-03-04']);
   const v = buildMonth('2027-03', cfg, { today: TODAY, booked });
   assert.equal(v.releasedWeeks, 3);
@@ -158,7 +158,7 @@ test('threshold keeps opening weeks past fully blocked weeks', () => {
 });
 
 test('release date opens a week on that date', () => {
-  const cfg = { pattern: 2, visibleWeeks: 1, releaseThreshold: 0, releaseOn: { '2027-03-15': '2027-01-20' } };
+  const cfg = { shownDates: 0, pattern: 2, visibleWeeks: 1, releaseThreshold: 0, releaseOn: { '2027-03-15': '2027-01-20' } };
   assert.equal(buildMonth('2027-03', cfg, { today: '2027-01-19' }).weeks[2].released, false);
   const on = buildMonth('2027-03', cfg, { today: '2027-01-20' });
   assert.equal(on.weeks[2].released, true);
@@ -166,12 +166,12 @@ test('release date opens a week on that date', () => {
 });
 
 test('released high-water mark keeps weeks open', () => {
-  const v = buildMonth('2027-03', { pattern: 2, visibleWeeks: 1, releaseThreshold: 0, releasedHighWater: 4 }, { today: TODAY });
+  const v = buildMonth('2027-03', { shownDates: 0, pattern: 2, visibleWeeks: 1, releaseThreshold: 0, releasedHighWater: 4 }, { today: TODAY });
   assert.equal(v.releasedWeeks, 4);
 });
 
 test('soon status takes priority over blocked and booked in unreleased weeks', () => {
-  const v = buildMonth('2027-03', { pattern: 2, visibleWeeks: 1, releaseThreshold: 0, manualBlocks: ['2027-03-30'] }, {
+  const v = buildMonth('2027-03', { shownDates: 0, pattern: 2, visibleWeeks: 1, releaseThreshold: 0, manualBlocks: ['2027-03-30'] }, {
     today: TODAY, booked: new Set(['2027-03-25']),
   });
   assert.equal(dayStatus(v, '2027-03-30'), 'soon');

@@ -3,7 +3,7 @@
 // time zone never shifts a day.
 
 import crypto from 'node:crypto';
-import { BASE_MONTH_CONFIG, MONTH_DEFAULTS } from '../config/site.js';
+import { BASE_MONTH_CONFIG, MONTH_DEFAULTS, MAX_JOBS_PER_MONTH, MAX_JOBS_PER_WEEK } from '../config/site.js';
 
 export const PATTERN_DAYS = { 3: [1, 3, 5], 2: [2, 4], 0: [] };
 export const PATTERN_LABELS = {
@@ -72,6 +72,7 @@ export function normalizeConfig(month, stored = {}) {
   cfg.pattern = Number(cfg.pattern);
   cfg.singleDay = Number(cfg.singleDay);
   cfg.blockPercent = Math.min(100, Math.max(0, Number(cfg.blockPercent) || 0));
+  cfg.shownDates = Math.min(MAX_JOBS_PER_MONTH, Math.max(0, Math.floor(Number(cfg.shownDates) || 0)));
   cfg.visibleWeeks = Math.max(0, Math.floor(Number(cfg.visibleWeeks) || 0));
   cfg.releaseThreshold = Math.max(0, Math.floor(Number(cfg.releaseThreshold) || 0));
   // Leave at least 2 days to set up the agreement visit before its deadline.
@@ -129,8 +130,10 @@ export function buildMonth(month, storedConfig, { booked = new Set(), today }) {
   const auto = autoBlockedDays(cfg, month, allPatternDays);
   const patternSet = new Set(allPatternDays);
 
+  const monthFull = [...booked].filter((d) => d.startsWith(month)).length >= MAX_JOBS_PER_MONTH;
   const days = new Map();
   for (const w of slotWeeks) {
+    const weekFull = [...booked].filter((d) => mondayOf(d) === w.weekStart).length >= MAX_JOBS_PER_WEEK;
     for (const date of w.dates) {
       const slot = patternSet.has(date);
       const autoBlocked = slot && auto.has(date);
@@ -147,7 +150,7 @@ export function buildMonth(month, storedConfig, { booked = new Set(), today }) {
         blocked,
         booked: isBooked,
         tooSoon,
-        bookable: slot && !blocked && !isBooked && !tooSoon,
+        bookable: slot && !blocked && !isBooked && !tooSoon && !monthFull && !weekFull,
       });
     }
   }
@@ -167,8 +170,24 @@ export function buildMonth(month, storedConfig, { booked = new Set(), today }) {
   const openInReleased = () => bookablePerWeek.slice(0, released).reduce((a, b) => a + b, 0);
   while (released < weeks.length && openInReleased() < cfg.releaseThreshold) released += 1;
 
+  // Shown-dates cap: customers see a fixed number of dates in the month, in
+  // pattern order from the earliest. Booked dates count toward it, so the
+  // number open only goes down as people book. The admin sees everything and
+  // raises the number to release more.
+  const cap = cfg.shownDates;
+  const shown = new Set();
+  if (cap > 0) {
+    const all = slotWeeks.flatMap((w) => w.dates.filter((d) => days.get(d).slot));
+    for (const d of all) if (days.get(d).booked) shown.add(d);
+    for (const d of all) {
+      if (shown.size >= cap) break;
+      if (days.get(d).bookable) shown.add(d);
+    }
+  }
+  const isOpenWeek = (i) => cap > 0 || i < released;
+
   const outWeeks = slotWeeks.map((w, i) => {
-    const isReleased = i < released;
+    const isReleased = isOpenWeek(i);
     return {
       weekStart: w.weekStart,
       index: i,
@@ -182,8 +201,9 @@ export function buildMonth(month, storedConfig, { booked = new Set(), today }) {
         let status;
         if (!day.slot) status = 'none';
         else if (!isReleased) status = 'soon';
+        else if (day.bookable && cap > 0 && !shown.has(d)) status = 'held';
         else status = day.bookable ? 'open' : 'unavailable';
-        return { ...day, status };
+        return { ...day, held: status === 'held', status };
       }),
     };
   });
@@ -194,6 +214,7 @@ export function buildMonth(month, storedConfig, { booked = new Set(), today }) {
     config: cfg,
     weeks: outWeeks,
     releasedWeeks: released,
+    shownDates: cap,
     openDates,
     openCount: openDates.length,
     soonCount: outWeeks.flatMap((w) => w.days).filter((d) => d.status === 'soon').length,
@@ -208,7 +229,7 @@ export function publicView(view) {
     weeks: view.weeks.map((w) => ({
       weekStart: w.weekStart,
       released: w.released,
-      days: w.days.map((d) => ({ date: d.date, weekday: d.weekday, status: d.status })),
+      days: w.days.map((d) => ({ date: d.date, weekday: d.weekday, status: d.status === 'held' ? 'unavailable' : d.status })),
     })),
   };
 }

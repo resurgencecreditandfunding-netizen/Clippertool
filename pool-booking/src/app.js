@@ -436,7 +436,7 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
       const { month } = req.params;
       if (!isPromoMonth(month)) return reply.code(404).send({ error: 'not_found' });
       const current = await getMonthConfig(db, month);
-      const allowed = ['pattern', 'singleDay', 'blockPercent', 'blockSeed', 'weekOverrides', 'visibleWeeks', 'releaseThreshold', 'releaseOn', 'minLeadDays', 'manualBlocks', 'manualUnblocks'];
+      const allowed = ['pattern', 'singleDay', 'blockPercent', 'blockSeed', 'weekOverrides', 'shownDates', 'visibleWeeks', 'releaseThreshold', 'releaseOn', 'minLeadDays', 'manualBlocks', 'manualUnblocks'];
       const next = { ...current };
       for (const k of allowed) if (k in (req.body || {})) next[k] = req.body[k];
       if (![0, 1, 2, 3].includes(Number(next.pattern))) return reply.code(400).send({ error: 'bad_pattern' });
