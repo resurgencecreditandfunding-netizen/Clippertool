@@ -9,7 +9,7 @@ export const SITE = {
   domain: 'reviveservicesflorida.com',
   url: 'https://reviveservicesflorida.com', // canonical site address; PUBLIC_URL overrides it
   hours: 'Monday to Friday, 8:00 AM to 5:00 PM. Saturday, 8:00 AM to 1:00 PM',
-  experience: 'More than 20 years in pool and construction work', // PLACEHOLDER: confirm wording
+  experience: 'More than 20 years in pool and construction work',
   // Google Business Profile. googleReviews opens the profile, googleWriteReview opens the review form.
   googleReviews: 'https://g.page/r/CfX5vq9PESu5EBE',
   googleWriteReview: 'https://g.page/r/CfX5vq9PESu5EBE/review',
