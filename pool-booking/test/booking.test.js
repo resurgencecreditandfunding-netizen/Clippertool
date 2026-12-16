@@ -156,3 +156,18 @@ test('customers see 7 dates a month; booked ones count, the rest stay held back'
   assert.equal(v1.openCount, 6, 'a booking uses one of the 7');
   assert.equal(v1.openDates.includes(held), false);
 });
+
+test('hard limits: 3 jobs a week and 12 a month, even for the admin', async () => {
+  // Week of Jan 18, 2027: Mon, Wed, Fri booked by the admin, a 4th is refused.
+  for (const d of ['2027-01-18', '2027-01-20', '2027-01-22']) await adminBookLead(db, (await insertLead(db)).id, d);
+  await assert.rejects(adminBookLead(db, (await insertLead(db)).id, '2027-01-19'), (e) => e.code === 'week_full');
+  // Fill February to 12 across weeks (3 a week), then a 13th is refused anywhere in the month.
+  const feb = ['01', '03', '05', '08', '10', '12', '15', '17', '19', '22', '24', '26'].map((d) => `2027-02-${d}`);
+  for (const d of feb) await adminBookLead(db, (await insertLead(db)).id, d);
+  await assert.rejects(adminBookLead(db, (await insertLead(db)).id, '2027-02-27'), (e) => e.code === 'month_full');
+  const v = await loadMonth(db, '2027-02', TODAY);
+  assert.equal(v.openCount, 0, 'customers see nothing open in a full month');
+  // Rescheduling into a full week is refused too.
+  const b = await adminBookLead(db, (await insertLead(db)).id, '2027-03-02');
+  await assert.rejects(adminUpdateBooking(db, b.id, 'reschedule', { date: '2027-01-21' }), (e) => e.code === 'week_full');
+});

@@ -37,6 +37,10 @@ export const MONTHS = [
 //   releaseThreshold: when open dates in the released weeks drop below this
 //                     number, the next week opens automatically
 //   minLeadDays: dates closer than this many days from today cannot be booked
+// Hard limits on jobs, for every booking path, customer and admin alike.
+export const MAX_JOBS_PER_MONTH = 12;
+export const MAX_JOBS_PER_WEEK = 3; // Monday to Sunday
+
 export const MONTH_DEFAULTS = {
   '2027-01': { pattern: 3, manualBlocks: ['2027-01-01'] }, // New Year's Day
   '2027-02': { pattern: 2 },

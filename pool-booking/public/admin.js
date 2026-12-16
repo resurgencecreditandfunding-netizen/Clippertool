@@ -83,7 +83,7 @@
       '<div><label>Single day (pattern 1)</label><select name="singleDay">' + [1, 2, 3, 4, 5].map(function (d) { return opt(d, WD[d], c.singleDay); }).join('') + '</select></div>' +
       '<div><label>Block percent</label><input name="blockPercent" type="number" min="0" max="100" value="' + c.blockPercent + '"></div>' +
       '<div><label>Block seed</label><input name="blockSeed" value="' + esc(c.blockSeed) + '" placeholder="' + esc(m.key) + '"></div>' +
-      '<div><label>Dates shown to customers (0 = use release rules)</label><input name="shownDates" type="number" min="0" max="31" value="' + c.shownDates + '"></div>' +
+      '<div><label>Dates shown to customers (max 12; 0 = use release rules)</label><input name="shownDates" type="number" min="0" max="12" value="' + c.shownDates + '"></div>' +
       '<div><label>Visible weeks (N)</label><input name="visibleWeeks" type="number" min="0" max="6" value="' + c.visibleWeeks + '"></div>' +
       '<div><label>Release when open dates below</label><input name="releaseThreshold" type="number" min="0" max="20" value="' + c.releaseThreshold + '"></div>' +
       '<div><label>Minimum notice (days)</label><input name="minLeadDays" type="number" min="0" max="30" value="' + c.minLeadDays + '"></div>' +
