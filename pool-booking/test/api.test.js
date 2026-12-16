@@ -42,8 +42,9 @@ test('landing page renders availability, pixel id and no leftover template token
   const res = await ctx.app.inject('/pool-resurfacing-special/');
   assert.equal(res.statusCode, 200);
   assert.ok(!res.payload.includes('{{'), 'all tokens replaced');
-  assert.match(res.payload, /3 dates open in January/); // Jan 1 blocked by default
-  assert.match(res.payload, /4 dates open in February/);
+  assert.match(res.payload, /7 dates open in January/); // 7 shown per month
+  assert.match(res.payload, /7 dates open in February/);
+  assert.match(res.payload, /7 dates open in March/);
   assert.match(res.payload, /pixelId:"111"/);
   assert.doesNotMatch(res.payload, /License #/);
   assert.ok(!/—/.test(res.payload), 'no em dashes in copy');

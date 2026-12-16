@@ -129,8 +129,8 @@ async function runFlow(browser, deviceName, email) {
   await page.waitForSelector('#sched:not([hidden]) .day.open');
   if (!(await queued()).includes('Lead')) throw new Error('Lead not fired after submit');
   await page.screenshot({ path: path.join(shots, `${deviceName.replace(/\W+/g, '-')}-3-calendar.png`), fullPage: false });
-  const soon = await page.locator('.soonrow').count();
-  if (soon < 1) throw new Error('expected "Opening soon" weeks');
+  const openDays = await page.locator('.day.open').count();
+  if (openDays < 1 || openDays > 7) throw new Error(`expected 1 to 7 open dates, saw ${openDays}`);
 
   await page.locator('.day.open').first().click();
   await page.click('#schedNext');

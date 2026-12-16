@@ -51,6 +51,7 @@ export const BASE_MONTH_CONFIG = {
   manualBlocks: [],
   manualUnblocks: [],
   weekOverrides: {}, // { "2027-01-11": { pattern: 1, singleDay: 2 } }
+  shownDates: 7, // dates customers see per month, booked ones included. 0 = no cap, use the release rules
   visibleWeeks: 2,
   releaseThreshold: 2,
   releaseOn: {}, // { "2027-01-18": "2027-01-04" } week start -> date it opens
