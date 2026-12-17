@@ -5,6 +5,7 @@ import {
   homePage, servicePage, estimatePage, thankYouPage, areasPage, countyPage, aboutPage, contactPage, privacyPage, notFoundPage, projectsPage, projectPage,
 } from './render.js';
 import { PROJECTS } from '../../config/projects.js';
+import { cardPage } from './card.js';
 
 export function buildSite(ctx) {
   const pages = new Map(); // path -> { html, index }
@@ -24,6 +25,7 @@ export function buildSite(ctx) {
   add('/contact/', contactPage(ctx));
   add('/contact/thank-you/', thankYouPage(ctx, { path: '/contact/thank-you/', service: 'general', name: 'project', backHref: '/', backLabel: 'See our services' }), false);
   add('/privacy/', privacyPage(ctx));
+  add('/card/', cardPage(ctx), false); // digital business card: shared by link, kept out of search
 
   const today = new Date().toISOString().slice(0, 10);
   const indexable = [...pages.entries()].filter(([, p]) => p.index).map(([path]) => path);

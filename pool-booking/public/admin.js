@@ -29,13 +29,14 @@
       $('#tab-cal').hidden = b.dataset.tab !== 'cal';
       $('#tab-inq').hidden = b.dataset.tab !== 'inq';
       $('#tab-leads').hidden = b.dataset.tab !== 'leads';
+      $('#tab-ref').hidden = b.dataset.tab !== 'ref';
     });
   });
 
   function boot() {
-    return Promise.all([api('GET', '/api/admin/months'), api('GET', '/api/admin/leads'), api('GET', '/api/admin/inquiries')]).then(function (r) {
-      data.months = r[0].months; data.today = r[0].today; data.leads = r[1].leads; data.inq = r[2];
-      showApp(); renderCalendars(); renderLeads(); renderInquiries();
+    return Promise.all([api('GET', '/api/admin/months'), api('GET', '/api/admin/leads'), api('GET', '/api/admin/inquiries'), api('GET', '/api/admin/refs')]).then(function (r) {
+      data.months = r[0].months; data.today = r[0].today; data.leads = r[1].leads; data.inq = r[2]; data.refs = r[3];
+      showApp(); renderCalendars(); renderLeads(); renderInquiries(); renderRefs();
       if (location.hash.indexOf('#inq-') === 0) {
         var ie = document.getElementById(location.hash.slice(1));
         if (ie) { ie.classList.add('hl'); ie.scrollIntoView(); }
@@ -47,6 +48,62 @@
       }
     }).catch(function () {});
   }
+
+  // ---------------- Referrals and yard signs ----------------
+  var KIND = { sign: 'Yard sign', link: 'Share link' };
+  function money(n) { return n ? '$' + Number(n).toLocaleString('en-US') : ''; }
+  function offerName(k) { var o = (data.refs.offers || []).filter(function (x) { return x.key === k; })[0]; return o ? o.name : k; }
+  function reward(k) { var o = (data.refs.offers || []).filter(function (x) { return x.key === k; })[0]; return o && o.reward; }
+
+  function renderRefs() {
+    var R = data.refs;
+    var sel = $('#roffer');
+    if (!sel.options.length) sel.innerHTML = R.offers.map(function (o) { return '<option value="' + esc(o.key) + '">' + esc(o.name) + '</option>'; }).join('');
+    $('#refRewards').textContent = 'Rewards: ' + R.offers.map(function (o) { return o.name + ' ' + (o.reward ? money(o.reward) : 'not set'); }).join(' · ') +
+      '. Customers only see a reward once its amount is set.';
+    $('#refCodes').innerHTML = R.codes.length ? '<table><thead><tr><th>Code</th><th>Type</th><th>Offer</th><th>Where and who</th><th>Scans</th><th>Leads</th><th>Booked or won</th><th></th></tr></thead><tbody>' +
+      R.codes.map(function (c) {
+        return '<tr data-code="' + esc(c.code) + '"' + (c.active ? '' : ' class="muted"') + '><td><b>' + esc(c.code) + '</b><br><a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.url.replace(/^https?:\/\//, '')) + '</a></td>' +
+          '<td>' + esc(KIND[c.kind]) + '</td><td>' + esc(offerName(c.offer)) + '</td>' +
+          '<td>' + esc([c.label, c.referrer_name, c.referrer_phone].filter(Boolean).join(' · ')) + '</td>' +
+          '<td>' + c.scans + '</td><td>' + c.leads + '</td><td>' + c.won + '</td><td class="row">' +
+          (c.kind === 'sign' ? '<a class="btn" href="/api/admin/refs/' + esc(c.code) + '/sign.pdf">Sign PDF</a>' : '') +
+          '<a class="btn sec" href="/api/admin/refs/' + esc(c.code) + '/qr.svg">QR code</a>' +
+          '<button class="btn sec" data-act="toggle">' + (c.active ? 'Turn off' : 'Turn on') + '</button></td></tr>';
+      }).join('') + '</tbody></table>' : '<p class="muted">No signs or links yet.</p>';
+    $('#refLeads').innerHTML = R.referred.length ? '<table><thead><tr><th>Date</th><th>Name</th><th>Offer</th><th>Status</th><th>Referred by</th><th>Reward</th></tr></thead><tbody>' +
+      R.referred.map(function (x) {
+        var c = R.codes.filter(function (k) { return k.code === x.ref_code; })[0];
+        var amt = reward(x.offer);
+        return '<tr data-type="' + x.type + '" data-id="' + esc(x.id) + '"><td>' + esc(String(x.created_at).slice(0, 10)) + '</td><td>' + esc(x.name) + '<br><span class="muted">' + esc(x.phone) + '</span></td>' +
+          '<td>' + esc(offerName(x.offer)) + '</td><td>' + esc(x.status) + (x.slot_date ? '<br><span class="muted">' + esc(String(x.slot_date).slice(0, 10)) + '</span>' : '') + '</td>' +
+          '<td>' + esc(c ? c.describe : x.ref_code) + '</td><td>' + (amt ? esc(money(amt)) + '<br>' : '') +
+          (x.ref_reward_paid_at ? 'Paid ' + esc(String(x.ref_reward_paid_at).slice(0, 10)) + ' <button class="btn sec" data-act="unpaid">Undo</button>' : '<button class="btn" data-act="paid">Mark paid</button>') + '</td></tr>';
+      }).join('') + '</tbody></table>' : '<p class="muted">No referred leads yet.</p>';
+  }
+  function reloadRefs(text) {
+    return api('GET', '/api/admin/refs').then(function (r) { data.refs = r; renderRefs(); if (text) { $('#refMsg').className = 'msg ok'; $('#refMsg').textContent = text; } });
+  }
+  $('#refForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var body = {};
+    $$('#refForm [name]').forEach(function (i) { body[i.name] = i.value.trim(); });
+    api('POST', '/api/admin/refs', body).then(function (r) {
+      $$('#refForm input').forEach(function (i) { i.value = ''; });
+      return reloadRefs('Created ' + r.code.code + '. ' + (r.code.kind === 'sign' ? 'Download its sign PDF below.' : 'Send the link to the customer.'));
+    }).catch(function (err) { $('#refMsg').className = 'msg err'; $('#refMsg').textContent = err.message; });
+  });
+  $('#refCodes').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act=toggle]'); if (!b) return;
+    var code = b.closest('tr').dataset.code;
+    var c = data.refs.codes.filter(function (k) { return k.code === code; })[0];
+    api('POST', '/api/admin/refs/' + code, { active: !c.active }).then(function () { return reloadRefs(code + (c.active ? ' turned off.' : ' turned on.')); });
+  });
+  $('#refLeads').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var tr = b.closest('tr');
+    api('POST', '/api/admin/referred/' + tr.dataset.type + '/' + tr.dataset.id, { paid: b.dataset.act === 'paid' }).then(function () { return reloadRefs(); });
+  });
 
   // ---------------- Calendars ----------------
   function fmt(iso) { return new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); }
