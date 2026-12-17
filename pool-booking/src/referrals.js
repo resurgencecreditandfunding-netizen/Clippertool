@@ -183,7 +183,7 @@ export async function signPdf(r, publicUrl) {
   const quiet = 2;
   const cell = qrSize / (n + 2 * quiet);
   const qx = (W - qrSize) / 2;
-  const qy = y + 0.15 * PT;
+  const qy = y + 0.15 * PT + Math.max(0, (avail - qrSize) / 2); // center in leftover space
   doc.rect(qx, qy, qrSize, qrSize).fill('#ffffff');
   doc.fillColor(BLACK);
   for (let row = 0; row < n; row += 1) {
