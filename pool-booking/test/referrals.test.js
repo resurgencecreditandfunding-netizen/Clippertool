@@ -121,7 +121,9 @@ test('booked customers get a share link only once a reward amount is set', async
 test('digital business card: page, contact file and share preview', async () => {
   const page = await ctx.app.inject('/card/');
   assert.equal(page.statusCode, 200);
-  assert.match(page.payload, /<h1>Otis Wellon<\/h1>/);
+  assert.match(page.payload, /<h1>Your pool refinished/);
+  assert.doesNotMatch(page.payload, /<img/, 'no photo on the card');
+  assert.match(page.payload, /No surprise bill/);
   assert.match(page.payload, /href="tel:\+13213040312"/);
   assert.match(page.payload, /href="sms:\+13213040312"/);
   assert.match(page.payload, /noindex/);
@@ -139,7 +141,7 @@ test('digital business card: page, contact file and share preview', async () => 
   assert.match(t, /\r\nFN:Otis Wellon\r\n/);
   assert.match(t, /\r\nTEL;TYPE=WORK,VOICE,CELL:\+13213040312\r\n/);
   assert.match(t, /\r\nEMAIL;TYPE=INTERNET,WORK:reviveservices23@gmail\.com\r\n/);
-  assert.match(t, /\r\nPHOTO;ENCODING=b;TYPE=JPEG:\/9j\//);
+  assert.doesNotMatch(t, /PHOTO/);
   assert.ok(t.split('\r\n').every((l) => l.length <= 75), 'lines folded at 75');
   assert.match(t, /END:VCARD\r\n$/);
 });
