@@ -18,6 +18,7 @@ import { bookingIcs, googleCalendarUrl } from './ics.js';
 import { buildSite } from './site/index.js';
 import { pic, gallery, reviewsHtml } from './site/render.js';
 import { finishPicker } from './site/picker.js';
+import { CARD, vcard } from './site/card.js';
 import { OFFER_HERO, SIGN_PHOTOS } from '../config/projects.js';
 import { FINISHES, TILES, finishName, tileName } from '../config/finishes.js';
 import { PRICES, quote, quoteText } from './pricing.js';
@@ -277,6 +278,13 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
     const ref = (await db.query('select * from ref_codes where code = $1', [row.ref_code])).rows[0];
     return { ...row, referral: describeRef(ref) };
   };
+
+  // Digital business card contact file.
+  const cardVcf = vcard(publicUrl);
+  app.get(CARD.vcf, async (req, reply) => reply.type('text/vcard; charset=utf-8')
+    .header('content-disposition', 'attachment; filename="otis-wellon.vcf"')
+    .header('cache-control', 'public, max-age=3600')
+    .send(cardVcf));
 
   // Yard sign and referral links: count the scan, remember the code, open the offer.
   app.get('/r/:code', async (req, reply) => {

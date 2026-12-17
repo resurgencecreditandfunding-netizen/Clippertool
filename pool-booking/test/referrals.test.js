@@ -117,3 +117,29 @@ test('booked customers get a share link only once a reward amount is set', async
     REF_OFFERS['pool-special'].reward = before;
   }
 });
+
+test('digital business card: page, contact file and share preview', async () => {
+  const page = await ctx.app.inject('/card/');
+  assert.equal(page.statusCode, 200);
+  assert.match(page.payload, /<h1>Otis Wellon<\/h1>/);
+  assert.match(page.payload, /href="tel:\+13213040312"/);
+  assert.match(page.payload, /href="sms:\+13213040312"/);
+  assert.match(page.payload, /noindex/);
+  assert.match(page.payload, /og:image" content="https:\/\/pool\.example\.com\/img\/card-og\.jpg"/);
+  assert.match(page.payload, /<svg[^>]+aria-label="QR code for this card"/);
+  assert.ok(!/—/.test(page.payload), 'no em dashes');
+  assert.equal((await ctx.app.inject('/card')).headers.location, '/card/');
+  assert.doesNotMatch((await ctx.app.inject('/sitemap.xml')).payload, /\/card\//);
+
+  const vcf = await ctx.app.inject('/card/otis-wellon.vcf');
+  assert.equal(vcf.statusCode, 200);
+  assert.match(vcf.headers['content-type'], /^text\/vcard/);
+  const t = vcf.payload;
+  assert.match(t, /^BEGIN:VCARD\r\nVERSION:3\.0\r\n/);
+  assert.match(t, /\r\nFN:Otis Wellon\r\n/);
+  assert.match(t, /\r\nTEL;TYPE=WORK,VOICE,CELL:\+13213040312\r\n/);
+  assert.match(t, /\r\nEMAIL;TYPE=INTERNET,WORK:reviveservices23@gmail\.com\r\n/);
+  assert.match(t, /\r\nPHOTO;ENCODING=b;TYPE=JPEG:\/9j\//);
+  assert.ok(t.split('\r\n').every((l) => l.length <= 75), 'lines folded at 75');
+  assert.match(t, /END:VCARD\r\n$/);
+});
