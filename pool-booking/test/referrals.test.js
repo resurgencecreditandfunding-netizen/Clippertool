@@ -104,10 +104,11 @@ test('booked customers get a share link only once a reward amount is set', async
     assert.equal(r.statusCode, 200, r.payload);
     return ctx.mailer.outbox.filter((m) => m.to === email).at(-1);
   };
-  assert.doesNotMatch((await book('a@example.com')).text, /Share this link/);
   const before = REF_OFFERS['pool-special'].reward;
-  REF_OFFERS['pool-special'].reward = 250;
+  REF_OFFERS['pool-special'].reward = null;
   try {
+    assert.doesNotMatch((await book('a@example.com')).text, /Share this link/);
+    REF_OFFERS['pool-special'].reward = 250;
     const mail = await book('b@example.com');
     assert.match(mail.text, /Share this link with a neighbor: https:\/\/pool\.example\.com\/r\/[A-HJ-NP-Z2-9]{6}/);
     assert.match(mail.text, /we send you \$250/);

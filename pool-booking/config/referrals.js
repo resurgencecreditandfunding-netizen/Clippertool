@@ -9,7 +9,7 @@ export const REF_OFFERS = {
   'pool-special': {
     name: 'Pool resurfacing special',
     path: '/pool-resurfacing-special/',
-    reward: null,
+    reward: 150,
     sign: {
       headline: ['QUARTZ POOL', 'RESURFACING'],
       big: '$3,999',
@@ -20,7 +20,7 @@ export const REF_OFFERS = {
   'pool-renovation': {
     name: 'Pool renovation',
     path: '/pool-renovation/',
-    reward: null,
+    reward: 150,
     sign: {
       headline: ['POOL', 'RENOVATION'],
       lines: ['Resurfacing, tile, coping', 'and pool decks.'],
@@ -50,7 +50,7 @@ export const REF_OFFERS = {
   concrete: {
     name: 'Concrete',
     path: '/concrete/',
-    reward: null,
+    reward: 150,
     sign: {
       headline: ['NEW', 'CONCRETE'],
       lines: ['Driveways, patios,', 'pool decks and slabs.'],
