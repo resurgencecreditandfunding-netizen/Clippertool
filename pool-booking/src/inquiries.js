@@ -49,6 +49,7 @@ export function inquiryRows(inq) {
     ['ZIP', `${inq.zip}${inq.county ? ` (${inq.county} County)` : ''}${inq.in_service_area ? '' : ' OUTSIDE SERVICE AREA'}`],
     ['Name', inq.name], ['Phone', inq.phone], ['Email', inq.email], ['Address', inq.address || ''],
     ['Contact by', inq.contact_pref], ['Message', inq.message || ''],
+    ...(inq.referral ? [['Referred by', inq.referral]] : []),
     ['UTM', Object.entries(inq.utm || {}).map(([k, v]) => `${k}=${v}`).join(', ') || 'none'],
   );
   return rows;

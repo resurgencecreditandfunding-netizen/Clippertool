@@ -75,6 +75,7 @@ td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-a
     <button data-tab="inq" class="on">Website leads</button>
     <button data-tab="cal">Resurfacing calendars</button>
     <button data-tab="leads">Resurfacing bookings</button>
+    <button data-tab="ref">Referrals and signs</button>
     <button id="logout">Log out</button>
   </header>
   <main>
@@ -89,6 +90,24 @@ td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-a
       <div id="inqs"></div>
     </section>
     <section id="tab-cal" hidden></section>
+    <section id="tab-ref" hidden>
+      <div class="card">
+        <h2>New yard sign or share link</h2>
+        <form id="refForm" class="row">
+          <div><label for="rkind">Type</label><select id="rkind" name="kind"><option value="sign">Yard sign (one per job site)</option><option value="link">Share link for a customer</option></select></div>
+          <div><label for="roffer">Offer</label><select id="roffer" name="offer"></select></div>
+          <div><label for="rlabel">Job address or where it goes</label><input id="rlabel" name="label" placeholder="123 Palm Dr, Deltona"></div>
+          <div><label for="rname">Homeowner (gets the reward)</label><input id="rname" name="referrerName" placeholder="Name"></div>
+          <div><label for="remail">Homeowner email</label><input id="remail" name="referrerEmail" type="email"></div>
+          <div><label for="rphone">Homeowner phone</label><input id="rphone" name="referrerPhone"></div>
+          <button class="btn" type="submit">Create</button>
+        </form>
+        <p class="msg" id="refMsg"></p>
+        <p class="muted" id="refRewards"></p>
+      </div>
+      <div class="card"><h2>Signs and links</h2><div id="refCodes"></div></div>
+      <div class="card"><h2>Referred leads</h2><p class="muted">Pay the reward after the referred job is finished and paid, then mark it paid here.</p><div id="refLeads"></div></div>
+    </section>
     <section id="tab-leads" hidden>
       <p><a class="btn sec" href="/api/admin/export.csv">Export resurfacing CSV</a></p>
       <div class="card row">

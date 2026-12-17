@@ -75,3 +75,25 @@ alter table leads add column if not exists tile text;
 alter table leads add column if not exists tile2 text;
 alter table leads add column if not exists spa boolean not null default false;
 alter table bookings add column if not exists owner_reminder_sent_at timestamptz;
+
+-- Referral codes: yard signs (one per job site) and customer share links.
+create table if not exists ref_codes (
+  code text primary key,
+  kind text not null check (kind in ('sign', 'link')),
+  offer text not null,
+  label text not null default '',
+  referrer_name text not null default '',
+  referrer_email text not null default '',
+  referrer_phone text not null default '',
+  lead_id uuid references leads(id) on delete set null,
+  active boolean not null default true,
+  scans integer not null default 0,
+  last_scan_at timestamptz,
+  created_at timestamptz not null default now()
+);
+alter table leads add column if not exists ref_code text;
+alter table leads add column if not exists ref_reward_paid_at timestamptz;
+alter table inquiries add column if not exists ref_code text;
+alter table inquiries add column if not exists ref_reward_paid_at timestamptz;
+create index if not exists leads_ref_idx on leads (ref_code) where ref_code is not null;
+create index if not exists inquiries_ref_idx on inquiries (ref_code) where ref_code is not null;

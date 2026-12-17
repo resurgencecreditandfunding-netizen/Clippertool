@@ -80,9 +80,19 @@ export function answerRows(lead) {
     ['Email', lead.email],
     ['Address', lead.address],
     ['Wants', lead.wants_estimate ? 'In-person estimate' : 'Book online'],
+    ...(lead.referral ? [['Referred by', lead.referral]] : []),
     ['UTM', Object.entries(lead.utm || {}).map(([k, v]) => `${k}=${v}`).join(', ') || 'none'],
   ];
 }
+
+// Share link in the customer's booking email, only when the offer has a reward.
+const usd = (n) => `$${Number(n).toLocaleString('en-US')}`;
+const referralText = (lead) => (lead.referralLink && lead.referralReward
+  ? `\nShare this link with a neighbor: ${lead.referralLink}\nWhen their job is finished and paid, we send you ${usd(lead.referralReward)}.\n`
+  : '');
+const referralHtml = (lead) => (lead.referralLink && lead.referralReward
+  ? `<p><b>Share with a neighbor.</b> Send them this link: <a href="${h(lead.referralLink)}">${h(lead.referralLink)}</a>. When their job is finished and paid, we send you ${h(usd(lead.referralReward))}.</p>`
+  : '');
 
 // "Light blue quartz with Blue glass mosaic tile"
 // internal = true adds supplier codes, for emails to the owner.
@@ -158,11 +168,11 @@ export const templates = {
     const picked = (pickedText ? `Your pick: ${pickedText}.\n` : '') + `Your price: ${quoteText(lead)}. Due today: $0.\n`;
     return {
       subject: `Your date is reserved: ${date}`,
-      text: `Hi ${first},\n\nYour resurfacing start date is reserved: ${date}.\nStatus: Reserved, pending photo review.\n${picked}\nNext steps:\n1. The owner reviews your photos.\n2. The owner calls you ${SITE.callbackWindow} to set a time for your agreement visit.\n3. ${visitLine(booking)}\n\nYou pay nothing up front. The Material Cost payment is due only after draining and surface prep are complete.\n\nAdd to Google Calendar: ${gcal}\n\n${SITE.businessName}\n${SITE.phoneDisplay}`,
+      text: `Hi ${first},\n\nYour resurfacing start date is reserved: ${date}.\nStatus: Reserved, pending photo review.\n${picked}\nNext steps:\n1. The owner reviews your photos.\n2. The owner calls you ${SITE.callbackWindow} to set a time for your agreement visit.\n3. ${visitLine(booking)}\n\nYou pay nothing up front. The Material Cost payment is due only after draining and surface prep are complete.\n\nAdd to Google Calendar: ${gcal}\n${referralText(lead)}\n${SITE.businessName}\n${SITE.phoneDisplay}`,
       html: wrap(`<p>Hi ${h(first)},</p><p>Your resurfacing start date is reserved: <b>${h(date)}</b>.<br>Status: Reserved, pending photo review.${pickedText ? `<br>Your pick: ${h(pickedText)}.` : ''}<br>Your price: <b>${h(quoteText(lead))}</b>. Due today: $0.</p>
 <p><b>Next steps</b></p><ol><li>The owner reviews your photos.</li><li>The owner calls you ${h(SITE.callbackWindow)} to set a time for your agreement visit.</li><li>${h(visitLine(booking))}</li></ol>
 <p>You pay nothing up front. The Material Cost payment is due only after draining and surface prep are complete.</p>
-<p><a href="${h(gcal)}">Add to Google Calendar</a>. The attached file adds the date to Apple or Outlook calendars.</p>`),
+<p><a href="${h(gcal)}">Add to Google Calendar</a>. The attached file adds the date to Apple or Outlook calendars.</p>${referralHtml(lead)}`),
       attachments: [
         { filename: 'pool-resurfacing.ics', content: Buffer.from(bookingIcs({ id: booking.id, date: booking.slot_date, address: lead.address })).toString('base64') },
       ],

@@ -23,6 +23,11 @@ import { FINISHES, TILES, finishName, tileName } from '../config/finishes.js';
 import { PRICES, quote, quoteText } from './pricing.js';
 import { visitBy } from './schedule.js';
 import { validateInquiry, inquiryRows, INQUIRY_STATUSES, serviceNames } from './inquiries.js';
+import { REF_OFFERS } from '../config/referrals.js';
+import {
+  REF_COOKIE, REF_COOKIE_DAYS, createRefCode, creditableCode, describeRef, linkForLead, normalizeCode, qrSvg, recordScan, refTarget,
+  refUrl, signPdf, updateRefCode,
+} from './referrals.js';
 import {
   CONDITION_LABELS, OPTION_LABELS, STATUS_LABELS, escapeHtml, hmac, prettyDate, randomToken, safeEqual, todayIn,
 } from './util.js';
@@ -258,6 +263,30 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
     };
   };
 
+  // Credit a new lead or estimate request to the referral code in the visitor's
+  // cookie (set by /r/CODE), and note it for the owner's email.
+  const creditRef = async (req, table, row) => {
+    const ref = await creditableCode(db, parseCookies(req.headers.cookie)[REF_COOKIE], row.email).catch(() => null);
+    if (!ref) return;
+    await db.query(`update ${table} set ref_code = $2 where id = $1`, [row.id, ref.code]);
+    row.ref_code = ref.code;
+    row.referral = describeRef(ref);
+  };
+  const withReferral = async (row) => {
+    if (!row?.ref_code) return row;
+    const ref = (await db.query('select * from ref_codes where code = $1', [row.ref_code])).rows[0];
+    return { ...row, referral: describeRef(ref) };
+  };
+
+  // Yard sign and referral links: count the scan, remember the code, open the offer.
+  app.get('/r/:code', async (req, reply) => {
+    const ref = await recordScan(db, req.params.code).catch(() => null);
+    reply.header('cache-control', 'no-store');
+    if (!ref) return reply.redirect('/', 302);
+    reply.header('set-cookie', `${REF_COOKIE}=${ref.code}; Path=/; SameSite=Lax; Max-Age=${REF_COOKIE_DAYS * 24 * 3600}${secureCookie ? '; Secure' : ''}`);
+    return reply.redirect(refTarget(ref), 302);
+  });
+
   app.post('/api/leads', async (req, reply) => {
     const b = req.body || {};
     if (b.company) return { leadId: null, next: 'done' }; // honeypot: bots fill hidden fields
@@ -283,6 +312,7 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
         null, null, null, b.spa === true],
     );
     const lead = rows[0];
+    await creditRef(req, 'leads', lead);
 
     const photoLinks = lead.photos.map((k) => signPhoto(k, 60 * 24 * 3600));
     const ownerMsg = templates.ownerNewLead(lead, photoLinks, `${publicUrl}/admin#lead-${lead.id}`);
@@ -320,9 +350,11 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
     ])).rows[0];
     const m = reqMeta(req, b);
     const eventId = `schedule.${booking.id}`;
+    const share = await linkForLead(db, lead, 'pool-special').catch(() => null);
+    const forCustomer = share ? { ...lead, referralLink: refUrl(publicUrl, share.code), referralReward: REF_OFFERS['pool-special'].reward } : lead;
     await Promise.allSettled([
-      mailer.send({ to: lead.email, ...templates.customerBooked(lead, booking) }),
-      mailer.send({ to: env.OWNER_EMAIL, ...templates.ownerBooked(lead, booking, `${publicUrl}/admin#lead-${lead.id}`) }),
+      mailer.send({ to: lead.email, ...templates.customerBooked(forCustomer, booking) }),
+      mailer.send({ to: env.OWNER_EMAIL, ...templates.ownerBooked(await withReferral(lead), booking, `${publicUrl}/admin#lead-${lead.id}`) }),
       meta.send({
         eventName: 'Schedule', eventId, sourceUrl: m.sourceUrl,
         user: { email: lead.email, phone: lead.phone, name: lead.name, zip: lead.zip, ip: m.ip, ua: m.ua, fbp: m.fbp, fbc: m.fbc, externalId: lead.id },
@@ -369,6 +401,7 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
         JSON.stringify({ ip: m.ip, ua: m.ua, fbp: m.fbp, fbc: m.fbc, leadEventId: eventId, page: m.sourceUrl })],
     );
     const inq = rows[0];
+    await creditRef(req, 'inquiries', inq);
     const links = inq.photos.map((k) => signPhoto(k, 60 * 24 * 3600));
     await Promise.allSettled([
       mailer.send({ to: env.OWNER_EMAIL, ...templates.ownerInquiry(inq, links, `${publicUrl}/admin#inq-${inq.id}`) }),
@@ -552,20 +585,83 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
 
     admin.get('/api/admin/inquiries.csv', async (req, reply) => {
       const { rows } = await db.query('select * from inquiries order by created_at desc');
-      const lines = [['created_at', 'service', 'status', 'answers', ...['name', 'phone', 'email', 'address', 'zip', 'county', 'in_service_area', 'contact_pref', 'message'], ...UTM_KEYS, 'photo_links', 'admin_notes'].join(',')];
+      const lines = [['created_at', 'service', 'status', 'answers', ...['name', 'phone', 'email', 'address', 'zip', 'county', 'in_service_area', 'contact_pref', 'message'], 'ref_code', 'ref_reward_paid_at', ...UTM_KEYS, 'photo_links', 'admin_notes'].join(',')];
       for (const r of rows) {
         const answers = inquiryRows(r).slice(1).filter(([k]) => !['ZIP', 'Name', 'Phone', 'Email', 'Address', 'Contact by', 'Message', 'UTM'].includes(k)).map(([k, v]) => `${k}: ${v}`).join(' | ');
         const rec = { ...r, ...r.utm, service: serviceNames[r.service] || r.service, answers, photo_links: r.photos.map((k) => signPhoto(k, 30 * 24 * 3600)).join(' ') };
-        lines.push([rec.created_at, rec.service, rec.status, rec.answers, rec.name, rec.phone, rec.email, rec.address, rec.zip, rec.county, rec.in_service_area, rec.contact_pref, rec.message,
+        lines.push([rec.created_at, rec.service, rec.status, rec.answers, rec.name, rec.phone, rec.email, rec.address, rec.zip, rec.county, rec.in_service_area, rec.contact_pref, rec.message, rec.ref_code, rec.ref_reward_paid_at,
           ...UTM_KEYS.map((k) => rec[k]), rec.photo_links, rec.admin_notes].map(csvCell).join(','));
       }
       return reply.type('text/csv; charset=utf-8').header('content-disposition', `attachment; filename="inquiries-${today()}.csv"`).send(lines.join('\r\n'));
     });
 
+    // ---------- Referrals and yard signs ----------
+    admin.get('/api/admin/refs', async () => {
+      const { rows: codes } = await db.query(
+        `select c.*,
+           (select count(*) from leads l where l.ref_code = c.code)::int
+             + (select count(*) from inquiries i where i.ref_code = c.code)::int as leads,
+           (select count(*) from leads l join bookings b on b.lead_id = l.id and b.status <> 'released' where l.ref_code = c.code)::int
+             + (select count(*) from inquiries i where i.ref_code = c.code and i.status = 'won')::int as won
+         from ref_codes c order by c.created_at desc`,
+      );
+      const { rows: referred } = await db.query(
+        `select 'lead' as type, l.id, l.created_at, l.name, l.phone, 'pool-special' as offer, l.ref_code, l.ref_reward_paid_at,
+                coalesce(b.status, case when l.wants_estimate then 'estimate' else 'no date' end) as status, b.slot_date
+           from leads l left join bookings b on b.lead_id = l.id and b.status <> 'released' where l.ref_code is not null
+         union all
+         select 'inquiry', i.id, i.created_at, i.name, i.phone, i.service, i.ref_code, i.ref_reward_paid_at, i.status, null
+           from inquiries i where i.ref_code is not null
+         order by created_at desc`,
+      );
+      return {
+        offers: Object.entries(REF_OFFERS).map(([key, o]) => ({ key, name: o.name, reward: o.reward })),
+        codes: codes.map((c) => ({ ...c, url: refUrl(publicUrl, c.code), describe: describeRef(c) })),
+        referred,
+      };
+    });
+
+    admin.post('/api/admin/refs', async (req) => ({ code: await createRefCode(db, req.body || {}) }));
+
+    admin.post('/api/admin/refs/:code', async (req, reply) => {
+      const code = await updateRefCode(db, req.params.code, req.body || {});
+      if (!code) return reply.code(404).send({ error: 'not_found' });
+      return { code };
+    });
+
+    admin.get('/api/admin/refs/:code/sign.pdf', async (req, reply) => {
+      const r = (await db.query('select * from ref_codes where code = $1', [normalizeCode(req.params.code)])).rows[0];
+      if (!r) return reply.code(404).send({ error: 'not_found' });
+      const pdf = await signPdf(r, publicUrl);
+      return reply.type('application/pdf')
+        .header('content-disposition', `attachment; filename="yard-sign-${r.offer}-${r.code}.pdf"`)
+        .send(pdf);
+    });
+
+    admin.get('/api/admin/refs/:code/qr.svg', async (req, reply) => {
+      const r = (await db.query('select * from ref_codes where code = $1', [normalizeCode(req.params.code)])).rows[0];
+      if (!r) return reply.code(404).send({ error: 'not_found' });
+      return reply.type('image/svg+xml')
+        .header('content-disposition', `attachment; filename="qr-${r.code}.svg"`)
+        .send(await qrSvg(refUrl(publicUrl, r.code)));
+    });
+
+    // Mark the referrer's reward as paid (or undo it) for a referred lead or request.
+    admin.post('/api/admin/referred/:type/:id', async (req, reply) => {
+      const table = req.params.type === 'lead' ? 'leads' : req.params.type === 'inquiry' ? 'inquiries' : null;
+      if (!table) return reply.code(400).send({ error: 'bad_type' });
+      const { rows } = await db.query(
+        `update ${table} set ref_reward_paid_at = case when $2 then now() else null end where id = $1 and ref_code is not null returning id, ref_reward_paid_at`,
+        [req.params.id, req.body?.paid === true],
+      );
+      if (!rows[0]) return reply.code(404).send({ error: 'not_found' });
+      return rows[0];
+    });
+
     admin.get('/api/admin/export.csv', async (req, reply) => {
       const { rows } = await db.query(leadsQuery);
       const cols = ['created_at', 'name', 'phone', 'email', 'address', 'zip', 'county', 'in_service_area', 'month', 'option', 'condition',
-        'price', 'spa', 'wants_estimate', 'finish', 'tile', 'tile2', 'slot_date', 'visit_by', 'booking_status', ...UTM_KEYS, 'photo_links', 'admin_notes'];
+        'price', 'spa', 'wants_estimate', 'finish', 'tile', 'tile2', 'slot_date', 'visit_by', 'booking_status', 'ref_code', 'ref_reward_paid_at', ...UTM_KEYS, 'photo_links', 'admin_notes'];
       const cell = csvCell;
       const lines = [cols.join(',')];
       for (const r of rows) {
