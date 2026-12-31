@@ -20,7 +20,7 @@ for (let i = 0; i < 50; i += 1) {
   await new Promise((r) => setTimeout(r, 200));
 }
 const bin = process.env.LIGHTHOUSE_BIN || 'npx';
-const PATHS = (process.env.LH_PATHS || '/,/pool-renovation/,/concrete/estimate/,/pool-resurfacing-special/').split(',');
+const PATHS = (process.env.LH_PATHS || '/,/land-clearing/,/land-clearing/estimate/,/concrete/estimate/').split(',');
 let worst = 100;
 for (const p of PATHS) {
   const args = [...(bin === 'npx' ? ['--yes', 'lighthouse@12'] : []), `http://localhost:${PORT}${p}`,

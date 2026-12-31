@@ -29,8 +29,8 @@ export function buildSite(ctx) {
 
   const today = new Date().toISOString().slice(0, 10);
   const indexable = [...pages.entries()].filter(([, p]) => p.index).map(([path]) => path);
-  // The resurfacing special is served by the offer app; list it too.
-  indexable.push('/pool-resurfacing-special/');
+  // The resurfacing special is served by the offer app; list it too while it is on.
+  if (ctx.poolSpecialOn) indexable.push('/pool-resurfacing-special/');
   const prio = (p) => (p === '/' ? '1.0' : SERVICES.some((s) => p === `/${s.slug}/`) || p === '/pool-resurfacing-special/' ? '0.9' : '0.6');
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

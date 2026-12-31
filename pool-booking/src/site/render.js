@@ -188,9 +188,9 @@ function footer(slim) {
     return `<footer><div class="wrap"><p><b>${h(SITE.businessName)}</b>${SITE.license ? ` | License #${h(SITE.license)}` : ''} | <a href="${tel}">${h(SITE.phoneDisplay)}</a> | <a href="/privacy/">Privacy</a></p></div></footer>`;
   }
   return `<footer><div class="wrap"><div class="fgrid">
-<div><h2>${h(SITE.businessName)}</h2><p>Pool renovation, total and selective demolition, and concrete services across Central Florida.</p>
+<div><h2>${h(SITE.businessName)}</h2><p>Land clearing, total and selective demolition, and concrete services across Central Florida.</p>
 <p><a href="${tel}">${h(SITE.phoneDisplay)}</a><br><a href="mailto:${h(SITE.email)}">${h(SITE.email)}</a><br>${h(SITE.hours)}${SITE.license ? `<br>License #${h(SITE.license)}` : ''}</p></div>
-<div><h2>Services</h2><ul>${SERVICES.map((s) => `<li><a href="/${s.slug}/">${h(s.name)}</a></li>`).join('')}<li><a href="/pool-resurfacing-special/">Pool resurfacing special</a></li></ul></div>
+<div><h2>Services</h2><ul>${SERVICES.map((s) => `<li><a href="/${s.slug}/">${h(s.name)}</a></li>`).join('')}</ul></div>
 <div><h2>Service areas</h2><ul>${AREAS.map((a) => `<li><a href="/service-areas/${a.slug}/">${h(a.county)} County</a></li>`).join('')}</ul></div>
 </div><div class="legal">&copy; ${year} ${h(SITE.businessName)}. <a href="/about/">About</a> | <a href="/projects/">Projects</a> | <a href="/contact/">Contact</a> | <a href="/privacy/">Privacy policy</a></div></div></footer>`;
 }
@@ -322,8 +322,8 @@ export function homePage(ctx) {
   const body = `
 <section class="hero"><div class="wrap">
 <p class="eyebrow">Serving Central Florida</p>
-<h1>Pool renovation, demolition and concrete in Central Florida</h1>
-<p class="lead">We resurface and renovate pools, take down structures, tear out interiors and pour new concrete. One contractor from breakout to finish.</p>
+<h1>Land clearing, demolition and concrete in Central Florida</h1>
+<p class="lead">We clear lots for home builders, take down structures, tear out interiors and pour new concrete. One contractor from breakout to finish.</p>
 <div class="btns"><a class="btn btn-g" href="#services">Get a free estimate</a><a class="btn btn-o" href="${tel}">Call ${h(SITE.phoneDisplay)}</a></div>
 <ul class="trust">${SITE.license ? `<li>License #${h(SITE.license)}</li>` : ''}<li>Free written estimates</li><li>6 Central Florida counties</li></ul>
 </div></section>
@@ -331,13 +331,12 @@ export function homePage(ctx) {
 <section class="band" id="services"><div class="wrap">
 <h2>Choose your project</h2><p>Pick a service to see what is included or to start your free estimate.</p>
 ${serviceCards()}
-<div class="offer"><p>Pool resurfacing special: quartz resurfacing for pools up to 450 sq ft, $3,999, material and labor included. No money up front.</p><a class="btn btn-w" href="/pool-resurfacing-special/">See the special</a></div>
 </div></section>
 
 <section class="band alt"><div class="wrap narrow">
 <h2>One contractor from breakout to finish</h2>
-<p>Most renovation jobs need more than one trade. A new pool deck needs the old deck broken out, the debris hauled away and new concrete poured. A remodel needs the old kitchen torn out before anything new goes in.</p>
-<p>We do demolition, concrete and pool work ourselves. You get one schedule, one point of contact and no waiting between trades.</p>
+<p>Most jobs need more than one trade. A building lot with an old house on it needs the house taken down, the lot cleared and the debris hauled away. A new driveway needs the old one broken out first. A remodel needs the old kitchen torn out before anything new goes in.</p>
+<p>We do land clearing, demolition and concrete ourselves. You get one schedule, one point of contact and no waiting between trades.</p>
 <ul class="list"><li>${h(SITE.experience)}.</li><li>Written scope and price before work starts.</li><li>Debris hauled away and the site left clean.</li></ul>
 </div></section>
 
@@ -348,7 +347,7 @@ ${serviceCards()}
 
 <section class="band alt"><div class="wrap">
 <h2>Recent projects</h2>
-<p>Real jobs from our crews in all four services: pool renovation, total demolition, selective demolition and concrete.</p>
+<p>Real jobs from our crews: total demolition, selective demolition and concrete.</p>
 ${gallery(HOME_PHOTOS)}
 <p class="more"><a href="/projects/">See our projects, start to finish</a></p>
 <h2 style="margin-top:32px">Reviews</h2>
@@ -365,8 +364,8 @@ ${reviewsHtml()}
 ${ctaBand('#services')}`;
   return layout(ctx, {
     path: '/',
-    title: 'Pool Renovation, Demolition & Concrete | Central Florida',
-    description: 'Revive Services of Central Florida: pool resurfacing and renovation, total and selective demolition, and concrete driveways, patios and pool decks. Free estimates.',
+    title: 'Land Clearing, Demolition & Concrete | Central Florida',
+    description: 'Revive Services of Central Florida: land clearing for home builders, total and selective demolition, and concrete driveways, patios and slabs. Free estimates.',
     ld: [faqLd(HOME_FAQS)],
     body,
     sticky: '#services',
@@ -394,7 +393,7 @@ ${s.offer ? `<div class="offer"><p>${h(s.offer.text)}</p><a class="btn btn-w" hr
 </div></section>
 
 <section class="band alt"><div class="wrap narrow">
-<h2>Signs it is time</h2><ul class="list">${s.signs.map((x) => `<li>${h(x)}</li>`).join('')}</ul>
+<h2>${h(s.signsTitle || 'Signs it is time')}</h2><ul class="list">${s.signs.map((x) => `<li>${h(x)}</li>`).join('')}</ul>
 ${SIGN_PHOTOS[s.slug] ? `<h3 style="margin-top:24px">When it is time to resurface</h3><p>Photos from pools we were called to fix. If yours looks like any of these, the finish is near the end of its life.</p>${gallery(SIGN_PHOTOS[s.slug])}` : ''}
 <div class="btns"><a class="btn btn-g" href="${est}">Start your free estimate</a></div>
 </div></section>
@@ -451,7 +450,7 @@ ${f.type === 'multi' ? '<div class="actions"><button type="button" class="btn bt
 </fieldset>`;
 }
 
-export function estimateForm({ service, fields, photos, thanks, addressRequired = true, messageLabel = 'Anything else we should know (optional)' }) {
+export function estimateForm({ service, fields, photos, thanks, addressRequired = true, addressLabel = 'Project address', messageLabel = 'Anything else we should know (optional)' }) {
   return `<form class="q" id="est" data-service="${h(service)}" data-thanks="${h(thanks)}" data-photo-min="${photos.min}" data-photo-max="${photos.max}" novalidate>
 <div class="progress" aria-hidden="true"><i data-bar></i></div>
 <div class="stepbar"><button type="button" class="back" data-back hidden>Back</button><span data-count aria-live="polite">Step 1 of ${fields.length + 2 + (photos.max > 0 ? 1 : 0)}</span></div>
@@ -476,7 +475,7 @@ ${photos.max > 0 ? `<fieldset class="step" data-field="photos" data-type="photos
 <div class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required></div>
 <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required></div>
 <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" required></div>
-<div class="field"><label for="address">Project address${addressRequired ? '' : ' (optional)'}</label><input id="address" name="address" autocomplete="street-address"${addressRequired ? ' required' : ''}></div>
+<div class="field"><label for="address">${h(addressLabel)}${addressRequired ? '' : ' (optional)'}</label><input id="address" name="address" autocomplete="street-address"${addressRequired ? ' required' : ''}></div>
 <div class="field"><label for="message">${h(messageLabel)}</label><textarea id="message" name="message" maxlength="2000"></textarea></div>
 <p style="font-weight:700;margin:10px 0 4px">Best way to reach you</p>
 <div class="inline">${[['call', 'Call'], ['email', 'Email']].map(([v, l], i) => `<label class="opt"><input type="radio" name="contactPref" value="${v}"${i === 0 ? ' checked' : ''}><span>${l}</span></label>`).join('')}</div>
@@ -495,7 +494,7 @@ export function estimatePage(ctx, s) {
 <div class="fwrap">
 <h1 style="font-size:1.6rem">${h(s.form.heading)}</h1>
 <p class="help">Free written estimate. About 2 minutes. Prefer to talk: call <a href="${tel}">${h(SITE.phoneDisplay)}</a>.</p>
-${estimateForm({ service: s.slug, fields: s.form.fields, photos: s.form.photos, thanks: `/${s.slug}/thank-you/` })}
+${estimateForm({ service: s.slug, fields: s.form.fields, photos: s.form.photos, thanks: `/${s.slug}/thank-you/`, addressLabel: s.form.addressLabel })}
 <p class="help" style="margin-top:14px"><a href="/${s.slug}/">Back to ${h(s.name.toLowerCase())} details</a></p>
 </div></div></section>`;
   return layout(ctx, {
@@ -538,7 +537,7 @@ export function areasPage(ctx) {
   const body = `
 <section class="hero"><div class="wrap">${crumbsHtml(crumbs)}
 <h1>Service areas in Central Florida</h1>
-<p class="lead">We provide pool renovation, demolition and concrete services in six counties. Pick your county to see the cities we cover.</p>
+<p class="lead">We provide land clearing, demolition and concrete services in six counties. Pick your county to see the cities we cover.</p>
 </div></section>
 <section class="band"><div class="wrap"><div class="grid g3">
 ${AREAS.map((a) => `<article class="card"><h2 style="font-size:1.2rem"><a href="/service-areas/${a.slug}/" style="color:inherit;text-decoration:none">${h(a.county)} County</a></h2>
@@ -548,7 +547,7 @@ ${ctaBand('/#services')}`;
   return layout(ctx, {
     path: '/service-areas/',
     title: 'Service Areas: Orange, Seminole, Volusia & More | Revive',
-    description: 'Revive Services works in Orange, Seminole, Volusia, Osceola, Lake and Brevard counties. Pool renovation, demolition and concrete. Free estimates.',
+    description: 'Revive Services works in Orange, Seminole, Volusia, Osceola, Lake and Brevard counties. Land clearing, demolition and concrete. Free estimates.',
     ld: [crumbsLd(ctx.url, crumbs)],
     body,
     sticky: '/#services',
@@ -560,7 +559,7 @@ export function countyPage(ctx, a) {
   const crumbs = [['Home', '/'], ['Service Areas', '/service-areas/'], [`${a.county} County`, path]];
   const body = `
 <section class="hero"><div class="wrap">${crumbsHtml(crumbs)}
-<h1>Pool renovation, demolition and concrete in ${h(a.county)} County, FL</h1>
+<h1>Land clearing, demolition and concrete in ${h(a.county)} County, FL</h1>
 <p class="lead">${h(a.note)}</p>
 <div class="btns"><a class="btn btn-g" href="#services">Get a free estimate</a><a class="btn btn-o" href="${tel}">Call ${h(SITE.phoneDisplay)}</a></div>
 </div></section>
@@ -573,15 +572,15 @@ export function countyPage(ctx, a) {
 ${(() => {
     const local = projectsFor((p) => p.area === a.slug);
     const extra = AREA_PHOTOS[a.slug] || [];
-    if (!local.length && !extra.length) return `<div class="placeholder">PLACEHOLDER: one or two real projects you finished in ${h(a.county)} County, with the city and a photo. Local project details are what make this page rank.</div>`;
+    if (!local.length && !extra.length) return ''; // add real local jobs in config/projects.js (AREA_PHOTOS) to show this section
     return `<h2 style="margin-top:28px">Recent work in ${h(a.county)} County</h2>${local.map((p) => `<h3>${h(p.title)}</h3><p>${h(p.summary)}</p>${gallery([p.cover, ...p.stages.at(-1)[1].slice(0, 2)])}${projectLinks([p])}`).join('')}${extra.length ? `${local.length ? `<h3>More work in ${h(a.county)} County</h3>` : ''}${gallery(extra)}` : ''}`;
   })()}
 </div></section>
 ${ctaBand('#services')}`;
   return layout(ctx, {
     path,
-    title: `${a.county} County Pool Renovation, Demolition & Concrete | Revive`,
-    description: `Pool resurfacing, demolition and concrete in ${a.county} County, FL, including ${a.cities.slice(0, 3).join(', ')}. Free estimates. Call ${SITE.phoneDisplay}.`,
+    title: `${a.county} County Land Clearing, Demolition & Concrete | Revive`,
+    description: `Land clearing, demolition and concrete in ${a.county} County, FL, including ${a.cities.slice(0, 3).join(', ')}. Free estimates. Call ${SITE.phoneDisplay}.`,
     ld: [crumbsLd(ctx.url, crumbs)],
     body,
     sticky: '#services',
@@ -592,7 +591,7 @@ export function aboutPage(ctx) {
   const crumbs = [['Home', '/'], ['About', '/about/']];
   const body = `
 <section class="hero"><div class="wrap">${crumbsHtml(crumbs)}<h1>About ${h(SITE.businessName)}</h1>
-<p class="lead">A Central Florida contractor for pool renovation, demolition and concrete.</p></div></section>
+<p class="lead">A Central Florida contractor for land clearing, demolition and concrete.</p></div></section>
 <section class="band"><div class="wrap narrow">
 <figure class="owner"><img src="/img/owner.webp" alt="Otis Wellon, owner of ${h(SITE.businessName)}, at a client's pool" width="600" height="682" loading="lazy" decoding="async"><figcaption><p class="owner-quote">"I'm Otis Wellon. I've worked in pool construction in Central Florida for over 20 years. I streamlined and simplified my process to cut out the middleman, and I pass the savings on to you."</p><p class="owner-name">Otis Wellon, owner</p></figcaption></figure>
 <h2>How we work</h2>
@@ -603,7 +602,7 @@ ${ctaBand('/#services')}`;
   return layout(ctx, {
     path: '/about/',
     title: `About Us | ${SITE.businessName}`,
-    description: `${SITE.businessName} handles pool renovation, total and selective demolition, and concrete work across six Central Florida counties.`,
+    description: `${SITE.businessName} handles land clearing, total and selective demolition, and concrete work across six Central Florida counties.`,
     ld: [crumbsLd(ctx.url, crumbs)],
     body,
     sticky: '/#services',
@@ -625,7 +624,7 @@ ${estimateForm({ service: 'general', fields: GENERAL_FORM.fields, photos: { min:
   return layout(ctx, {
     path: '/contact/',
     title: `Contact Us | Free Estimates | ${SITE.businessName}`,
-    description: `Call ${SITE.phoneDisplay} or send your project details for a free estimate on pool renovation, demolition or concrete in Central Florida.`,
+    description: `Call ${SITE.phoneDisplay} or send your project details for a free estimate on land clearing, demolition or concrete in Central Florida.`,
     ld: [crumbsLd(ctx.url, crumbs)],
     body,
     sticky: '',
@@ -669,12 +668,13 @@ export function projectsPage(ctx) {
 <p class="lead">Real jobs from our crews, photographed on site. Each project shows the work from start to finish.</p></div></section>
 <section class="band"><div class="wrap">
 ${PROJECTS.map((p) => `<article><h2><a href="/projects/${p.slug}/">${h(p.title)}</a></h2><p>${h(p.summary)}</p>${gallery([p.cover, ...p.stages.at(-1)[1].slice(0, 2)])}${projectLinks([p])}</article>`).join('')}
+${SERVICES.filter((x) => (SERVICE_PHOTOS[x.slug] || []).length).map((x) => `<article><h2><a href="/${x.slug}/">${h(x.name)}</a></h2>${gallery(SERVICE_PHOTOS[x.slug])}</article>`).join('')}
 </div></section>
 ${ctaBand('/#services')}`;
   return layout(ctx, {
     path: '/projects/',
     title: `Recent Projects | ${SITE.businessName}`,
-    description: 'Before, during and after photos of real pool renovation, demolition and concrete jobs by Revive Services of Central Florida.',
+    description: 'Before, during and after photos of real demolition and concrete jobs by Revive Services of Central Florida.',
     ld: [crumbsLd(ctx.url, crumbs)],
     body,
     sticky: '/#services',
@@ -698,7 +698,7 @@ export function projectPage(ctx, p) {
 ${p.stages.map(([title, keys], i) => `<section class="band${i % 2 ? '' : ' alt'}"><div class="wrap"><h2>${h(title)}</h2>${gallery(keys)}</div></section>`).join('\n')}
 <section class="band"><div class="wrap narrow">
 <h2>Related</h2>
-<ul class="chips"><li><a href="/${svc.slug}/">${h(svc.name)}</a></li>${p.service === 'pool-renovation' ? '<li><a href="/pool-resurfacing-special/">Pool resurfacing special</a></li>' : ''}${area ? `<li><a href="/service-areas/${area.slug}/">${h(area.county)} County</a></li>` : ''}<li><a href="/projects/">All projects</a></li></ul>
+<ul class="chips"><li><a href="/${svc.slug}/">${h(svc.name)}</a></li>${area ? `<li><a href="/service-areas/${area.slug}/">${h(area.county)} County</a></li>` : ''}<li><a href="/projects/">All projects</a></li></ul>
 </div></section>
 ${ctaBand(est)}`;
   return layout(ctx, {

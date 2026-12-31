@@ -5,7 +5,10 @@ import { fileURLToPath } from 'node:url';
 import Fastify from 'fastify';
 import fastifyStatic from '@fastify/static';
 
-import { MONTHS, SITE } from '../config/site.js';
+import { MONTHS, POOL_SPECIAL_ON, REDIRECTS, SITE } from '../config/site.js';
+
+// Keep tracking tags (utm_*, fbclid) when an old address redirects.
+const withQuery = (to, url) => { const q = url.indexOf('?'); return q < 0 ? to : to + url.slice(q); };
 import {
   BookingError, adminBookLead, adminUpdateBooking, availabilitySummary, getMonthConfig, isPromoMonth, loadMonth,
   monthLabel, reserveSlot, saveMonthConfig,
@@ -79,6 +82,8 @@ function limiter(max, windowMs) {
 }
 
 export async function buildApp({ db, storage, mailer, meta, env = process.env, now = () => new Date(), logger = false }) {
+  // POOL_SPECIAL=on in the environment brings the pool resurfacing special back without a code change.
+  const poolOn = POOL_SPECIAL_ON || env.POOL_SPECIAL === 'on';
   const app = Fastify({ logger, trustProxy: true, bodyLimit: 6 * 1024 * 1024 });
   const secret = env.SESSION_SECRET || (() => {
     if (env.NODE_ENV === 'production') throw new Error('SESSION_SECRET must be set in production');
@@ -159,10 +164,13 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
   const invalidatePage = () => { pageCache.at = 0; };
 
   // The ad landing page for the resurfacing offer.
-  app.get('/pool-resurfacing-special/', async (req, reply) => reply.type('text/html; charset=utf-8').header('cache-control', 'no-cache').send(await renderPage()));
+  app.get('/pool-resurfacing-special/', async (req, reply) => (poolOn
+    ? reply.type('text/html; charset=utf-8').header('cache-control', 'no-cache').send(await renderPage())
+    : reply.redirect(withQuery('/', req.url), 301)));
+  for (const [from, to] of Object.entries(REDIRECTS)) app.get(from, (req, reply) => reply.redirect(withQuery(to, req.url), 301));
 
   // ---------- Website ----------
-  const site = buildSite({ url: publicUrl, pixelId: env.META_PIXEL_ID || '' });
+  const site = buildSite({ url: publicUrl, pixelId: env.META_PIXEL_ID || '', poolSpecialOn: poolOn });
   const html = (reply, body, code = 200) => reply.code(code).type('text/html; charset=utf-8').header('cache-control', 'public, max-age=300').send(body);
   for (const [p, page] of site.pages) app.get(p, (req, reply) => html(reply, page.html));
   app.get('/sitemap.xml', (req, reply) => reply.type('application/xml').header('cache-control', 'public, max-age=3600').send(site.sitemap));
@@ -177,7 +185,7 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
   });
   app.setNotFoundHandler((req, reply) => {
     const [pathname, query = ''] = req.url.split('?');
-    if (req.method === 'GET' && !pathname.endsWith('/') && (site.pages.has(pathname + '/') || pathname === '/pool-resurfacing-special')) {
+    if (req.method === 'GET' && !pathname.endsWith('/') && (site.pages.has(pathname + '/') || pathname === '/pool-resurfacing-special' || REDIRECTS[pathname + '/'])) {
       return reply.redirect(pathname + '/' + (query ? '?' + query : ''), 301);
     }
     if (pathname.startsWith('/api/')) return reply.code(404).send({ error: 'not_found' });
@@ -623,7 +631,7 @@ export async function buildApp({ db, storage, mailer, meta, env = process.env, n
          order by created_at desc`,
       );
       return {
-        offers: Object.entries(REF_OFFERS).map(([key, o]) => ({ key, name: o.name, reward: o.reward })),
+        offers: Object.entries(REF_OFFERS).filter(([, o]) => !o.retired).map(([key, o]) => ({ key, name: o.name, reward: o.reward })),
         codes: codes.map((c) => ({ ...c, url: refUrl(publicUrl, c.code), describe: describeRef(c) })),
         referred,
       };

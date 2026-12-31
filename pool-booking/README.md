@@ -3,8 +3,8 @@
 This app runs all of **reviveservicesflorida.com**:
 
 - **The business website.** Home, four service pages, six county pages, about, contact and privacy. Every page is built for search: unique titles and descriptions, structured data, a sitemap and fast mobile loading.
-- **A 3-page estimate funnel per service:** service page, then estimate form, then thank-you page. Pool Renovation, Total Demolition, Selective Demolition and Concrete each have their own.
-- **The quartz resurfacing special** at `/pool-resurfacing-special/`. This is the Facebook ad landing page. Visitors answer 8 short questions, upload 3 to 5 pool photos and reserve a start date in January, February or March 2027.
+- **A 3-page estimate funnel per service:** service page, then estimate form, then thank-you page. Land Clearing, Total Demolition, Selective Demolition and Concrete each have their own.
+- **The quartz resurfacing special** at `/pool-resurfacing-special/` (retired for 2027). Pool renovation is no longer offered: the page redirects to the home page and takes no new bookings, while bookings already made keep their emails and reminders. Old pool addresses redirect (see `REDIRECTS` in `config/site.js`). To bring it back, set `POOL_SPECIAL=on` in the Render environment. When it was on, it was the Facebook ad landing page. Visitors answer 8 short questions, upload 3 to 5 pool photos and reserve a start date in January, February or March 2027.
 
 Every lead lands in one admin page and one database, and triggers one email alert.
 
@@ -13,12 +13,12 @@ Every lead lands in one admin page and one database, and triggers one email aler
 | Page | URL | Indexed |
 |---|---|---|
 | Home | `/` | yes |
-| Service pages | `/pool-renovation/`, `/demolition/`, `/selective-demolition/`, `/concrete/` | yes |
+| Service pages | `/land-clearing/`, `/demolition/`, `/selective-demolition/`, `/concrete/` | yes |
 | Estimate forms (funnel step 2) | `/<service>/estimate/` | no (noindex) |
 | Thank-you pages (funnel step 3) | `/<service>/thank-you/` | no (noindex) |
 | Service areas | `/service-areas/` and `/service-areas/<county>-county/` for 6 counties | yes |
 | About, Contact, Privacy | `/about/`, `/contact/`, `/privacy/` | yes |
-| Resurfacing special (ad landing page) | `/pool-resurfacing-special/` | yes |
+| Resurfacing special (retired, redirects home) | `/pool-resurfacing-special/` | no |
 | Sitemap, robots | `/sitemap.xml`, `/robots.txt` | |
 
 **How each funnel works.** The service page answers search questions and pushes to "Get a free estimate." The estimate page has no menu, so there is nothing to click away to. It asks one question per screen, easiest first: the service questions, then ZIP, then optional photos (HEIC works), then contact details. After a submission is stored, the visitor lands on the thank-you page. That page fires the Meta **Lead** event once, with the same event ID the server sends through the Conversions API. A refresh does not fire it again.

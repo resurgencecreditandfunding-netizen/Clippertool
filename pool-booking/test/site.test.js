@@ -67,7 +67,8 @@ test('funnel pages are noindex and stay out of the sitemap', async () => {
     assert.ok(!sm.includes(`${p}<`), `${p} must not be in the sitemap`);
   }
   for (const p of INDEXABLE) assert.ok(sm.includes(`<loc>https://pool.example.com${p}</loc>`), `${p} missing from sitemap`);
-  assert.ok(sm.includes('/pool-resurfacing-special/'));
+  assert.ok(!sm.includes('/pool-resurfacing-special/'), 'the retired pool special stays out of the sitemap');
+  assert.ok(!sm.includes('/pool-renovation/'));
   const robots = (await get('/robots.txt')).payload;
   assert.match(robots, /Sitemap: https:\/\/pool\.example\.com\/sitemap\.xml/);
   assert.match(robots, /Disallow: \/admin/);
@@ -90,6 +91,13 @@ test('redirects: no trailing slash, www host; 404 page', async () => {
   assert.equal(r.statusCode, 301); assert.equal(r.headers.location, '/concrete/');
   r = await get('/pool-resurfacing-special?utm_source=fb');
   assert.equal(r.statusCode, 301); assert.equal(r.headers.location, '/pool-resurfacing-special/?utm_source=fb');
+  // Pool renovation was retired: old pool addresses redirect and keep tracking tags
+  r = await get('/pool-resurfacing-special/?utm_source=fb');
+  assert.equal(r.statusCode, 301); assert.equal(r.headers.location, '/?utm_source=fb');
+  for (const [from, to] of [['/pool-renovation/', '/'], ['/pool-renovation/estimate/', '/contact/'], ['/pool-renovation', '/pool-renovation/'], ['/projects/port-orange-pool-spa-renovation/', '/projects/']]) {
+    r = await get(from);
+    assert.equal(r.statusCode, 301, from); assert.equal(r.headers.location, to, from);
+  }
   r = await get('/about/', { host: 'www.reviveservicesflorida.com' });
   assert.equal(r.statusCode, 301); assert.equal(r.headers.location, 'https://reviveservicesflorida.com/about/');
   r = await get('/', { host: 'www.reviveservicesflorida.com' });
@@ -130,8 +138,9 @@ test('each service funnel stores an inquiry, emails both sides and sends a dedup
   assert.equal(rows[3].utm.utm_campaign, 'concrete');
   const owner = ctx.mailer.outbox.filter((m) => m.to === 'owner@example.com');
   assert.equal(owner.length, 4);
-  assert.match(owner[0].subject, /NEW ESTIMATE REQUEST: Pool Renovation, Sam Rivera/);
-  assert.match(owner[0].text, /What do you want done: Resurfacing, New waterline tile/);
+  assert.match(owner[0].subject, /NEW ESTIMATE REQUEST: Land Clearing, Sam Rivera/);
+  assert.match(owner[0].text, /You are the: Home builder/);
+  assert.match(owner[0].text, /What do you need done: Tree removal, Stump removal/);
   assert.equal((owner[0].text.match(/\/p\/uploads\//g) || []).length, 2);
   assert.equal(ctx.mailer.outbox.filter((m) => m.to === 'sam@example.com').length, 4);
 });
@@ -190,7 +199,7 @@ test('admin inquiries: list, status, notes, CSV', async () => {
 
 test('job photos: every image exists, has alt text and size, and carries no GPS or camera data', async () => {
   const seen = new Set();
-  for (const p of [...INDEXABLE, '/pool-resurfacing-special/']) {
+  for (const p of INDEXABLE) {
     const html = (await get(p)).payload;
     for (const tag of html.match(/<img [^>]+>/g) || []) {
       assert.match(tag, / alt="[^"]{15,}"/, `${p}: ${tag}`);
@@ -208,22 +217,20 @@ test('job photos: every image exists, has alt text and size, and carries no GPS 
   const home = (await get('/')).payload;
   assert.match(home, /href="\/projects\/"/);
   assert.doesNotMatch(home, /PLACEHOLDER: demolition and concrete/);
-  const offer = (await get('/pool-resurfacing-special/')).payload;
-  assert.doesNotMatch(offer, /\{\{|PLACEHOLDER<br>/);
-  assert.match(offer, /fetchpriority="high"/);
-  assert.match(offer, /When it is time to resurface/);
-  for (const page of [home, offer]) assert.match(page, /Jayson S\., Google review/);
-  for (const page of [home, offer]) assert.doesNotMatch(page, /License #|Licensed contractor|\[NUMBER\]/);
-  assert.match(offer, /pool-e-pits-720\.webp/);
-  assert.doesNotMatch(offer, /PLACEHOLDER: real review/);
-  for (const page of [home, offer]) assert.match(page, /https:\/\/g\.page\/r\/CfX5vq9PESu5EBE/);
-  assert.match((await get('/pool-renovation/')).payload, /When it is time to resurface/);
+  assert.match(home, /Jayson S\., Google review/);
+  assert.doesNotMatch(home, /License #|Licensed contractor|\[NUMBER\]/);
+  assert.match(home, /https:\/\/g\.page\/r\/CfX5vq9PESu5EBE/);
+  // No pool work shown anywhere on the site now that pool renovation is retired
+  for (const p of INDEXABLE) assert.doesNotMatch((await get(p)).payload, /\/img\/work\/pool-/, `${p} shows a pool photo`);
+  const land = (await get('/land-clearing/')).payload;
+  assert.match(land, /<h2>Who we clear for<\/h2>/);
+  assert.match((await get('/land-clearing/estimate/')).payload, /Lot address, parcel ID, or subdivision and lot number/);
   const county = (await get('/service-areas/volusia-county/')).payload;
   assert.match(county, /Recent work in Volusia County/);
 });
 
 test('every form carries the call and email consent notice and offers no text option', async () => {
-  const pages = [...SERVICES.map((s) => `/${s.slug}/estimate/`), '/pool-resurfacing-special/'];
+  const pages = [...SERVICES.map((s) => `/${s.slug}/estimate/`), '/contact/'];
   for (const url of pages) {
     const html = (await get(url)).payload;
     assert.match(html, /agree that Revive Services[^<]* may call you at the number you gave and email you/, url);

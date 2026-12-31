@@ -24,7 +24,7 @@ const upload = fs.mkdtempSync(path.join(os.tmpdir(), 'e2e-up-'));
 async function startServer() {
   const proc = spawn(process.execPath, ['src/index.js'], {
     cwd: root,
-    env: { ...process.env, DATABASE_URL: DB, PORT: String(PORT), FAKE_TODAY: '2026-12-14', UPLOAD_DIR: upload, PUBLIC_URL: `http://localhost:${PORT}`, SESSION_SECRET: 'e2e', ADMIN_PASSWORD: 'e2e', META_PIXEL_ID: '999', LOG_LEVEL: 'warn', NODE_ENV: 'test' },
+    env: { ...process.env, DATABASE_URL: DB, PORT: String(PORT), FAKE_TODAY: '2026-12-14', UPLOAD_DIR: upload, PUBLIC_URL: `http://localhost:${PORT}`, SESSION_SECRET: 'e2e', ADMIN_PASSWORD: 'e2e', META_PIXEL_ID: '999', LOG_LEVEL: 'warn', NODE_ENV: 'test', POOL_SPECIAL: 'on' },
     stdio: ['ignore', 'inherit', 'inherit'],
   });
   for (let i = 0; i < 50; i += 1) {
@@ -176,16 +176,16 @@ try {
     if (leadId !== lead.meta.leadEventId) throw new Error('Pixel and CAPI Lead ids differ');
     console.log(`PASS ${device}: photos ${JSON.stringify(sizes)}, pixel events ${ids.map((x) => x[0]).join(', ')}`);
   }
-  const SERVICES = ['pool-renovation', 'demolition', 'selective-demolition', 'concrete'];
+  const SERVICES = ['land-clearing', 'demolition', 'selective-demolition', 'concrete'];
   for (const [i, slug] of SERVICES.entries()) {
     const device = i % 2 ? 'Pixel 7' : 'iPhone 13';
     const email = `${slug}@example.com`;
-    const leadId = await runFunnel(browser, device, slug, email, slug === 'pool-renovation');
+    const leadId = await runFunnel(browser, device, slug, email, slug === 'land-clearing');
     const row = (await db.query('select * from inquiries where email = $1', [email])).rows[0];
     if (!row) throw new Error('inquiry not stored for ' + slug);
     if (row.meta.leadEventId !== leadId) throw new Error('Pixel and CAPI Lead ids differ for ' + slug);
     if (row.utm.utm_campaign !== slug) throw new Error('UTM not stored for ' + slug);
-    if (slug === 'pool-renovation') {
+    if (slug === 'land-clearing') {
       const sz = row.photos.map((k) => jpegSize(fs.readFileSync(path.join(upload, k))));
       if (sz.length !== 2 || !sz.every((x) => x && Math.max(x.w, x.h) <= 1600)) throw new Error('funnel photos: ' + JSON.stringify(sz));
     }

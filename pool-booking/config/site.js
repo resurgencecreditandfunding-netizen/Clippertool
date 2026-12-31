@@ -21,6 +21,21 @@ export const SITE = {
   callbackWindow: 'within minutes during business hours, or the next business day after hours',
 };
 
+// The $3,999 pool resurfacing special (/pool-resurfacing-special/). Pool renovation was retired
+// for 2027: while this is false the page redirects to the home page and takes no new bookings.
+// Bookings already made keep their emails and reminders. Set true, or set POOL_SPECIAL=on in
+// the Render environment, to bring the page back.
+export const POOL_SPECIAL_ON = false;
+
+// Old addresses that moved or were retired. Each one redirects (301) so old ads, links,
+// yard signs and search results still land on a real page.
+export const REDIRECTS = {
+  '/pool-renovation/': '/',
+  '/pool-renovation/estimate/': '/contact/',
+  '/pool-renovation/thank-you/': '/',
+  '/projects/port-orange-pool-spa-renovation/': '/projects/',
+};
+
 // The three promo calendars. Order matters: it is the order shown on the page.
 export const MONTHS = [
   { key: '2027-01', label: 'January' },
