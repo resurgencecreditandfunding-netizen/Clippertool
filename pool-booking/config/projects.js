@@ -62,36 +62,14 @@ export const PHOTOS = {
   'b-after': { file: 'pool-b-after', alt: 'Finished screened-in pool with a new light interior finish', caption: 'Another finished pool' },
 };
 
-export const PROJECTS = [
-  {
-    slug: 'port-orange-pool-spa-renovation',
-    title: 'Pool and spa renovation in Port Orange',
-    city: 'Port Orange',
-    area: 'volusia-county',
-    service: 'pool-renovation',
-    summary: 'A lakefront pool with an attached spa. The old surface was worn and stained, and the spa spillway was failing. We drained the pool, rebuilt the spillway and applied a new interior finish.',
-    scope: [
-      'Drained the pool and spa and prepped every surface.',
-      'Cut out the failing spa spillway, set new rebar and rebuilt it with new concrete.',
-      'Applied a new interior finish to the pool, spa and steps.',
-      'Set three sea turtle mosaics in the pool floor.',
-      'Refilled the pool and spa and started the water.',
-    ],
-    stages: [
-      ['Before', ['a-before']],
-      ['Prep and spillway repair', ['a-spa-prep', 'a-spillway-rebar', 'a-spillway-form']],
-      ['New finish', ['a-turtles', 'a-steps', 'a-wall']],
-      ['After', ['a-after-water', 'a-after-steps', 'a-after-spa', 'a-after-spa-floor']],
-    ],
-    cover: 'a-before',
-  },
-];
+// The Port Orange pool and spa project was retired from the site with pool renovation (its photos stay in PHOTOS).
+// Its old address redirects to /projects/. Add demolition, land clearing and concrete projects here.
+export const PROJECTS = [];
 
 // Photos shown in the "projects" section of each service page. Empty = placeholder stays.
 export const SERVICE_PHOTOS = {
-  'pool-renovation': ['h-finish', 'g-after-spa', 'h-steps', 'g-after-steps', 'h-shell', 'cp-wide', 'cp-coping', 'cp2-finish', 'b-after'],
   demolition: ['td-teardown', 'td-tower', 'td-deck-frame', 'td-excavator'],
-  'selective-demolition': ['sd-kitchen-bar', 'sd-kitchen-wall', 'sd-bath', 'sd-room', 'sd-interior', 'sd-stripped', 'sd-plumb-trench', 'a-spillway-rebar'],
+  'selective-demolition': ['sd-kitchen-bar', 'sd-kitchen-wall', 'sd-bath', 'sd-room', 'sd-interior', 'sd-stripped', 'sd-plumb-trench'],
   concrete: ['c-driveway', 'c-front-walk-prep', 'c-front-walk', 'c-pad-forms', 'c-pad-pour', 'c-driveway-prep', 'c-approach', 'c-driveway-gate', 'c-driveway-brick', 'c-walk-widen', 'c-patio-house'],
 };
 
@@ -108,16 +86,13 @@ export const SIGN_PHOTOS = {
 };
 
 // Homepage "Recent projects": one strong photo per service.
-export const HOME_PHOTOS = ['g-after-spa', 'td-teardown', 'sd-kitchen-bar', 'c-driveway'];
+export const HOME_PHOTOS = ['td-teardown', 'td-excavator', 'sd-kitchen-bar', 'c-driveway'];
 
 // Extra photos on a county page, for jobs with a known city.
 export const AREA_PHOTOS = {
-  'volusia-county': ['h-finish', 'g-after-spa', 'td-tower', 'td-deck-frame', 'sd-trench', 'c-driveway', 'c-front-walk', 'c-pad-pour', 'c-beach-walk'],
+  'volusia-county': ['td-tower', 'td-deck-frame', 'sd-trench', 'c-driveway', 'c-front-walk', 'c-pad-pour', 'c-beach-walk'],
   'seminole-county': ['td-teardown', 'td-excavator', 'sd-room', 'c-patio-house'],
-  'brevard-county': ['cp2-finish'],
   'lake-county': ['sd-kitchen-bar', 'sd-kitchen-wall', 'sd-bath'],
-  'orange-county': ['cp-wide', 'cp-coping'],
-  'osceola-county': ['d-prep', 'd-finish'],
 };
 
 // Offer page hero: one Daytona Beach pool, during and after, [photo, label].

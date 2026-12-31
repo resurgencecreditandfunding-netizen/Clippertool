@@ -18,20 +18,18 @@ export const CARD = {
 // What the customer gets, by service. Every line matches a promise the site
 // already makes; keep it that way.
 const OUTCOMES = {
-  'pool-renovation': 'A smooth new quartz finish and fresh tile, refilled and ready to swim in.',
+  'land-clearing': 'A building lot cleared of trees, stumps and brush, hauled off and rough graded for the pad.',
   demolition: 'A cleared lot with the debris hauled away, ready for what comes next.',
   'selective-demolition': 'The kitchen, bath or walls torn out and hauled off, so the next trade can start.',
-  concrete: 'A new driveway, patio or pool deck, poured and finished.',
+  concrete: 'A new driveway, patio or slab, poured and finished.',
 };
 
 // Problems the customer does not have to deal with.
 const NO_WORRIES = [
   ['No surprise bill', 'You get a written scope and price before any work starts.'],
-  ['No money up front on resurfacing', 'Materials are due after the drain and prep. The balance is due the day we finish and start filling.'],
   ['No chasing a contractor', 'We call back within minutes during business hours, or the next business day after hours.'],
   ['No juggling crews', 'We handle the tear-out, the haul-off and the new work, so there is no gap between trades.'],
   ['No mess left behind', 'We haul the debris away, leave the site clean and walk the finished job with you.'],
-  ['No guessing on the finish', '20-year manufacturer material warranty on the quartz finish, plus our 1-year labor warranty.'],
 ];
 
 const digits = () => SITE.phoneDisplay.replace(/\D/g, '');
@@ -66,7 +64,7 @@ export function vcard(url) {
     `TEL;TYPE=WORK,VOICE,CELL:+1${digits()}`,
     `EMAIL;TYPE=INTERNET,WORK:${SITE.email}`,
     `URL:${url}/`,
-    `NOTE:${vEsc('Pool renovation, demolition and concrete in Central Florida. Written price before work starts. Hours: ' + SITE.hours + '.')}`,
+    `NOTE:${vEsc('Land clearing, demolition and concrete in Central Florida. Written price before work starts. Hours: ' + SITE.hours + '.')}`,
     'END:VCARD',
   ];
   return lines.map(fold).join('\r\n') + '\r\n';
@@ -76,7 +74,7 @@ export function cardPage(ctx) {
   const url = `${ctx.url}${CARD.path}`;
   const tel = `tel:+1${digits()}`;
   const counties = AREAS.map((a) => a.county).join(', ');
-  const title = `${SITE.businessName} | Pool, Demolition and Concrete`;
+  const title = `${SITE.businessName} | Land Clearing, Demolition and Concrete`;
   const desc = `A written price before work starts, and the site left clean. Call or text ${SITE.phoneDisplay}.`;
   const services = SERVICES.map((s) => `<a class="row" href="${h(track(`/${s.slug}/`, s.slug))}"><b>${h(s.name)}</b><span>${h(OUTCOMES[s.slug] || s.short)}</span></a>`).join('');
   const worries = NO_WORRIES.map(([t, d]) => `<li><b>${h(t)}.</b> ${h(d)}</li>`).join('');
@@ -135,8 +133,8 @@ body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-ser
 <main class="card">
 <header class="top">
 <div class="brand">REVIVE SERVICES <span>OF CENTRAL FLORIDA</span></div>
-<h1>Your pool refinished, your lot cleared, your new driveway poured.</h1>
-<p>One call, one written price and one crew from tear-out to finish. Pool renovation, demolition and concrete across Central Florida.</p>
+<h1>Your lot cleared, the old structure down, your new driveway poured.</h1>
+<p>One call, one written price and one crew from tear-out to finish. Land clearing, demolition and concrete across Central Florida.</p>
 </header>
 <nav class="acts" aria-label="Contact">
 <a class="act" href="${tel}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Call</a>
@@ -148,9 +146,6 @@ body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-ser
 
 <section class="sec"><h2>What you won't have to deal with</h2><ul class="no">${worries}</ul></section>
 
-<section class="sec"><h2>Current offer</h2>
-<a class="offer" href="${h(track('/pool-resurfacing-special/', 'offer'))}"><b>Quartz pool resurfacing</b><span class="p">$3,999</span><br><span>Pools up to 450 sq ft. Material and labor included. Nothing up front. January to March 2027.</span></a>
-</section>
 
 <section class="sec"><h2>What you get</h2>${services}</section>
 
@@ -171,7 +166,7 @@ ${qrSvgSync(url)}
 </main>
 <script>
 document.getElementById('share').addEventListener('click', function () {
-  var data = { title: ${JSON.stringify(title)}, text: ${JSON.stringify(`${SITE.businessName}: pool renovation, demolition and concrete`)}, url: ${JSON.stringify(url)} };
+  var data = { title: ${JSON.stringify(title)}, text: ${JSON.stringify(`${SITE.businessName}: land clearing, demolition and concrete`)}, url: ${JSON.stringify(url)} };
   var b = this;
   if (navigator.share) { navigator.share(data).catch(function () {}); return; }
   (navigator.clipboard ? navigator.clipboard.writeText(data.url) : Promise.reject()).then(function () { b.textContent = 'Link copied'; }, function () { prompt('Copy this link', data.url); });

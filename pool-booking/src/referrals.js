@@ -28,7 +28,7 @@ const clean = (v, max = 200) => String(v ?? '').trim().slice(0, max);
 
 export async function createRefCode(db, input) {
   const offer = clean(input.offer, 40);
-  if (!REF_OFFERS[offer]) throw Object.assign(new Error('Pick an offer.'), { statusCode: 400 });
+  if (!REF_OFFERS[offer] || (REF_OFFERS[offer].retired && !input.allowRetired)) throw Object.assign(new Error('Pick an offer.'), { statusCode: 400 });
   const kind = input.kind === 'link' ? 'link' : 'sign';
   for (let i = 0; i < 5; i += 1) {
     const code = newCode();
@@ -107,7 +107,7 @@ export async function linkForLead(db, lead, offer) {
   const existing = (await db.query(`select * from ref_codes where lead_id = $1 and kind = 'link' and offer = $2`, [lead.id, offer])).rows[0];
   if (existing) return existing;
   return createRefCode(db, {
-    kind: 'link', offer, label: lead.address, referrerName: lead.name, referrerEmail: lead.email, referrerPhone: lead.phone, leadId: lead.id,
+    kind: 'link', offer, label: lead.address, referrerName: lead.name, referrerEmail: lead.email, referrerPhone: lead.phone, leadId: lead.id, allowRetired: true,
   });
 }
 

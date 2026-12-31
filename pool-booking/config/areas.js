@@ -16,10 +16,10 @@ function citiesOf(county) {
 // `note` is the only hand-written line per county. Make it specific to how you
 // work there (projects done, typical homes, permit office). PLACEHOLDER text marks what to confirm.
 export const AREAS = [
-  { county: 'Orange', slug: 'orange-county', seat: 'Orlando', note: 'Orange County is home to Orlando, Winter Park, Apopka and Winter Garden. Many homes here still have original pool finishes and driveways that are due for replacement.' },
-  { county: 'Seminole', slug: 'seminole-county', seat: 'Sanford', note: 'Seminole County covers Sanford, Oviedo, Lake Mary, Longwood and Altamonte Springs. Remodels here often start with a kitchen or bath tear-out, and older pools with a resurface.' },
-  { county: 'Volusia', slug: 'volusia-county', seat: 'DeLand', note: 'Volusia County runs from Deltona and DeLand to Daytona Beach and New Smyrna Beach. Salt air and sun wear coastal pools and decks faster, so finishes and decks need replacing sooner.' },
-  { county: 'Osceola', slug: 'osceola-county', seat: 'Kissimmee', note: 'Osceola County includes Kissimmee, St. Cloud and Celebration. Vacation rental pools here see heavy use and need fast turnarounds between bookings.' },
+  { county: 'Orange', slug: 'orange-county', seat: 'Orlando', note: 'Orange County is home to Orlando, Winter Park, Apopka and Winter Garden. We clear building lots, take down old structures and replace driveways here.' },
+  { county: 'Seminole', slug: 'seminole-county', seat: 'Sanford', note: 'Seminole County covers Sanford, Oviedo, Lake Mary, Longwood and Altamonte Springs. Remodels here often start with a kitchen or bath tear-out, and rebuilds with a full house teardown.' },
+  { county: 'Volusia', slug: 'volusia-county', seat: 'DeLand', note: 'Volusia County runs from Deltona and DeLand to Daytona Beach and New Smyrna Beach. We clear lots, demolish old structures and pour new concrete from the river to the coast.' },
+  { county: 'Osceola', slug: 'osceola-county', seat: 'Kissimmee', note: 'Osceola County includes Kissimmee, St. Cloud and Celebration. We clear building lots and handle demolition and concrete for builders and owners here.' },
   { county: 'Lake', slug: 'lake-county', seat: 'Tavares', note: 'Lake County covers Clermont, Leesburg, Eustis, Mount Dora and Tavares. Larger lots here mean more outbuilding demolition, site clearing and long driveways.' },
-  { county: 'Brevard', slug: 'brevard-county', seat: 'Titusville', note: 'Brevard County runs along the Space Coast from Titusville to Melbourne and Palm Bay. Coastal conditions are hard on pool finishes, tile and concrete.' },
+  { county: 'Brevard', slug: 'brevard-county', seat: 'Titusville', note: 'Brevard County runs along the Space Coast from Titusville to Melbourne and Palm Bay. Coastal conditions are hard on concrete, and building lots here often need clearing before the pad.' },
 ].map((a) => ({ ...a, cities: citiesOf(a.county) }));

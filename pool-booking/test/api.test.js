@@ -8,7 +8,7 @@ after(async () => { await ctx?.app.close(); await db.end(); });
 beforeEach(async () => {
   await db.query('truncate bookings, leads, settings cascade');
   if (ctx) await ctx.app.close();
-  ctx = await makeApp(db);
+  ctx = await makeApp(db, { POOL_SPECIAL: 'on' }); // these tests cover the pool booking system, kept behind the switch
 });
 
 const json = (res) => JSON.parse(res.payload);

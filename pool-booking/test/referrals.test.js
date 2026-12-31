@@ -10,7 +10,7 @@ after(async () => { await ctx?.app.close(); await db.end(); });
 beforeEach(async () => {
   await db.query('truncate bookings, leads, inquiries, ref_codes, settings cascade');
   if (ctx) await ctx.app.close();
-  ctx = await makeApp(db);
+  ctx = await makeApp(db, { POOL_SPECIAL: 'on' });
 });
 
 const json = (res) => JSON.parse(res.payload);
@@ -27,7 +27,7 @@ async function photos(n) {
 }
 async function newCode(auth, over = {}) {
   const r = await ctx.app.inject({ method: 'POST', url: '/api/admin/refs', headers: { cookie: auth }, payload: {
-    kind: 'sign', offer: 'pool-special', label: '12 Palm Dr, Deltona', referrerName: 'Ann Lee', referrerEmail: 'Ann@Example.com', referrerPhone: '386 555 0100', ...over,
+    kind: 'sign', offer: 'land-clearing', label: '12 Palm Dr, Deltona', referrerName: 'Ann Lee', referrerEmail: 'Ann@Example.com', referrerPhone: '386 555 0100', ...over,
   } });
   assert.equal(r.statusCode, 200, r.payload);
   return json(r).code;
@@ -43,7 +43,7 @@ test('a sign scan counts, sets the cookie and opens the offer with tracking', as
   assert.match(c.code, /^[A-HJ-NP-Z2-9]{6}$/);
   const r = await ctx.app.inject(`/r/${c.code.toLowerCase()}`);
   assert.equal(r.statusCode, 302);
-  assert.equal(r.headers.location, `/pool-resurfacing-special/?utm_source=yard_sign&utm_medium=qr&utm_campaign=pool-special&utm_content=${c.code}`);
+  assert.equal(r.headers.location, `/land-clearing/?utm_source=yard_sign&utm_medium=qr&utm_campaign=land-clearing&utm_content=${c.code}`);
   assert.match(r.headers['set-cookie'], new RegExp(`^ref=${c.code}; Path=/; SameSite=Lax; Max-Age=5184000`));
   assert.equal((await db.query('select scans from ref_codes where code = $1', [c.code])).rows[0].scans, 1);
 
@@ -122,7 +122,8 @@ test('booked customers get a share link only once a reward amount is set', async
 test('digital business card: page, contact file and share preview', async () => {
   const page = await ctx.app.inject('/card/');
   assert.equal(page.statusCode, 200);
-  assert.match(page.payload, /<h1>Your pool refinished/);
+  assert.match(page.payload, /<h1>Your lot cleared/);
+  assert.doesNotMatch(page.payload, /pool-resurfacing-special|quartz/i, 'no pool offer on the card');
   assert.doesNotMatch(page.payload, /<img/, 'no photo on the card');
   assert.match(page.payload, /No surprise bill/);
   assert.match(page.payload, /href="tel:\+13213040312"/);

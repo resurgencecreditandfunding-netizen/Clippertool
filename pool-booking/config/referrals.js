@@ -5,8 +5,21 @@
 // referred job is finished and paid. Leave it null until you decide the
 // amount. While it is null, customers are not told about a reward anywhere.
 
+// retired: true keeps codes already printed working (their pages redirect) but hides the
+// offer when you make new codes. Pool renovation was retired for 2027.
 export const REF_OFFERS = {
+  'land-clearing': {
+    name: 'Land clearing',
+    path: '/land-clearing/',
+    reward: null,
+    sign: {
+      headline: ['LAND', 'CLEARING'],
+      lines: ['Building lots cleared.', 'Trees, stumps, brush, haul-off.'],
+      cta: 'SCAN FOR A FREE ESTIMATE',
+    },
+  },
   'pool-special': {
+    retired: true,
     name: 'Pool resurfacing special',
     path: '/pool-resurfacing-special/',
     reward: 150,
@@ -18,6 +31,7 @@ export const REF_OFFERS = {
     },
   },
   'pool-renovation': {
+    retired: true,
     name: 'Pool renovation',
     path: '/pool-renovation/',
     reward: 150,

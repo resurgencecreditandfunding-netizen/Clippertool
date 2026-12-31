@@ -1,4 +1,4 @@
-// The four services. Each one gets a 3-page funnel:
+// The services. Each one gets a 3-page funnel:
 //   /<slug>/            service page (SEO content)
 //   /<slug>/estimate/   multi-step estimate form
 //   /<slug>/thank-you/  confirmation (noindex), fires the Lead event
@@ -21,58 +21,67 @@ const TIMELINE = {
 
 export const SERVICES = [
   {
-    slug: 'pool-renovation',
-    name: 'Pool Renovation',
-    short: 'Resurfacing, tile, coping and pool decks.',
-    title: 'Pool Renovation and Resurfacing in Central Florida',
-    metaTitle: 'Pool Renovation & Resurfacing in Central Florida | Revive',
-    metaDescription: 'Pool resurfacing, new tile, coping and deck work in Orange, Seminole, Volusia, Osceola, Lake and Brevard counties. Free estimates. Call 321-304-0312.',
-    h1: 'Pool renovation and resurfacing in Central Florida',
+    slug: 'land-clearing',
+    name: 'Land Clearing',
+    short: 'Lot clearing for builders: trees, stumps, brush and haul-off.',
+    title: 'Land Clearing for Home Builders in Central Florida',
+    metaTitle: 'Land Clearing for Home Builders | Central Florida | Revive',
+    metaDescription: 'Lot clearing for home builders and developers: trees, stumps, brush, haul-off and rough grading in six Central Florida counties. Call 321-304-0312.',
+    h1: 'Land clearing for home builders in Central Florida',
     intro: [
-      'A worn pool surface gets rough on feet, stains easily and starts to lose material. We strip the old finish, prep the shell and apply a new quartz surface. We also replace waterline tile, coping and pool decks, alone or as one project.',
-      'The owner supervises and works every pool job. You get one point of contact from the estimate to the final walk-through.',
+      'Your permit is approved and the pad is on the schedule, but the lot is still pines, palmetto and stumps. Every day it sits like that, your crews and your closing date wait on it. We clear residential lots for builders and small developers and leave you a lot you can build on.',
+      'Before we start, you get a written scope: what comes out, which trees stay, where the debris goes and what the lot looks like when we leave. One lot or a whole group of lots.',
     ],
-    offer: { text: 'Quartz resurfacing for pools up to 450 sq ft: $3,999, material and labor included. No money up front.', href: '/pool-resurfacing-special/', cta: 'See the resurfacing special' },
     includes: [
-      ['Quartz resurfacing', 'We drain the pool, remove loose and failing finish, prep the shell and apply a quartz finish that resists stains and wears longer than plain plaster.'],
-      ['Waterline tile', 'Old tile cracks, loses grout and holds calcium. We remove it and set new tile along the waterline.'],
-      ['Coping', 'We replace cracked or loose coping stones and reset the edge of the pool.'],
-      ['Pool decks', 'We break out and haul away a failed deck, then pour new concrete around the pool. See our concrete services for finishes.'],
-      ['Full renovations', 'Surface, tile, coping and deck in one project, planned so each trade follows the last without gaps.'],
+      ['Tree removal', 'Trees cut and removed from the lot. You mark the trees to keep, and we clear around them.'],
+      ['Stump removal', 'Stumps and roots removed from the building area. Roots and wood left under a pad break down over time and can leave soft spots under the slab.'],
+      ['Brush and underbrush', 'Palmetto, vines, brush and small growth cleared down to open ground.'],
+      ['Debris haul-off', 'Trees, stumps and brush hauled off the property. No debris pile left at the road for you to deal with.'],
+      ['Rough grading for the pad', 'The cleared area rough graded so your site work or pad crew can start.'],
+      ['Multiple lots and small developments', 'Scattered lots for the same builder, or a group of lots in one subdivision, scheduled in the order you build.'],
     ],
+    signsTitle: 'Who we clear for',
     signs: [
-      'Rough surface that scrapes feet or snags swimsuits',
-      'Stains that return after brushing and chemicals',
-      'Chipping, flaking or delamination',
-      'Bare spots where the gray shell shows through',
-      'Cracked or missing waterline tile',
+      'Home builders with lots waiting on clearing before the pad',
+      'Small developers clearing a group of lots or a phase',
+      'Owners building a custom home on their own lot',
+      'Builders whose last clearing crew left stumps or a debris pile behind',
+      'A lot with an old house, slab or pool on it too: we demolish and clear in one job',
     ],
     process: [
-      ['Request an estimate', 'Answer a few questions and send photos. It takes about 2 minutes.'],
-      ['Photo review and visit', 'The owner reviews your photos and sets a time to see the pool if needed.'],
-      ['Written quote', 'You get a written price and a service agreement before any work starts.'],
-      ['Drain, prep and resurface', 'We drain the pool, prep the shell and apply the new finish, tile and coping.'],
-      ['Refill and walk-through', 'We walk the finished pool with you before we leave.'],
+      ['Send the lot details', 'Lot address or parcel ID, how many lots and photos if you have them. About 2 minutes.'],
+      ['Site walk', 'We walk the lot, check access for equipment and note the trees you want to keep.'],
+      ['Written scope and price', 'What comes out, what stays, where the debris goes, the price and the start date, in writing.'],
+      ['Clear and haul off', 'Trees, stumps and brush removed and hauled off the property.'],
+      ['Rough grade and walk the lot', 'We rough grade the cleared area and walk it with you or your superintendent.'],
     ],
     faqs: [
-      ['How long does pool resurfacing take?', 'Up to 7 working days from drain to refill with new tile, and less for resurfacing only. We work most Saturdays. Steady rain can add 2 to 3 days. The finish itself goes on in one day, after the bonding agent cures for 24 hours.'],
-      ['How often does a pool need resurfacing?', 'Most plaster finishes need resurfacing every 7 to 12 years. Quartz finishes usually last longer. Water chemistry and use change the timeline.'],
-      ['Can you resurface a pool without replacing the tile?', 'Yes. You can resurface only, or add new tile in the same project. Doing both at once avoids draining the pool twice.'],
-      ['Do I need to be home during the work?', 'No. We need gate access, water and power. We tell you before we arrive and when each stage is done.'],
-      ['When do I pay?', 'Nothing is due when you sign. Materials are due after the pool is drained and surface prep is done, and the balance is due on resurfacing day, when we start filling the pool. Every payment is written in the service agreement.'],
+      ['Do I need a permit to clear a lot?', 'Many Central Florida counties and cities require a tree removal or land clearing permit, and some protect certain trees by size or species. The rules differ by jurisdiction. We go over what your lot needs during the estimate.'],
+      ['Can you clear several lots for the same builder?', 'Yes. Send the list of lots and your build order. We price them together and schedule them in that order.'],
+      ['What happens to the stumps?', 'Stumps are removed from the building area along with the roots. Your written scope says how stumps are handled on your lot before we start.'],
+      ['Do you haul the debris away?', 'Yes. Haul-off is part of every land clearing job.'],
+      ['What size jobs do you take?', 'Single residential lots, groups of lots for the same builder and small developments. Large acreage tracts are outside the work we take on.'],
+      ['Can you also take down an old house or slab on the lot?', 'Yes. We do total demolition too, so a lot with an old house, mobile home, slab or pool can be demolished and cleared by one crew on one schedule.'],
     ],
     form: {
-      heading: 'Get a free pool renovation estimate',
-      photos: { min: 0, max: 5, help: 'Optional. One photo of the whole pool and one close-up of the worst area help us price it faster.' },
+      heading: 'Get a free land clearing estimate',
+      addressLabel: 'Lot address, parcel ID, or subdivision and lot number',
+      photos: { min: 0, max: 5, help: 'Optional. One photo from the road and one from inside the lot help us price it faster.' },
       fields: [
-        { id: 'project', type: 'multi', label: 'What do you want done', help: 'Pick all that apply.', options: [
-          ['resurface', 'Resurfacing'], ['tile', 'New waterline tile'], ['coping', 'Coping'], ['deck', 'Pool deck'], ['full', 'Full renovation'], ['unsure', 'Not sure yet'],
+        { id: 'role', type: 'choice', label: 'You are the', options: [
+          ['builder', 'Home builder'], ['developer', 'Developer'], ['owner', 'Lot owner'], ['other', 'Other'],
         ] },
-        { id: 'surface', type: 'choice', label: 'Current pool surface', options: [
-          ['plaster', 'Plaster or marcite'], ['quartz', 'Quartz or pebble'], ['painted', 'Painted'], ['unsure', 'Not sure'],
+        { id: 'lots', type: 'choice', label: 'How many lots', options: [
+          ['1', '1 lot'], ['2to5', '2 to 5 lots'], ['6to20', '6 to 20 lots'], ['over20', 'More than 20 lots'],
         ] },
-        { id: 'size', type: 'choice', label: 'Approximate pool size', options: [
-          ['small', 'Under 300 sq ft'], ['medium', '300 to 450 sq ft'], ['large', 'Over 450 sq ft'], ['unsure', 'Not sure'],
+        { id: 'lotsize', type: 'choice', label: 'Approximate size of each lot', options: [
+          ['under25', 'Under 1/4 acre'], ['25to50', '1/4 to 1/2 acre'], ['50to100', '1/2 to 1 acre'], ['over1', 'Over 1 acre'], ['unsure', 'Not sure'],
+        ] },
+        { id: 'cover', type: 'choice', label: 'What is on the lot now', options: [
+          ['brush', 'Mostly brush and palmetto'], ['scattered', 'Scattered trees'], ['wooded', 'Mostly wooded'], ['structure', 'An old house, slab or pool too'], ['unsure', 'Not sure'],
+        ] },
+        { id: 'scope', type: 'multi', label: 'What do you need done', help: 'Pick all that apply.', options: [
+          ['trees', 'Tree removal'], ['stumps', 'Stump removal'], ['brush', 'Brush and underbrush'], ['haul', 'Debris haul-off'], ['grade', 'Rough grading for the pad'], ['unsure', 'Not sure yet'],
         ] },
         TIMELINE,
       ],
@@ -266,7 +275,7 @@ export const GENERAL_FORM = {
   name: 'General inquiry',
   fields: [
     { id: 'service', type: 'choice', label: 'What do you need help with', options: [
-      ['pool-renovation', 'Pool renovation'], ['demolition', 'Total demolition'], ['selective-demolition', 'Selective demolition'], ['concrete', 'Concrete'], ['other', 'Something else'],
+      ['land-clearing', 'Land clearing'], ['demolition', 'Total demolition'], ['selective-demolition', 'Selective demolition'], ['concrete', 'Concrete'], ['other', 'Something else'],
     ] },
   ],
   photos: { min: 0, max: 5 },
